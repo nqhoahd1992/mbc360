@@ -3304,6 +3304,17 @@ export async function run(base: string, db: Client): Promise<number> {
     r = await addChange({ ...newChange('CHG-E2E-B2', 'pif-any-change'), impactAreas: ['Artwork'] });
     r = await putLabels((await labels()).map((x: any) => (x.productSku === 'e2e-label' ? { ...x, whatChanged: 'second wording' } : x)));
     t('...with an open Artwork change the edit is accepted', r.status < 300, `${r.status} ${short(r.json)}`);
+    // Round 5 question 38(c): one label may link several changes; an unmatched typed reference is refused when new and kept (flagged) when it was already there.
+    const labelOf = async () => (await labels()).find((x: any) => x.productSku === 'e2e-label');
+    r = await putLabels((await labels()).map((x: any) => (x.productSku === 'e2e-label' ? { ...x, artworkChangeRef: 'CHG-E2E-B2, CHG-E2E-B1' } : x)));
+    t('a label can link several changes, the first being the primary', r.status < 300 && (await labelOf())?.artworkChangeRef === 'CHG-E2E-B2, CHG-E2E-B1', `${r.status} ${short(r.json)}`);
+    r = await putLabels((await labels()).map((x: any) => (x.productSku === 'e2e-label' ? { ...x, artworkChangeRef: 'CHG-E2E-B2, CHG-NOPE-9' } : x)));
+    t('a new reference that matches no change of the project is refused (400)', r.status === 400 && /CHG-NOPE-9/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    await db.query(`UPDATE register_rows SET data = jsonb_set(data, '{artworkChangeRef}', '"CHG-E2E-B2, LEGACY-9"') WHERE "projectId" = $1 AND "registerKey" = 'releasedLabelRegister' AND data->>'productSku' = 'e2e-label'`, [PROJECT]);
+    r = await putLabels((await labels()).map((x: any) => (x.productSku === 'e2e-label' ? { ...x, notes: 'edited with a legacy reference on the row' } : x)));
+    t('a typed reference the row already held is not discarded by an unrelated edit', r.status < 300 && /LEGACY-9/.test(String((await labelOf())?.artworkChangeRef)), `${r.status} ${short(await labelOf())}`);
+    const legacy = require(join(ROOT, 'packages/shared/dist/utils/changeLinks.js')).legacyChangeReferences((await project()).project) as { value: string }[];
+    t('...and it is listed as unmatched for reconciliation', legacy.some((l: any) => l.value === 'LEGACY-9'), short(legacy));
     await db.query(`DELETE FROM register_rows WHERE "projectId" = $1 AND "registerKey" = 'releasedLabelRegister' AND data->>'productSku' = 'e2e-label'`, [PROJECT]);
 
     // An approved claim revision and an Ingredient Substitution row cannot be driven through the API on this project: the claims ledger carries a

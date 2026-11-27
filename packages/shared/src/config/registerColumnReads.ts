@@ -115,7 +115,7 @@ export const REGISTER_READS_BY_GATE: Record<string, Record<string, string[]>> = 
     registerApplicability: ['decidedBy', 'decision', 'evidenceLink', 'rationale', 'register'],
     regulatoryChecklistStatus: ['component', 'componentId', 'conditionActionId', 'conditionTiming', 'externalAuthorisation', 'market', 'regulatoryApproval'],
     releaseAuthorisation: ['authorisation', 'authorisedBy', 'formulaVersion', 'market', 'qualityPathway', 'stabilityEvidence'],
-    releasedLabelRegister: ['approvedArtworkId', 'formulaVersion', 'newArtworkFile', 'newLabelVersion', 'recordId'],
+    releasedLabelRegister: ['approvedArtworkId', 'artworkChangeRef', 'formulaVersion', 'newArtworkFile', 'newLabelVersion', 'recordId'],
     supplierRmEvidence: ['approvedForUse', 'evidenceStatus', 'rmCode'],
   },
   SG12: {

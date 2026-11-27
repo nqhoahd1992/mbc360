@@ -1433,7 +1433,7 @@ Lọt lưới vì sweep **S4** chỉ soi item `source: 'dev-decision'` đang **c
 | ✅ R5-Q55 | **35** (đã trả lời 05/11, xây 27/11/2026; luật phần mềm, không hỏi lại) | Stage status phải Complete trước chữ ký Proceed |
 | ✅ R5-Q57 · R5-Q59 · R6-Q43 (✅ R5-Q58 đã quyết SW-41, SW-40) | **36** (đã trả lời 05/11, xây 27/11/2026; R6-Q43 hỏi lại các chỗ ta đọc) | Next Action sau khi gate qua: thêm mới (SW-41) · thực hiện điều kiện không ký lại · ai được xoá |
 | ✅ R5-Q74 · R6-Q44 | **37** (đã trả lời 05/11, xây 06/11 – 27/11/2026; R6-Q44 hỏi lại các chỗ ta đọc) | Chức năng ở cột Owner ứng với người nào của dự án |
-| R5-Q77 | **38** | Cột "ref" thay đổi trỏ vào đâu |
+| ✅ R5-Q77 · R6-Q45 | **38** (đã trả lời 05/11, xây 11/11 – 27/11/2026; R6-Q45 hỏi lại các chỗ ta đọc) | Cột "ref" thay đổi trỏ vào đâu |
 | R5-Q78 | **39** | Trace ID của Batch Formula Trace |
 | R5-Q79 | **40** | Artwork / Label Review Checklist: năm dòng tên PI và gate bắt buộc |
 | R5-Q80 | **41** | "Incomplete — evidence review required" hiện bằng ô trống |
@@ -1747,6 +1747,14 @@ Cách 1 sạch hơn về mô hình (máy tìm ra, người phán định — hai
 **Câu hỏi:** (a) một lựa chọn cho cả finding là đủ, hay phải xác nhận từng action khi có nhiều; (b) "validly cancelled" chỉ cần action ở trạng thái Cancelled hay cần thêm lý do/người duyệt hủy; (c) người cho phép và người xác minh có phải hai người khác nhau không; (d) có cần giá trị "No outstanding action" không.
 
 **Nếu trả lời khác:** `SUPERSESSION_ACTION_OPTIONS` (`config/registers.ts`) và `supersessionRecordIncomplete` (`utils/safetyFindings.ts`) [ASSUMPTION: R6-Q9].
+
+#### R6-Q45 · Nhiều thay đổi đứng sau một nhãn: các chỗ ta đọc câu trả lời (Vòng 5 câu 38) 🟡
+
+**Lộ ra 27/11/2026, khi xây câu 38.** SME: (a) "Artwork Change Control ref" trỏ bản ghi CHG chính, trigger / loại là trường riêng; (b) các cột Change Control & Communication ID, Change register ID, Linked Change ID trỏ về CHG chính, FC cũ là alias, lựa chọn có kiểm trong phạm vi dự án / sản phẩm, thay đổi dùng chung nhiều dự án phải liệt kê dự án bị ảnh hưởng; (c) một bản artwork có thể triển khai nhiều CHG, một CHG ảnh hưởng nhiều bản artwork — hỗ trợ nhiều liên kết, hiện một bản ghi chính, kiểm mọi CHG liên quan đã giải quyết hoặc chấp nhận hợp lệ trước phát hành, không xoá lặng lẽ tham chiếu gõ tay không khớp. (a) và (b) đã xây cùng câu 11 (`changeRef`, alias, thông báo tham chiếu cũ); phần mới 27/11: cột `multiple` (`artworkChangeRef`, giá trị "CHG-003, CHG-007", cái đầu là chính; `splitChangeRefs`), trường "Change type" của dòng giữ nguyên là trường riêng (không bị liên kết ghi đè), giữ tham chiếu cũ không khớp và gắn cờ, hai mục Gate 11 theo thị trường (`sg11-artwork-changes-stand`: mọi liên kết là một thay đổi còn hiệu lực — không khớp / Rejected / Cancelled / Superseded giữ phát hành và không thể chấp nhận; `sg11-artwork-changes-closed`: mọi liên kết Completed kèm final disposition, hoặc còn mở thì được người phê duyệt chấp nhận bằng Proceed with Conditions, `clearedByConditions`). Cách đọc của ta (`utils/artworkChangeLinks.ts`): "resolved" = Completed + final disposition; "validly accepted" = Proceed with Conditions của người phê duyệt trên thay đổi còn mở; nhãn không liên kết CHG nào không bị giữ; thay đổi thuộc một dự án nên quy tắc "liệt kê dự án bị ảnh hưởng" chưa có gì để áp dụng.
+
+**Câu hỏi:** (a) "resolved" và "validly accepted" đọc vậy có đúng không; (b) nhãn không liên kết CHG nào có bị giữ không; (c) công ty có thay đổi bao trùm nhiều dự án không và ghi nhận thế nào.
+
+**Nếu trả lời khác:** `utils/artworkChangeLinks.ts` (`releasedLabelChangeGaps`); `config/gateReadiness.ts` (hai mục `sg11-artwork-changes-*`) [ASSUMPTION: R6-Q45].
 
 #### R6-Q44 · Chữ ở cột Owner đại diện chức năng nào, và mỗi chức năng quyết định những gì: các chỗ ta đọc câu trả lời (Vòng 5 câu 37) 🟡
 
@@ -2834,7 +2842,9 @@ Nếu cách đọc này đúng thì gộp ba sổ là sai lầm nặng, và câu
 
 **Nếu trả lời khác:** sửa cột `traceId` và `batchTraceRef` của `batchFormulaTrace` / `labelShipmentVerification` và mục `batchFormulaTrace` trong `AUTO_ROW_IDS` ở `packages/shared/src/config/registers.ts` [ASSUMPTION: R5-Q78].
 
-#### R5-Q77 · Artwork Change Control ref: trỏ vào bản ghi nào, và 8 cột "ref" thay đổi còn lại 🟡
+#### R5-Q77 · Artwork Change Control ref: trỏ vào bản ghi nào, và 8 cột "ref" thay đổi còn lại ✅
+
+**Đã trả lời 05/11/2026 (Vòng 5 câu 38) và đã xây 11/11 – 27/11/2026 — phần dưới là lịch sử.** Trỏ vào bản ghi CHG chính (FC cũ là alias), trigger / loại là trường riêng, một nhãn có thể liên kết nhiều CHG, Gate 11 kiểm mọi liên kết, tham chiếu cũ không khớp được giữ và gắn cờ. → **R6-Q45** (và R6-Q17 cho phần đã xây cùng câu 11).
 
 **Lộ ra 27/10/2026, khi làm ô "Batch Formula Trace ref" thành ô chọn và chủ dự án muốn làm tương tự cho "Artwork Change Control ref" của Released Label vs Current Artwork Register.** Sheet Artwork_Change_Control của workbook không phải sổ ghi từng lần đổi artwork mà là bảng quy tắc cố định gồm 5 trigger (lỗi artwork, đổi công thức ảnh hưởng nhãn, cập nhật quy định, đổi nội dung claim, lệch nhãn đã phát hành so với ảnh thị trường), nên không có dòng nào để một "ref" trỏ vào. Bản ghi thay đổi thật nằm ở trang Change Control & Communication (mã CHG-xxx), mà trang đó không phải register.
 

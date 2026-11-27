@@ -1315,6 +1315,12 @@ Verified completion of an accepted condition can leave the original signatures v
 
 (a) Use explicit functional assignments; do not derive professional authority from a similar job label. Project owner -> Project Manager is acceptable only if that person is the nominated accountable owner. Assign R&I to the nominated R&I reviewer and Procurement to the Raw Material Coordinator. Marketing/Sales -> nominated commercial lead can work where explicitly assigned. Confirm Formulation/NPD -> Technical Services against the person's actual remit. Reject automatic Quality -> Production Support and Packaging -> Sales Manager: neither label establishes the relevant function. Correct misleading form labels. (b) Add named functional owners or allow the project Lead to nominate authorised people from the company role matrix: Safety/Scientific Review; Clinical/Study Coordinator; Technical Claims; Regulatory Claims; Quality; Manufacturing; Packaging/Artwork; Finance; Legal/IP as applicable. Joint Owner cells can require more than one function. If unavailable, show Unassigned and block decisions that need that authority; do not silently substitute the Lead. Record the authorised role matrix and named assignments.
 
+### Question 38 — Change references and artwork links
+
+**Verdict:** ✅ built (2026-11-11, completed 2026-11-27). Our readings of the details are asked in Round 6, question 45.
+
+(a) "Artwork Change Control ref" points to the actual master CHG record, not the name of a trigger. Keep trigger/type as its own field. (b) Yes. The Change Control & Communication ID, Change register ID and Linked Change ID fields should resolve to the master CHG, with legacy FC IDs retained as aliases where needed. Use validated selections scoped to the relevant project/product; any authorised shared cross-project change must explicitly list its affected projects. (c) Yes. One artwork revision may implement several linked CHGs, and one CHG may affect several artwork revisions. Support multiple links, show one primary record where useful, and verify that every relevant linked change is resolved or validly accepted before release. Never silently erase an unmatched imported typed reference; retain it and flag reconciliation.
+
 ## Notes
 
 - Group A (data architecture) should be confirmed **first**, since it directly affects database design — getting the initial direction wrong is costly to fix later. *(All Group A follow-ups answered as of 2026-07-21 — F4, F5, F6, F14 confirmed; F12 remains an external dependency.)*

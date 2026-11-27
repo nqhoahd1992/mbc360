@@ -1315,6 +1315,12 @@ Hoàn tất đã xác minh của một điều kiện đã chấp nhận có th�
 
 (a) Dùng phân công chức năng tường minh; không suy thẩm quyền chuyên môn từ một chức danh giống nhau. Project owner -> Project Manager chỉ chấp nhận nếu người đó là chủ trách nhiệm được chỉ định. Gán R&I cho người R&I được chỉ định và Procurement cho Raw Material Coordinator. Marketing/Sales -> người phụ trách thương mại được chỉ định dùng được khi được gán tường minh. Đối chiếu Formulation/NPD -> Technical Services với phạm vi thực của người đó. Bác Quality -> Production Support và Packaging -> Sales Manager tự động: không nhãn nào xác lập chức năng liên quan. Sửa các nhãn gây hiểu lầm trên form. (b) Thêm người giữ chức năng có tên hoặc cho Lead dự án chỉ định người có thẩm quyền từ ma trận vai trò của công ty: Safety/Scientific Review; Clinical/Study Coordinator; Technical Claims; Regulatory Claims; Quality; Manufacturing; Packaging/Artwork; Finance; Legal/IP khi áp dụng. Ô Owner chung có thể cần nhiều hơn một chức năng. Nếu chưa có người, hiện Unassigned và chặn các quyết định cần thẩm quyền đó; không lặng lẽ thay bằng Lead. Ghi lại ma trận vai trò có thẩm quyền và các phân công có tên.
 
+### Câu 38 — Tham chiếu thay đổi và liên kết artwork
+
+**Kết luận:** ✅ đã xây (11/11/2026, hoàn tất 27/11/2026). Các chi tiết chúng tôi đọc được hỏi lại ở Vòng 6, câu 45.
+
+(a) "Artwork Change Control ref" trỏ tới bản ghi CHG chính thức, không phải tên một trigger. Giữ trigger/loại thành một trường riêng. (b) Có. Các trường Change Control & Communication ID, Change register ID và Linked Change ID phải trỏ về CHG chính, số FC cũ giữ làm bí danh khi cần. Dùng lựa chọn có kiểm trong phạm vi dự án/sản phẩm liên quan; mọi thay đổi dùng chung nhiều dự án đã được phê duyệt phải liệt kê rõ các dự án bị ảnh hưởng. (c) Có. Một phiên bản artwork có thể triển khai nhiều CHG liên kết, và một CHG có thể ảnh hưởng nhiều phiên bản artwork. Hỗ trợ nhiều liên kết, hiện một bản ghi chính khi hữu ích, và kiểm tra trước phát hành rằng mọi thay đổi liên quan đã được giải quyết hoặc chấp nhận hợp lệ. Không bao giờ lặng lẽ xoá một tham chiếu gõ tay đã nhập mà không khớp; giữ lại và gắn cờ đối soát.
+
 ## Ghi chú
 
 - Nhóm A (kiến trúc dữ liệu) nên được xác nhận **trước tiên** vì ảnh hưởng trực tiếp tới thiết kế database — trả lời sai hướng ban đầu sẽ tốn công sửa lại sau. *(Tất cả follow-up nhóm A đã trả lời tính đến 21/07/2026 — F4, F5, F6, F14 đã chốt; F12 còn là phụ thuộc bên ngoài.)*

@@ -674,6 +674,7 @@ function sourcesOf(check: ReadinessCheck): EvidenceSource[] {
     case 'marketPackIdentified':
     case 'marketPackVerified':
       return [registerSource('marketPackChecklist')];
+    case 'releasedLabelChangeLinks':
     case 'releasedLabelMatchesApproval':
       return [registerSource('releasedLabelRegister'), registerSource('packagingSpecsArtwork')];
     case 'noUnresolvedDeviation':

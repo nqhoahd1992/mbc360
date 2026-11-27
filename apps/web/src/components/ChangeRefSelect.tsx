@@ -1,7 +1,7 @@
 import { Select, Tag } from 'antd';
 import { useParams } from 'react-router-dom';
 import type { ChangeRecord } from '@mbc360/shared/types';
-import { changeLinkProblem, resolveChangeRef, type ChangeLinkPurpose } from '@mbc360/shared/utils/changeLinks';
+import { changeLinkProblem, resolveChangeRef, splitChangeRefs, type ChangeLinkPurpose } from '@mbc360/shared/utils/changeLinks';
 import { useAppStore } from '../store/useAppStore';
 import ReferenceSource from './ReferenceSource';
 
@@ -19,6 +19,7 @@ export default function ChangeRefSelect({
   onChange,
   disabled,
   purpose = 'reference',
+  multiple,
 }: {
   // Leave out the "taken from" line under the picker where space is tight (a table cell).
   hideSource?: boolean;
@@ -27,10 +28,14 @@ export default function ChangeRefSelect({
   disabled?: boolean;
   // What the reference is for: an option that cannot serve it is shown disabled, with the reason (Round 5 question 11(4)).
   purpose?: ChangeLinkPurpose;
+  // Round 5 question 38(c): several changes can be linked (one artwork revision may implement several); the value is then "CHG-003, CHG-007" and the
+  // first one is the primary record.
+  multiple?: boolean;
 }) {
   const { projectId } = useParams();
   const changes = useAppStore((s) => s.projects.find((p) => p.identity.id === projectId)?.changes ?? NO_CHANGES);
-  const current = String(value ?? '').trim();
+  const current = multiple ? '' : String(value ?? '').trim();
+  const chosen = multiple ? splitChangeRefs(value) : [];
   const resolved = current === '' ? undefined : resolveChangeRef(changes, current);
   const options = [
     ...changes.map((c) => {
@@ -45,19 +50,38 @@ export default function ChangeRefSelect({
       };
     }),
     ...(current && !resolved ? [{ value: current, label: current, status: 'not in the Change Control log' }] : []),
+    // A typed reference that matches no change stays on the row, visible and flagged, never silently dropped (Round 5 question 38(c)).
+    ...chosen.filter((c) => !resolveChangeRef(changes, c)).map((c) => ({ value: c, label: c, status: 'not in the Change Control log' })),
   ];
   const select = (
     <Select
       allowClear
       showSearch
+      mode={multiple ? 'multiple' : undefined}
+      // The first change picked is the primary one; the tags wrap rather than collapse into a count, so every linked change stays readable.
+      tagRender={
+        multiple
+          ? (tag) => (
+              <Tag
+                closable={tag.closable}
+                onClose={tag.onClose}
+                style={{ marginInlineEnd: 4 }}
+                color={chosen.indexOf(String(tag.value)) === 0 ? 'processing' : undefined}
+                title={chosen.indexOf(String(tag.value)) === 0 ? 'Primary change' : undefined}
+              >
+                {chosen.indexOf(String(tag.value)) === 0 && chosen.length > 1 ? `Primary · ${tag.value}` : tag.value}
+              </Tag>
+            )
+          : undefined
+      }
       disabled={disabled}
-      status={current && !resolved ? 'warning' : undefined}
+      status={(current && !resolved) || chosen.some((c) => !resolveChangeRef(changes, c)) ? 'warning' : undefined}
       placeholder={changes.length > 0 ? 'Link a change' : 'No changes recorded yet'}
       style={{ width: '100%', minWidth: 140 }}
-      value={current || undefined}
+      value={multiple ? chosen : current || undefined}
       options={options}
       optionFilterProp="label"
-      onChange={(v?: string) => onChange(v)}
+      onChange={(v?: string | string[]) => onChange(Array.isArray(v) ? (v.length > 0 ? v.join(', ') : undefined) : v)}
       optionRender={(option) => (
         <span>
           {option.data.label}

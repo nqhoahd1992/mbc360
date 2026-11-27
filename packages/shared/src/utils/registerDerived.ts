@@ -110,6 +110,7 @@ export function screenedProductStatus(current: string, matches: number, noMatch:
   return current;
 }
 
+
 export function deriveRegisterRows(registerKey: string, rows: RegisterRow[], project: ProjectData): RegisterRow[] {
   // Round 5 question 30: the market's pack requirements come from Regulatory's profile, with the revision they are read at.
   if (registerKey === MARKET_PACK_REGISTER) return deriveMarketPackRows(project, rows);

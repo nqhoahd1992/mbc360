@@ -55,6 +55,8 @@ export interface RegisterColumn {
   // Worked out from the rest of the row on every read and never stored (a status). It is not part of what a signature on the row covers: a status that
   // changes when the signature is recorded would make the signature stale the moment it was given.
   computed?: boolean;
+  // Round 5 question 38(c): a `changeRef` column that holds several change references (the first is the primary one).
+  multiple?: boolean;
   // Required only while another column of the SAME row holds one of these values — e.g. the approval date of a brief that is
   // marked Approved. Shown with a required mark, refused on save in the table and again by the API (guard parity).
   // An identifier: no two rows of the register may hold the same value (blank is not a value). Refused on save in the
@@ -2933,8 +2935,10 @@ export const releasedLabelRegister: RegisterConfig = {
     { key: 'marketsAffected', label: 'Markets affected', type: 'markets', width: 190 },
     { key: 'assetExists', label: '3D asset exists?', type: 'select', width: 110, options: YNNA_LABEL },
     { key: 'assetLink', label: '3D asset link', type: 'text', width: 130 },
-    // Left as free text: the Artwork_Change_Control sheet is a 5-trigger rule table, so there is no row to pick [ASSUMPTION: R5-Q77].
-    { key: 'artworkChangeRef', label: 'Artwork Change Control ref', type: 'changeRef', width: 160 },
+    // The reference is the master Change Control record (Round 5 question 38(a)), not the name of one of the five triggers; one label may implement several
+    // changes and one change may touch several labels, so several can be linked (the first is the primary one), and Gate 11 checks every one of them
+    // [ASSUMPTION: R6-Q45].
+    { key: 'artworkChangeRef', label: 'Artwork Change Control ref', type: 'changeRef', multiple: true, width: 200 },
     { key: 'owner', label: 'Owner', type: 'user', width: 120 },
     { key: 'status', label: 'Status', type: 'select', width: 130, options: LABEL_STATUS_OPTIONS },
     { key: 'notes', label: 'Notes / action', type: 'textarea', width: 200 },

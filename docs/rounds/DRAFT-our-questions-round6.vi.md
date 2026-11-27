@@ -1054,3 +1054,21 @@ Một số chữ trong các ô Owner không khớp chức năng nào và đượ
 **(b)** Clinical / Study Coordinator, Finance và Legal / IP chưa được nêu trong quyết định nào. Quyết định nào, nếu có, thuộc về họ?
 
 **(c)** Danh sách mỗi vai quyết định những gì có đúng không, hay thiếu một quyết định ở một vai hoặc giao nhầm vai?
+
+## Câu 45 — Nhiều thay đổi đứng sau một nhãn: chúng tôi đọc câu trả lời có đúng không?
+
+*Ở đâu trong ứng dụng:* **Released Label Control** (cột "Artwork Change Control ref") và danh sách readiness của Gate 11.
+
+Các bạn nói "Artwork Change Control ref" trỏ tới bản ghi Change Control chính chứ không phải tên một trigger, trigger / loại giữ thành một trường riêng; các cột tham chiếu thay đổi khác trỏ về bản ghi chính, số FC cũ giữ làm bí danh; và một phiên bản artwork có thể triển khai nhiều thay đổi liên kết, một thay đổi có thể ảnh hưởng nhiều phiên bản artwork — hỗ trợ nhiều liên kết, hiện một bản ghi chính khi cần, kiểm tra trước phát hành rằng mọi thay đổi liên quan đã được giải quyết hoặc chấp nhận hợp lệ, và không bao giờ lặng lẽ xoá một tham chiếu gõ tay không khớp. Hai ý đầu đã xây cùng câu 11; phần còn lại nay đã xây:
+
+- **Nhiều liên kết.** "Artwork Change Control ref" nhận nhiều thay đổi chọn từ nhật ký Change Control của dự án; **cái đầu là bản ghi chính**. Một thay đổi có thể được nhiều nhãn liên kết.
+- **Loại vẫn là một trường riêng.** Dòng giữ trường "Change type" của chính nó; các liên kết không ghi đè lên nó.
+- **Tham chiếu gõ tay không khớp được giữ lại.** Giá trị mà dòng đã có không bị xoá bởi một lần sửa khác; nó hiện kèm cờ "không có trong nhật ký Change Control" và được liệt kê ở trang Change Control để đối soát. Tham chiếu mới phải khớp.
+- **Gate 11, theo từng thị trường.** Hai mục đọc mọi thay đổi được liên kết từ các dòng nhãn bao phủ thị trường đó: **mọi liên kết còn hiệu lực** (tham chiếu không khớp, hoặc thay đổi đã bị Rejected, Cancelled hay Superseded, giữ phát hành và không thể được chấp nhận), và **mọi liên kết đã Completed kèm final disposition, hoặc được chấp nhận** — thay đổi còn mở được chấp nhận bằng Proceed with Conditions của người phê duyệt. Nhãn không liên kết thay đổi nào thì không bị giữ.
+- Trong ứng dụng, thay đổi thuộc một dự án; chưa có thay đổi dùng chung nhiều dự án, nên quy tắc "liệt kê các dự án bị ảnh hưởng" hiện chưa có gì để áp dụng.
+
+**(a)** "Đã giải quyết" có phải là thay đổi Completed kèm final disposition, và "chấp nhận hợp lệ" là Proceed with Conditions của người phê duyệt trên một thay đổi còn mở?
+
+**(b)** Nhãn không liên kết thay đổi nào có nên bị giữ (mọi lần phát hành đều cần một thay đổi), hay đúng là một lần phát hành không nhất thiết liên quan thay đổi?
+
+**(c)** Công ty có thay đổi bao trùm nhiều dự án hoặc sản phẩm không? Nếu có thì ghi nhận thế nào và nó liệt kê dự án nào?

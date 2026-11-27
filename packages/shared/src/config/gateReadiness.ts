@@ -406,6 +406,9 @@ export type ReadinessCheck =
   | { kind: 'marketReleaseAuthorised' }
   // Round 5 question 29: every released-label row of the market names an approved artwork record and matches it (version, file, market, formula).
   | { kind: 'releasedLabelMatchesApproval' }
+  // Round 5 question 38(c): every change linked from a released-label row — `stand`: it is a change that still counts; `closed`: it is Completed with its
+  // final disposition. [ASSUMPTION: R6-Q45]
+  | { kind: 'releasedLabelChangeLinks'; mode: 'stand' | 'closed' }
   // Round 5 question 30: every market with pack requirements on its Regulatory profile has them identified and assigned in the project's checklist (Gate 6).
   // Round 5 question 31: the register has entries, or a reviewed applicability decision (reuse of an approved record / not applicable) stands in for them.
   | { kind: 'registerApplicable'; register: string }
@@ -575,6 +578,8 @@ export const PER_MARKET_ITEM_IDS: ReadonlySet<string> = new Set([
   'sg11-market-additions',
   'sg11-gmp',
   'sg11-artwork',
+  'sg11-artwork-changes-stand',
+  'sg11-artwork-changes-closed',
   'sg11-market-pack',
   'sg11-published-approved',
   'sg11-changes-blocking',
@@ -3595,6 +3600,30 @@ GATE_READINESS['SG10'].push(
     source: 'f-series',
     assumption: 'R6-Q42',
     check: { kind: 'evidenceSearchComplete', stage: 'currency' },
+  },
+);
+// Round 5 question 38(c): "verify that every relevant linked change is resolved or validly accepted before release; never silently erase an unmatched imported
+// typed reference". Two items because the two failures clear differently: a reference that matches no change, or a change that was Rejected, Cancelled or
+// Superseded, can never be accepted; a change still open can be accepted by the approver's Proceed with Conditions. A row with no link holds nothing.
+GATE_READINESS['SG11'].push(
+  {
+    id: 'sg11-artwork-changes-stand',
+    label: 'Every change linked from the released label still stands (no unmatched reference, none Rejected, Cancelled or Superseded)',
+    tier: 'Mandatory',
+    source: 'f-series',
+    assumption: 'R6-Q45',
+    check: { kind: 'releasedLabelChangeLinks', mode: 'stand' },
+    nonVacuousBecause: 'a label with no linked change is not held (a release need not involve a change), and the released-label rows themselves are required by sg11-artwork',
+  },
+  {
+    id: 'sg11-artwork-changes-closed',
+    label: 'Every change linked from the released label is Completed with its final disposition, or accepted by the approver as a condition',
+    tier: 'Mandatory',
+    source: 'f-series',
+    assumption: 'R6-Q45',
+    clearedByConditions: true,
+    check: { kind: 'releasedLabelChangeLinks', mode: 'closed' },
+    nonVacuousBecause: 'a label with no linked change is not held (a release need not involve a change), and the released-label rows themselves are required by sg11-artwork',
   },
 );
 // The Artwork / Label Review Checklist is "complete before Gate 11 Final proof release": every row that applies has its evidence link.

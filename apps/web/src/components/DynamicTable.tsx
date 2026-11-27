@@ -534,6 +534,7 @@ export default function DynamicTable({
           <ChangeRefSelect
             value={value as string | undefined}
             purpose={changeRefPurposeFor(config.key, column.key, row)}
+            multiple={column.multiple}
             onChange={(v) => patch(index, column.key, v)}
           />
         );

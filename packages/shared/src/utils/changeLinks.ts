@@ -59,6 +59,15 @@ export function validChangeRefs(project: ProjectData, purpose: ChangeLinkPurpose
   return out;
 }
 
+// Round 5 question 38(c): a column marked `multiple` holds several references ("CHG-003, CHG-007"); the first is the primary one. A single-valued
+// column holds one, and the same function reads it.
+export function splitChangeRefs(value: unknown): string[] {
+  return String(value ?? '')
+    .split(/[,;\n]/)
+    .map((x) => x.trim())
+    .filter((x) => x !== '');
+}
+
 // A reference nobody can resolve — a typed legacy value, an FC row with no master. Flagged, never discarded (the answer's last line).
 export function unresolvedChangeRefs(project: ProjectData, refs: readonly string[]): string[] {
   return refs.map(text).filter((r) => r !== '' && !resolveChangeRef(project.changes, r));
@@ -86,9 +95,8 @@ export function legacyChangeReferences(project: ProjectData): LegacyChangeRefere
     if (columns.length === 0) continue;
     (project.registers[config.key] ?? []).forEach((row, index) => {
       for (const column of columns) {
-        const value = text(row[column]);
-        if (value !== '' && !resolveChangeRef(project.changes, value)) {
-          out.push({ registerKey: config.key, registerTitle: config.title, row: index, column, value });
+        for (const value of splitChangeRefs(row[column])) {
+          if (!resolveChangeRef(project.changes, value)) out.push({ registerKey: config.key, registerTitle: config.title, row: index, column, value });
         }
       }
     });
@@ -101,10 +109,9 @@ export function legacyChangeReferences(project: ProjectData): LegacyChangeRefere
 export function newChangeReferences(config: RegisterConfig, committed: readonly RegisterRow[], incoming: readonly RegisterRow[]): { row: number; column: string; value: string }[] {
   const out: { row: number; column: string; value: string }[] = [];
   for (const column of changeRefColumns(config)) {
-    const had = new Set(committed.map((r) => text(r[column])));
+    const had = new Set(committed.flatMap((r) => splitChangeRefs(r[column])));
     incoming.forEach((row, index) => {
-      const value = text(row[column]);
-      if (value !== '' && !had.has(value)) out.push({ row: index, column, value });
+      for (const value of splitChangeRefs(row[column])) if (!had.has(value)) out.push({ row: index, column, value });
     });
   }
   return out;
@@ -125,8 +132,9 @@ export function changeRefPurposeFor(registerKey: string, column: string, row: Re
 }
 
 // Why a reference in a row cannot serve its purpose, or undefined when it can (also undefined for a blank value).
-export function changeRefProblem(project: ProjectData, registerKey: string, column: string, row: RegisterRow): string | undefined {
-  const value = text(row[column]);
+export function changeRefProblem(project: ProjectData, registerKey: string, column: string, row: RegisterRow, only?: string): string | undefined {
+  // One reference of a multi-valued cell, or (omitted) the cell's single reference.
+  const value = only !== undefined ? only.trim() : text(row[column]);
   if (value === '') return undefined;
   const purpose = changeRefPurposeFor(registerKey, column, row);
   return changeLinkProblem(resolveChangeRef(project.changes, value), purpose);

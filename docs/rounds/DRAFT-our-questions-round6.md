@@ -1055,3 +1055,21 @@ Some words in the Owner cells match none of the functions, and are shown exactly
 **(b)** Clinical / Study Coordinator, Finance and Legal / IP are named in no decision yet. Which decisions, if any, belong to them?
 
 **(c)** Is the list of what each role decides right, or is a decision missing from a role or given to the wrong one?
+
+## Question 45 — Several changes behind one label: have we read your answer correctly?
+
+*Where in the application:* **Released Label Control** (the "Artwork Change Control ref" column) and the Gate 11 readiness list.
+
+You told us that "Artwork Change Control ref" points to the actual master Change Control record and not to the name of a trigger, with the trigger / type kept as its own field; that the other change-reference columns resolve to the master record, with legacy FC numbers kept as aliases; and that one artwork revision may implement several linked changes and one change may affect several artwork revisions — support several links, show one primary where useful, check before release that every relevant linked change is resolved or validly accepted, and never silently erase a typed reference that matches nothing. The first two were built with question 11; the rest is now built:
+
+- **Several links.** "Artwork Change Control ref" takes several changes picked from the project's Change Control log; the **first is the primary**. One change can be linked from as many labels as it touches.
+- **The type stays its own field.** The row keeps its own "Change type" field; the links do not overwrite it.
+- **A typed reference that matches nothing is kept.** A value the row already held is not discarded by an unrelated edit; it is shown flagged as not in the Change Control log, and it is listed on the Change Control page for reconciliation. A new reference has to resolve.
+- **Gate 11, per market.** Two items read every change linked from the label rows that cover the market: **every link still stands** (a reference that matches nothing, or a change that was Rejected, Cancelled or Superseded, holds the release and cannot be accepted), and **every link is Completed with its final disposition, or accepted** — a change still open is accepted by the approver's Proceed with Conditions. A label that links no change holds nothing.
+- Changes belong to one project in the application; there is no shared change across projects yet, so the "list its affected projects" rule has nothing to apply to today.
+
+**(a)** Is "resolved" a Completed change with its final disposition, and "validly accepted" the approver's Proceed with Conditions over a change that is still open?
+
+**(b)** Should a label that links no change at all be held (every release needs a change), or is it right that a release need not involve a change?
+
+**(c)** Does the company run changes that span several projects or products? If so, how should one be recorded and which projects does it list?

@@ -3598,7 +3598,7 @@ export class ProjectsService {
         {
           const newOnes = newChangeReferences(config, project.registers[registerKey] ?? [], rowsAfterSignatureGuard);
           const unfit = newOnes
-            .map((r) => ({ r, why: changeRefProblem(project, registerKey, r.column, rowsAfterSignatureGuard[r.row]) }))
+            .map((r) => ({ r, why: changeRefProblem(project, registerKey, r.column, rowsAfterSignatureGuard[r.row], r.value) }))
             .filter((x) => x.why !== undefined);
           if (unfit.length > 0) {
             throw new BadRequestException(
