@@ -1,8 +1,12 @@
-import { Checkbox, DatePicker, Input, Select } from 'antd';
+import { useState } from 'react';
+import { Button, Checkbox, DatePicker, Input, Modal, Select } from 'antd';
 import dayjs from 'dayjs';
 import type { NextAction, NextActionPriority, NextActionStatus, ProjectData } from '@mbc360/shared/types';
 import { GATES } from '@mbc360/shared/config/gates';
-import { isGatePassed } from '@mbc360/shared/utils/gateProgress';
+import { currentGateIndex, isGatePassed } from '@mbc360/shared/utils/gateProgress';
+import { isOverdue, originProblems } from '@mbc360/shared/utils/acceptedConditions';
+import { changeLinkProblem, resolveChangeRef } from '@mbc360/shared/utils/changeLinks';
+import { nextActionFreezeViolation } from '@mbc360/shared/utils/nextActionAccess';
 import { isPerMarketGate } from '@mbc360/shared/config/gateSignOff';
 import { NEXT_ACTION_FROZEN_REASON, nextActionFreeze } from '@mbc360/shared/utils/nextActionAccess';
 import {
@@ -27,6 +31,9 @@ import {
 import { patchArray, useDraft } from '../hooks/useDraft';
 import SaveBar from './SaveBar';
 import UserSelect from './UserSelect';
+import ChangeRefSelect from './ChangeRefSelect';
+import ConditionReviewBlock from './ConditionReviewBlock';
+import Notice from './Notice';
 import RecordList, { RecordField } from './RecordList';
 
 // F8: full controlled-record workflow + Critical priority.
@@ -141,7 +148,10 @@ export default function NextActionsCard({
   const closeBlockedReason = (a: NextAction): string | null => closureRefusal(a, 'Closed') ?? closureRefusal(a, 'Cancelled');
   const statusOptions = (a: NextAction) =>
     STATUS_OPTIONS.map((st) => {
-      const why = st === 'Closed' || st === 'Cancelled' ? closureRefusal(a, st) : null;
+      const committed = committedById.get(a.id);
+      // Round 5 question 36: cancelling a condition a passed gate accepted is an authorised review, not a status change.
+      const reviewOnly = st === 'Cancelled' && !!committed && freezeOf(a).rewrite && !freezeOf(a).all && committed.status !== 'Cancelled';
+      const why = reviewOnly ? 'Cancelling an accepted condition is an authorised review — use "Review a change" in this action' : st === 'Closed' || st === 'Cancelled' ? closureRefusal(a, st) : null;
       return { value: st, label: st, disabled: !!why, title: why ?? undefined };
     });
 
@@ -154,8 +164,46 @@ export default function NextActionsCard({
   // conditions needs. [ASSUMPTION: R5-Q57]
   const addGateId = gateIds[0];
   const addBlocked = isGatePassed(project, addGateId)
-    ? `${addGateId} has passed — a new action cannot be added to it. Reopen the gate with Backtrack, or close the actions already listed.`
+    ? `${addGateId} has passed — a new action cannot be added to it. Use "Record a problem found at this gate" to record it on the gate that is open now, or reopen the gate with Backtrack.`
     : undefined;
+  const today = dayjs().format('YYYY-MM-DD');
+  const openGateIdx = currentGateIndex(project);
+  const openGate = openGateIdx < GATES.length ? GATES[openGateIdx] : undefined;
+  const [foundOpen, setFoundOpen] = useState(false);
+  const [foundSaving, setFoundSaving] = useState(false);
+  const [found, setFound] = useState<{ description: string; owner?: string; dueDate?: string; priority: NextActionPriority; reference: string; changeId?: string }>({ description: '', priority: 'Medium', reference: '' });
+  const foundAction = (): NextAction | undefined =>
+    openGate
+      ? {
+          id: `NA-${Date.now()}`,
+          gateId: openGate.id,
+          description: found.description.trim(),
+          status: 'Open',
+          priority: found.priority,
+          ...(found.owner ? { owner: found.owner } : {}),
+          ...(found.dueDate ? { dueDate: found.dueDate } : {}),
+          originGateId: addGateId,
+          ...(found.reference.trim() ? { originReference: found.reference.trim() } : {}),
+          ...(found.changeId ? { linkedChangeId: found.changeId } : {}),
+        }
+      : undefined;
+  const foundProblems = (): string[] => {
+    const a = foundAction();
+    if (!a) return ['a gate that is open now (every gate has passed)'];
+    const out = found.description.trim() ? [] : ['what must be done'];
+    return [...out, ...originProblems(a, (ref) => changeLinkProblem(resolveChangeRef(project.changes, ref), 'assessment'))];
+  };
+  const recordFound = async () => {
+    const a = foundAction();
+    if (!a || !openGate) return;
+    setFoundSaving(true);
+    const ok = await setActionsBulk(projectId, [openGate.id], [...project.nextActions.filter((x) => x.gateId === openGate.id), a]);
+    setFoundSaving(false);
+    if (ok) {
+      setFoundOpen(false);
+      setFound({ description: '', priority: 'Medium', reference: '' });
+    }
+  };
 
   const addAction = () => {
     update((prev) => [
@@ -190,7 +238,18 @@ export default function NextActionsCard({
       dirty={dirty}
       onSave={save}
       title="Next Actions"
-      description="Open actions block a plain Proceed (allowed only under Proceed with Conditions); a Critical action blocks the gate even under Proceed with Conditions."
+      description={
+        <>
+          Open actions block a plain Proceed (allowed only under Proceed with Conditions); a Critical action blocks the gate even under Proceed with Conditions.
+          {gateIds.length === 1 && isGatePassed(project, gateIds[0]) && project.gates.find((g) => g.gateId === gateIds[0])?.decision === 'Proceed with Conditions' && (
+            <>
+              {' '}
+              This gate passed with conditions: {shown.filter((a) => TERMINAL_STATUSES.includes(a.status)).length} of {shown.length} closed. Completing them leaves the signatures valid and the decision stays
+              "Proceed with Conditions".
+            </>
+          )}
+        </>
+      }
       count={
         <>
           {openCount} open / {shown.length} total
@@ -200,9 +259,19 @@ export default function NextActionsCard({
       rows={shown}
       rowKey={(a) => a.id}
       rowBadge={
-        gateIds.length > 1 || draft.some((a) => a.market)
+        gateIds.length > 1 || draft.some((a) => a.market || a.originGateId || isOverdue(a, today))
           ? (a) => (
               <>
+                {isOverdue(a, today) && (
+                  <span className="c-tag c-tag-dot c-tag-bad" style={{ flexShrink: 0 }} title={a.escalationTrigger ? `Escalate: ${a.escalationTrigger}` : 'Past its due date — escalate'}>
+                    Overdue
+                  </span>
+                )}
+                {a.originGateId && (
+                  <span className="c-tag" style={{ flexShrink: 0 }} title={`Found at ${a.originGateId}${a.originReference ? ` — ${a.originReference}` : ''}`}>
+                    Found at {gateNumber(a.originGateId)}
+                  </span>
+                )}
                 {gateIds.length > 1 && <span className="c-tag" style={{ flexShrink: 0 }}>{gateNumber(a.gateId)}</span>}
                 {a.market && (
                   <span className="c-tag" style={{ flexShrink: 0 }} title={`This action is about ${a.market} alone`}>
@@ -243,6 +312,28 @@ export default function NextActionsCard({
         <section>
           {recordLocked(a) && <p className="rt-note">{NEXT_ACTION_RECORD_LOCK_REASON}</p>}
           {freezeOf(a).rewrite && <p className="rt-note">{NEXT_ACTION_FROZEN_REASON}</p>}
+          {(() => {
+            const committed = committedById.get(a.id);
+            const why = committed && freezeOf(a).rewrite ? nextActionFreezeViolation(committed, a) : undefined;
+            return why ? (
+              <div style={{ margin: '8px 0 12px' }}>
+                <Notice tone="warn" title="This change needs a review">{why}</Notice>
+              </div>
+            ) : null;
+          })()}
+          {isOverdue(a, today) && (
+            <div style={{ margin: '8px 0 12px' }}>
+              <Notice tone="bad" title="Overdue — escalate">
+                Past its due date{a.owner ? `; owner ${a.owner}` : ''}. {a.escalationTrigger ? `Escalation trigger: ${a.escalationTrigger}.` : 'No escalation trigger was recorded for it.'}
+              </Notice>
+            </div>
+          )}
+          {a.originGateId && (
+            <p className="rt-note">
+              Found at {gateNumber(a.originGateId)}{a.originReference ? ` — ${a.originReference}` : ''}{a.linkedChangeId ? ` · Change Control ${a.linkedChangeId}` : ''}. If it affects the decision taken at that gate, the Change Control record's
+              impact assessment reopens it, or reopen it with Backtrack.
+            </p>
+          )}
           <div className="rt-grid">
             <RecordField label="Description" wide>
               <Input.TextArea autoSize={{ minRows: 2 }} disabled={recordLocked(a) || freezeOf(a).rewrite} value={a.description} placeholder="What must be done?" onChange={(e) => patch(at(a), { description: e.target.value })} />
@@ -263,7 +354,7 @@ export default function NextActionsCard({
               </RecordField>
             )}
             <RecordField label="Owner">
-              <UserSelect disabled={recordLocked(a) || freezeOf(a).all} value={a.owner} onChange={(v) => patch(at(a), { owner: v ?? '' })} />
+              <UserSelect disabled={recordLocked(a) || freezeOf(a).all || (freezeOf(a).rewrite && !!committedById.get(a.id)?.owner)} value={a.owner} onChange={(v) => patch(at(a), { owner: v ?? '' })} />
             </RecordField>
             <RecordField label="Due date">
               <DatePicker
@@ -313,7 +404,7 @@ export default function NextActionsCard({
             <RecordField label="Completion criteria" wide>
               <Input.TextArea
                 autoSize={{ minRows: 2 }}
-                disabled={recordLocked(a) || freezeOf(a).all}
+                disabled={recordLocked(a) || freezeOf(a).rewrite}
                 value={a.completionCriteria ?? ''}
                 placeholder="How will we know it is done?"
                 onChange={(e) => patch(at(a), { completionCriteria: e.target.value })}
@@ -321,7 +412,7 @@ export default function NextActionsCard({
             </RecordField>
             <RecordField label="Escalation trigger" wide>
               <Input
-                disabled={recordLocked(a) || freezeOf(a).all}
+                disabled={recordLocked(a) || freezeOf(a).rewrite}
                 value={a.escalationTrigger ?? ''}
                 placeholder="What makes this escalate (for example, overdue by a week)?"
                 onChange={(e) => patch(at(a), { escalationTrigger: e.target.value })}
@@ -379,6 +470,7 @@ export default function NextActionsCard({
               <span className="rt-static">{a.dateCompleted ?? '—'}</span>
             </RecordField>
           </div>
+          {committedById.get(a.id) && <ConditionReviewBlock project={project} projectId={projectId} action={committedById.get(a.id) as NextAction} />}
         </section>
       )}
       emptyText="No next actions recorded for this gate."
@@ -390,11 +482,55 @@ export default function NextActionsCard({
       isRowBlank={(a) => !a.description.trim() && !a.owner && !a.dueDate}
       removeLabel="Remove action"
       footer={
-        dirty ? (
-          <div className="rt-savebar">
-            <SaveBar dirty={dirty} onSave={save} onDiscard={discard} />
-          </div>
-        ) : null
+        <>
+          {addBlocked && (
+            <div className="rt-savebar">
+              <Button onClick={() => setFoundOpen(true)}>Record a problem found at this gate</Button>
+            </div>
+          )}
+          {dirty ? (
+            <div className="rt-savebar">
+              <SaveBar dirty={dirty} onSave={save} onDiscard={discard} />
+            </div>
+          ) : null}
+          <Modal
+            open={foundOpen}
+            title={`Record a problem found at ${gateNumber(addGateId) === addGateId ? addGateId : `Gate ${gateNumber(addGateId)}`}`}
+            okText={openGate ? `Record on Gate ${openGate.number}` : 'Record'}
+            onCancel={() => setFoundOpen(false)}
+            onOk={() => void recordFound()}
+            confirmLoading={foundSaving}
+            okButtonProps={{ disabled: foundProblems().length > 0 }}
+            width={560}
+            destroyOnHidden
+          >
+            <p className="rt-note" style={{ marginTop: 0 }}>
+              {addGateId} has passed, so its list of actions is part of what was signed. The problem is recorded as an action on the gate that is open now{openGate ? ` (Gate ${openGate.number})` : ''}, and keeps
+              where it was found.
+            </p>
+            <div className="rt-grid" style={{ marginTop: 12 }}>
+              <RecordField label={<>What must be done<span className="as-req">&nbsp;*</span></>} wide>
+                <Input.TextArea autoSize={{ minRows: 2 }} value={found.description} onChange={(e) => setFound({ ...found, description: e.target.value })} />
+              </RecordField>
+              <RecordField label="Finding or check it came from" wide>
+                <Input value={found.reference} placeholder="For example: the Key Gate Check or the safety finding that was missed" onChange={(e) => setFound({ ...found, reference: e.target.value })} />
+              </RecordField>
+              <RecordField label="Change Control record" wide>
+                <ChangeRefSelect purpose="assessment" value={found.changeId} onChange={(v) => setFound({ ...found, changeId: v })} />
+              </RecordField>
+              <RecordField label="Owner">
+                <UserSelect value={found.owner} onChange={(v) => setFound({ ...found, owner: v ?? undefined })} />
+              </RecordField>
+              <RecordField label="Due date">
+                <DatePicker style={{ width: '100%' }} value={found.dueDate ? dayjs(found.dueDate) : null} onChange={(d) => setFound({ ...found, dueDate: d ? d.format('YYYY-MM-DD') : undefined })} />
+              </RecordField>
+              <RecordField label="Priority">
+                <Select style={{ width: '100%' }} value={found.priority} options={PRIORITY_OPTIONS.map((p) => ({ value: p, label: p }))} onChange={(v: NextActionPriority) => setFound({ ...found, priority: v })} />
+              </RecordField>
+            </div>
+            {foundProblems().length > 0 && found.description.trim() !== '' && <p className="rt-note">Still needed: {foundProblems().join('; ')}.</p>}
+          </Modal>
+        </>
       }
     />
   );

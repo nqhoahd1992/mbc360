@@ -180,7 +180,17 @@ import {
   requirementRowKey,
 } from '@mbc360/shared/utils/marketRequirements';
 import { changeTriggerAvailability } from '@mbc360/shared/utils/changeAccess';
-import { changeRefProblem, newChangeReferences, resolveChangeRef, validChangeRefs } from '@mbc360/shared/utils/changeLinks';
+import { changeLinkProblem, changeRefProblem, newChangeReferences, resolveChangeRef, validChangeRefs } from '@mbc360/shared/utils/changeLinks';
+import {
+  CONDITION_OUTCOME_OK,
+  conditionChangeProblems,
+  conditionChangeReopens,
+  conditionReviewRefusal,
+  conditionValues,
+  isAcceptedCondition,
+  originProblems,
+  type ConditionChangeKind,
+} from '@mbc360/shared/utils/acceptedConditions';
 import { baseColumnsOf, isFormulationChange } from '@mbc360/shared/utils/changeViews';
 import { formulaChangeRequirement, formulaWasApproved } from '@mbc360/shared/utils/formulaBaseline';
 import { areaAssessmentProblems, areasAwaitingAssessment, CHANGE_AREA_FUNCTIONS } from '@mbc360/shared/utils/changeAreaAssessments';
@@ -5580,6 +5590,9 @@ export class ProjectsService {
           cancellationReason: a.cancellationReason ?? null,
           cancellationImpact: a.cancellationImpact ?? null,
           cancellationNoResidual: a.cancellationNoResidual ?? null,
+          originGateId: a.originGateId?.trim() || null,
+          originReference: a.originReference?.trim() || null,
+          linkedChangeId: a.linkedChangeId?.trim() || null,
         };
         if (keep.has(a.id)) {
           await tx.nextAction.update({ where: { id: a.id }, data });
@@ -5591,8 +5604,123 @@ export class ProjectsService {
           await tx.nextAction.create({ data: { ...data, projectId: id, ...(a.id && !taken ? { id: a.id } : {}) } });
         }
       }
-      return { gates: gateIds, actions: actions.length };
+      // SW-40: an action that is removed leaves its content in the audit trail — what it said, who removed it and when (this row's own audit event).
+      const removed = project.nextActions
+        .filter((x) => gateIds.includes(x.gateId) && !actions.some((a) => a.id === x.id))
+        .map((x) => ({ id: x.id, gateId: x.gateId, description: x.description, owner: x.owner ?? '', status: x.status, priority: x.priority, raisedBy: x.raisedBy ?? '' }));
+      return { gates: gateIds, actions: actions.length, ...(removed.length > 0 ? { removed } : {}) } as unknown as Prisma.InputJsonValue;
     });
+  }
+
+  // Round 5 question 36: a change to a condition a passed gate accepted is an authorised review, kept append-only. Reassigning an owner (qualified, same scope)
+  // needs no reapproval; a later due date, a lower priority, a change of scope or criteria and a cancellation need an impact review, and an outcome that
+  // weakens the accepted control or a release prerequisite reopens the decision it was accepted under. [ASSUMPTION: R6-Q43]
+  async reviewAcceptedCondition(
+    user: SessionUser,
+    id: string,
+    actionId: string,
+    body: { kind: string; outcome?: string; rationale?: string; impact?: string; competenceConfirmed?: boolean; patch?: Partial<ProjectData['nextActions'][number]> },
+    expectedVersion: number,
+  ): Promise<ProjectEnvelope> {
+    const kind = body.kind as ConditionChangeKind;
+    await this.prisma.$transaction(async (tx) => {
+      const row = await this.loadVersionLocked(tx, id, expectedVersion);
+      const project = toProjectData(row, [], await this.loadReference(tx));
+      const action = project.nextActions.find((a) => a.id === actionId);
+      if (!action) throw new BadRequestException(`${actionId} is not an action of this project`);
+      if (!isAcceptedCondition(action, isGatePassed(project, action.gateId))) {
+        throw new BadRequestException(`"${action.description}" is not a condition accepted by a passed gate — edit it as an ordinary action`);
+      }
+      const patch = body.patch ?? {};
+      const problems = conditionChangeProblems(action, { kind: body.kind, outcome: body.outcome, rationale: body.rationale, impact: body.impact, competenceConfirmed: body.competenceConfirmed, patch });
+      if (problems.length > 0) throw new BadRequestException(listMessage('The review still needs:', problems));
+      const refusal = conditionReviewRefusal(action, kind, {
+        me: user.displayName,
+        mayEditRecord: mayEditNextActionRecord(action, {
+          displayName: user.displayName,
+          isProjectLead: project.identity.projectLead.trim() === user.displayName.trim(),
+          isAdmin: this.permissions.isAdmin(user),
+        }),
+        mayDecideGate: canDecideGateInProject(project, action.gateId, { displayName: user.displayName, isAdmin: this.permissions.isAdmin(user) }),
+      });
+      if (refusal) throw new ForbiddenException(refusal);
+
+      const rationale = (body.rationale ?? '').trim();
+      const impact = (body.impact ?? '').trim();
+      const next = { ...action, ...patch } as ProjectData['nextActions'][number];
+      const data: Record<string, unknown> = {};
+      if (kind === 'Owner reassigned') data.owner = next.owner ?? null;
+      if (kind === 'Due date extended') data.dueDate = this.dateOrNull(next.dueDate);
+      if (kind === 'Priority lowered') data.priority = next.priority;
+      if (kind === 'Scope or criteria changed') {
+        data.description = next.description;
+        data.completionCriteria = next.completionCriteria ?? null;
+        data.escalationTrigger = next.escalationTrigger ?? null;
+      }
+      if (kind === 'Cancelled') {
+        data.status = 'Cancelled';
+        data.cancellationReason = rationale;
+        data.cancellationImpact = impact;
+        data.verifiedBy = user.displayName;
+      }
+      const outcome = kind === 'Owner reassigned' ? CONDITION_OUTCOME_OK : (body.outcome ?? '').trim();
+      const before = conditionValues(kind, action);
+      const after = conditionValues(kind, kind === 'Cancelled' ? { ...next, status: 'Cancelled', cancellationReason: rationale, cancellationImpact: impact } : next);
+      await tx.nextAction.update({ where: { id: actionId }, data });
+
+      let reopened: string[] = [];
+      if (conditionChangeReopens(outcome) && isGateRecordedPassed(project.gates.find((g) => g.gateId === action.gateId))) {
+        const result = await this.reopenGates(tx, id, row, project, [action.gateId], {
+          fromGateId: action.gateId,
+          toGateId: action.gateId,
+          reason: `Condition "${action.description}": ${rationale} (${kind.toLowerCase()} — ${outcome})`,
+          initiatedBy: user.displayName,
+        });
+        reopened = result.affected.map((g) => g.gateId);
+        await this.audit.record(
+          {
+            actorId: user.id,
+            projectId: id,
+            entityType: 'backtrack_event',
+            entityId: result.event.id,
+            action: 'project.backtracked',
+            before: { previousGates: result.previousGates, previousSignOffs: result.previousSignOffs, previousGateSignOffs: result.previousGateSignOffs } as unknown as Prisma.InputJsonValue,
+            after: { actionId, kind, reopenedGateIds: reopened } as unknown as Prisma.InputJsonValue,
+          },
+          tx,
+        );
+      }
+      await tx.conditionChange.create({
+        data: {
+          projectId: id,
+          actionId,
+          gateId: action.gateId,
+          kind,
+          before,
+          after,
+          outcome,
+          rationale,
+          impact: impact || null,
+          competenceConfirmed: kind === 'Owner reassigned' && body.competenceConfirmed === true,
+          reviewer: user.displayName,
+          reopenedGateIds: reopened.join(','),
+        },
+      });
+      await this.bumpVersion(tx, id);
+      await this.audit.record(
+        {
+          actorId: user.id,
+          projectId: id,
+          entityType: 'next_action',
+          entityId: actionId,
+          action: 'next_action.condition_reviewed',
+          before: { kind, values: before } as unknown as Prisma.InputJsonValue,
+          after: { kind, values: after, outcome, rationale, reopenedGateIds: reopened } as unknown as Prisma.InputJsonValue,
+        },
+        tx,
+      );
+    });
+    return this.envelope(await this.loadOrThrow(this.prisma, id));
   }
 
   private async guardNextActions(
@@ -5651,9 +5779,15 @@ export class ProjectsService {
       if (before.has(a.id)) continue;
       if (isGatePassed(project, a.gateId)) {
         throw new BadRequestException(
-          `${a.gateId} has passed — a new next action cannot be added to it; reopen the gate with Backtrack`,
+          `${a.gateId} has passed — a new next action cannot be added to it. A problem found at it is recorded on the gate that is open now, marked "Found at ${a.gateId}" (with the Change Control record, if there is one); or reopen the gate with Backtrack`,
         );
       }
+    }
+
+    // Round 5 question 36: where a problem found later came from. [ASSUMPTION: R6-Q43]
+    for (const a of incoming) {
+      const problems = originProblems(a, (ref) => changeLinkProblem(resolveChangeRef(project.changes, ref), 'assessment'));
+      if (problems.length > 0) throw new BadRequestException(`"${a.description}": ${problems.join('; ')}`);
     }
 
     const result: ProjectData['nextActions'] = [];

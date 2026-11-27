@@ -1016,3 +1016,24 @@ You told us that Gate 2 needs the graded scientific basis of the need, Gate 3 th
 **(d)** Should a claim excluded from a gate by "Supported" being absent still need a final grade at Gate 10, as built, or only the claims actually going on external material?
 
 **(e)** Is "a topic is the question text, and a topic is complete when all five sources are recorded" the right way to define one search record, or should a topic be able to cover fewer sources by default?
+
+## Question 43 — Working off accepted conditions, and problems found after a gate passed: have we read your answer correctly?
+
+*Where in the application:* the **Next Actions** table of a gate tab after the gate has passed — the action's panel (**Review a change**, and the accepted record shown beside the current status) and the **Record a problem found at this gate** button.
+
+You told us that verified completion of an accepted condition can leave the original signatures valid, with an append-only history and closure evidence; that the accepted action, owner, due date, priority and criteria are kept in the signed record with the current execution status shown separately; that a qualified owner reassignment with unchanged competence and scope is recorded without reapproval; that a due-date extension, cancellation, priority reduction or scope / criteria change needs an authorised impact review, and reopens the affected decision if it weakens the accepted control or a release prerequisite; that overdue conditions are escalated; and that a new problem keeps the gate, finding and Change Control record it came from, even if it is recorded while a later gate is open. We built it as follows:
+
+- **The signed record.** The approver's signature now keeps each accepted condition's owner, due date, priority and completion criteria. Its status is shown beside them and is not part of what was signed, so completing every condition leaves the signatures valid and the decision stays "Proceed with Conditions" — completing conditions never turns it into an unconditional Proceed.
+- **A change to an accepted condition is a review.** From the action's panel, **Review a change** records one of five kinds — owner reassigned, due date extended, priority lowered, scope or criteria changed, cancelled — as a record of its own: what it was and became, who reviewed, the rationale, and the outcome. Reviews are only added to, never edited. Editing those fields directly is refused and points at the review. Raising a priority is refused altogether, because a Critical condition would contradict the rule that let the gate pass.
+- **Owner reassignment** is recorded without reapproval, by whoever may edit the action (who raised it, the project Lead, an administrator), with a confirmation that the new owner is qualified for the same scope and a reason.
+- **The other four kinds** are an impact review made by whoever may decide that gate (its nominated Approved-by signer, the project Lead, an administrator) and **not the owner of the condition being relaxed**. The outcome is either "No weakening of the accepted control" (the signatures stay valid) or "Weakens the control or a release prerequisite" — which **reopens the gate the condition was accepted under**, keeping its earlier decision in the history.
+- **Overdue.** An open action past its due date is tagged Overdue, and its panel shows the owner and the escalation trigger recorded for it. Nothing is sent automatically and nothing is held.
+- **A problem found after the gate passed.** It cannot be added to the passed gate (that would change what was signed). **Record a problem found at this gate** records it on the gate that is open now, marked "Found at Gate N", with the finding or check it came from and the Change Control record if there is one (the change's own impact assessment is what reopens the earlier gate, or the gate is reopened with Backtrack). An action that is removed leaves what it said in the history.
+
+**(a)** Is "whoever may decide that gate, other than the owner of the condition" the right authority for an impact review, or should it be a specific function (for example Quality)?
+
+**(b)** Should reopening, when a review finds the control weakened, reopen only the gate the condition belongs to, as built, or also the gates after it?
+
+**(c)** Is showing an overdue condition with its owner and escalation trigger enough for "escalate overdue conditions", or should an overdue condition also hold something, or notify someone?
+
+**(d)** For a problem found at an earlier gate, is recording it on the open gate with its origin and Change Control link enough, or should the earlier gate be reopened automatically when the problem is Critical?

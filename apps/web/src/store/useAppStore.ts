@@ -340,6 +340,7 @@ interface AppState {
   reopenChange: (projectId: string, changeId: string, reason: string) => Promise<boolean>;
   resolveGap: (projectId: string, gateId: string) => Promise<boolean>;
   assessChangeArea: (projectId: string, changeId: string, body: { area: string; outcome: string; note: string }) => Promise<boolean>;
+  reviewAcceptedCondition: (projectId: string, actionId: string, body: { kind: string; outcome?: string; rationale?: string; impact?: string; competenceConfirmed?: boolean; patch?: Partial<NextAction> }) => Promise<boolean>;
   triageChange: (projectId: string, changeId: string, body: { outcome: string; confirmedGates: string[]; confirmedMarkets?: string[]; reason: string; retrospectiveReview?: string }) => Promise<boolean>;
   assessMarketAddition: (projectId: string, market: string, body: Parameters<typeof projectsApi.assessMarketAddition>[2]) => Promise<boolean>;
 
@@ -786,6 +787,8 @@ export const useAppStore = create<AppState>()(
         resolveGap: (pid, gateId) => tryWriteSection(pid, (v) => projectsApi.resolveGap(pid, gateId, v)),
         assessChangeArea: (pid, changeId, body) =>
           tryWriteSection(pid, (v) => projectsApi.assessChangeArea(pid, changeId, body, v)),
+        reviewAcceptedCondition: (pid, actionId, body) =>
+          tryWriteSection(pid, (v) => projectsApi.reviewAcceptedCondition(pid, actionId, body, v)),
         triageChange: (pid, changeId, body) =>
           tryWriteSection(pid, (v) => projectsApi.triageChange(pid, changeId, body, v)),
         assessMarketAddition: (pid, market, body) =>

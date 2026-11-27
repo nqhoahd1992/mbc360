@@ -161,6 +161,7 @@ export function createEmptyProject(identity: ProjectIdentity): ProjectData {
     marketAdditionAssessments: [],
     pifRevisions: [],
     preWorkEntries: [],
+    conditionChanges: [],
     readinessAckLog: [],
     phaseSignOffLog: [],
     postLaunchReviews: [],

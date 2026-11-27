@@ -88,10 +88,13 @@ const open = act('open1', 'Open', 'Medium');
 const closed = act('done1', 'Closed', 'Low', { dateCompleted: '2026-02-01', verifiedBy: 'V' });
 const v = (before: NextAction, after: Partial<NextAction>) => nextActionFreezeViolation(before, { ...before, ...after });
 t('nothing is frozen before the gate has passed', JSON.stringify(nextActionFreeze(open, false)) === JSON.stringify(nextActionFreeze(undefined, true)));
-t('open: progressing status / owner / due date / notes is allowed',
-  v(open, { status: 'In Progress' }) === undefined && v(open, { owner: 'Z' }) === undefined && v(open, { dueDate: '2027-01-01' }) === undefined);
+// Round 5 question 36: a condition is progressed through its status; the owner (once set), a LATER due date, scope and cancellation go through an authorised review.
+t('open: progressing status, filling in a blank due date and bringing a date forward is allowed',
+  v(open, { status: 'In Progress' }) === undefined && v(open, { dueDate: '2027-01-01' }) === undefined && v({ ...open, dueDate: '2027-02-01' }, { dueDate: '2027-01-01' }) === undefined);
+t('open: reassigning the owner, extending the date and cancelling need a review',
+  (v(open, { owner: 'Z' }) ?? '').includes('review') && (v({ ...open, dueDate: '2027-01-01' }, { dueDate: '2027-06-01' }) ?? '').includes('review') && (v(open, { status: 'Cancelled' }) ?? '').includes('review'));
 t('open: closing it is allowed', v(open, { status: 'Closed', verifiedBy: 'V', dateCompleted: '2026-03-01' }) === undefined);
-t('open: description is frozen', (v(open, { description: 'x' }) ?? '').includes('description'));
+t('open: rewording is a scope change that needs a review', (v(open, { description: 'x' }) ?? '').includes('review'));
 t('open: gate is frozen', (v(open, { gateId: 'SG04' }) ?? '').includes('gate'));
 t('open: priority is frozen in BOTH directions (up would contradict the rule that let the gate pass)',
   v(open, { priority: 'Low' }) !== undefined && v(open, { priority: 'High' }) !== undefined && v(open, { priority: 'Critical' }) !== undefined && v(open, { priority: 'Medium' }) === undefined);

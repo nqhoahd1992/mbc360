@@ -936,7 +936,9 @@ export interface GateEvidenceSnapshot {
   // existed — those are compared on what they did record, exactly as before, never declared stale.
   fullRecord?: GateFullRecord;
   // "Open actions and conditions".
-  openActions: { id: string; title: string; status: string; priority: string }[];
+  // Round 5 question 36: the accepted condition as it stood — owner, due date, priority and completion criteria are kept in the signed record; its current
+  // execution status is shown beside it and is never part of what the signature stands on. Absent on a signature taken before this.
+  openActions: { id: string; title: string; status: string; priority: string; owner?: string; dueDate?: string; completionCriteria?: string }[];
   // Recorded only from Gate 05 on, where the formula is locked and versions begin to mean something; absent
   // on earlier gates (and on signatures made before this rule), which are then never compared on it.
   formulaVersion?: string;
@@ -1444,10 +1446,32 @@ export interface NextAction {
   // Round 5 question 24(b): cancelling a Critical action also needs the authorised person's confirmation that no residual issue remains and that any
   // associated finding was resolved — never cancelled merely to remove a block. [ASSUMPTION: R6-Q32]
   cancellationNoResidual?: boolean;
+  // Round 5 question 36: a problem found after a gate passed is recorded on the gate then open and keeps where it came from — the gate it was
+  // found at, what was found (a finding or check) and the Change Control record. [ASSUMPTION: R6-Q43]
+  originGateId?: string;
+  originReference?: string;
+  linkedChangeId?: string;
   // Gates 10-12 are signed per market, so an action belongs to ONE market or to all of them (project owner, 2026-11-11: an open
   // action in one market must not hold another). Absent = every market, which holds every lane — the same convention as a change
   // record that names no market (SW-54). Always absent on a gate that is not signed per market.
   market?: string;
+}
+
+// Round 5 question 36: an authorised review of a change to a condition that a passed gate accepted. Append-only. [ASSUMPTION: R6-Q43]
+export interface ConditionChange {
+  id: string;
+  actionId: string;
+  gateId: string;
+  kind: string;
+  before: string;
+  after: string;
+  outcome: string;
+  rationale: string;
+  impact?: string;
+  competenceConfirmed?: boolean;
+  reviewer: string;
+  reviewedAt: string;
+  reopenedGateIds: string[];
 }
 
 // Immutable audit record of a backtrack (confirmed rule B4 — "no silent
@@ -1913,6 +1937,8 @@ export interface ProjectData {
   pifRevisions: PifRevision[];
   // Round 5 question 27: the marked pre-work entries of every phase.
   preWorkEntries: PreWorkEntry[];
+  // Round 5 question 36: reviewed changes to the conditions a passed gate accepted.
+  conditionChanges: ConditionChange[];
   // The edit history of those entries, read from the audit trail (never written by a store action).
   readinessAckLog: ReadinessAckEvent[];
   phaseSignOffLog: PhaseSignOffEvent[]; // immutable log of phase sign-off signatures and withdrawals

@@ -40,6 +40,7 @@ import { PHASE_CONFIGS } from '../config/phases';
 import { REGISTER_CONFIGS } from '../config/registers';
 import { NEXT_ACTION_PRIORITIES, NEXT_ACTION_TERMINAL_STATUSES } from '../types';
 import { gateOrder, gateRefGateIds } from './gateRefs';
+import { reviewedValue } from './acceptedConditions';
 import { columnsByAccountability, registersReadByGate } from './registerColumnGates';
 import { projectSliceDigests } from './projectSlices';
 
@@ -234,7 +235,15 @@ export function gateEvidenceSnapshot(
     fullRecord: gateFullRecord(project, gateId, gateNumber, market),
     openActions: project.nextActions
       .filter((a) => a.gateId === gateId && (!market || !a.market || a.market === market) && !NEXT_ACTION_TERMINAL_STATUSES.includes(a.status))
-      .map((a) => ({ id: a.id, title: a.description, status: a.status, priority: a.priority })),
+      .map((a) => ({
+        id: a.id,
+        title: a.description,
+        status: a.status,
+        priority: a.priority,
+        ...(a.owner ? { owner: a.owner } : {}),
+        ...(a.dueDate ? { dueDate: a.dueDate } : {}),
+        ...(a.completionCriteria ? { completionCriteria: a.completionCriteria } : {}),
+      })),
     // Only from Gate 05 on: before the formula is locked a version means nothing to the gate, and recording it
     // earlier made a Gate 1-4 signature go stale when somebody created a version on the Formula BOM page.
     ...(gateOrder(gateId) >= gateOrder('SG05') ? { formulaVersion: project.formulaVersion } : {}),
@@ -258,12 +267,23 @@ export interface GateActionState {
   title: string;
   status: string;
   priority: string;
+  // Round 5 question 36: what a non-weakening authorised review moved the wording / priority to — a reviewed change is not an unreviewed rewrite of what
+  // the signature accepted.
+  reviewedTitle?: string;
+  reviewedPriority?: string;
 }
 
 export function gateActionStates(project: ProjectData, gateId: string): GateActionState[] {
   return project.nextActions
     .filter((a) => a.gateId === gateId)
-    .map((a) => ({ id: a.id, title: a.description, status: a.status, priority: a.priority }));
+    .map((a) => ({
+      id: a.id,
+      title: a.description,
+      status: a.status,
+      priority: a.priority,
+      reviewedTitle: reviewedValue(project.conditionChanges ?? [], a.id, 'Scope or criteria changed', 'description'),
+      reviewedPriority: reviewedValue(project.conditionChanges ?? [], a.id, 'Priority lowered', 'priority'),
+    }));
 }
 
 // What changed since signing in columns a LATER gate owns. Information only — it never makes a
@@ -416,8 +436,10 @@ export function snapshotChanges(
     const name = accepted.title || accepted.id;
     if (!current) changes.push(`Condition removed: ${name}`);
     else {
-      if (current.title !== accepted.title) changes.push(`Condition reworded: ${name}`);
-      if (rank(current.priority) < rank(accepted.priority)) changes.push(`Condition priority lowered: ${name}`);
+      if (current.title !== accepted.title && current.reviewedTitle !== current.title) changes.push(`Condition reworded: ${name}`);
+      if (rank(current.priority) < rank(accepted.priority) && current.reviewedPriority !== current.priority) {
+        changes.push(`Condition priority lowered: ${name}`);
+      }
     }
   }
   for (const action of currentActions) {

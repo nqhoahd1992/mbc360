@@ -3,6 +3,7 @@
 // through the Vite proxy (never an absolute origin — see CLAUDE.md).
 import type {
   AngleRow,
+  NextAction,
   ChangeControlAssessment,
   ScaleUpAssessment,
   ChangeRecord,
@@ -654,6 +655,18 @@ export const resolveGap = (id: string, gateId: string, v: number) =>
   request<ProjectEnvelope>(`/projects/${encodeURIComponent(id)}/gates/${encodeURIComponent(gateId)}/gap/resolve`, {
     method: 'POST',
     body: JSON.stringify({ expectedVersion: v }),
+  });
+
+// Round 5 question 36: an authorised review of a change to a condition a passed gate accepted.
+export const reviewAcceptedCondition = (
+  id: string,
+  actionId: string,
+  body: { kind: string; outcome?: string; rationale?: string; impact?: string; competenceConfirmed?: boolean; patch?: Partial<NextAction> },
+  v: number,
+) =>
+  request<ProjectEnvelope>(`/projects/${encodeURIComponent(id)}/next-actions/${encodeURIComponent(actionId)}/condition-review`, {
+    method: 'POST',
+    body: JSON.stringify({ ...body, expectedVersion: v }),
   });
 
 export const triageChange = (

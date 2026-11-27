@@ -951,6 +951,26 @@ export class ProjectsController {
     return this.projects.setNextActions(user, id, body.gateIds ?? [], body.actions ?? [], body.expectedVersion);
   }
 
+  // Round 5 question 36: an authorised review of a change to a condition a passed gate accepted.
+  @Post(':id/next-actions/:actionId/condition-review')
+  reviewAcceptedCondition(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Param('actionId') actionId: string,
+    @Body()
+    body: {
+      kind: string;
+      outcome?: string;
+      rationale?: string;
+      impact?: string;
+      competenceConfirmed?: boolean;
+      patch?: Partial<ProjectData['nextActions'][number]>;
+      expectedVersion: number;
+    },
+  ): Promise<ProjectEnvelope> {
+    return this.projects.reviewAcceptedCondition(user, id, actionId, body, body.expectedVersion);
+  }
+
   @Put(':id/market-tracks')
   setMarketTracks(
     @CurrentUser() user: SessionUser,

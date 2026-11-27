@@ -1303,6 +1303,12 @@ No. Gate 4 screens every relevant ingredient / raw-material candidate against th
 
 Yes, require a completed stage assessment before signing Proceed or Proceed with Conditions, and enforce it in the underlying approval rules as well as the screen. Define Complete as "required assessment complete"; accepted non-blocking Next Actions may still be open under Proceed with Conditions. If "Gap" is used to describe the issue history, retain the gap assessment rather than forcing its deletion to select Complete. Hold/Backtrack remain available before completion. A later substantive change to the signed assessment needs controlled re-review.
 
+### Question 36 — Working off accepted conditions after gate approval
+
+**Verdict:** ✅ built (2026-11-27). Our readings of the details are asked in Round 6, question 43.
+
+Verified completion of an accepted condition can leave the original signatures valid, with an append-only action history and closure evidence. Preserve the accepted action, owner, due date, priority and criteria in the signed snapshot, with current execution status shown separately. Completion alone need not trigger three new signatures. Do not treat cancellation, owner changes or due-date extensions as automatically harmless. A qualified owner reassignment with unchanged competence/scope can be recorded without gate reapproval. A due-date extension, cancellation, priority reduction or scope/criteria change needs authorised impact review; if it weakens the accepted risk control or a release prerequisite, reopen the affected decision. Escalate overdue conditions. New problems retain the originating gate/finding and CHG link, even if recorded while a later gate is open; their impact can require reopening the earlier gate. Completing conditions does not rewrite a historical conditional decision into an unconditional one.
+
 ## Notes
 
 - Group A (data architecture) should be confirmed **first**, since it directly affects database design — getting the initial direction wrong is costly to fix later. *(All Group A follow-ups answered as of 2026-07-21 — F4, F5, F6, F14 confirmed; F12 remains an external dependency.)*

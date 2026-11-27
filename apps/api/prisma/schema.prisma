@@ -241,6 +241,7 @@ model Project {
   formulaVersionProposal    FormulaVersionProposal?
   pifRevisions              PifRevision[]
   preWorkEntries            PreWorkEntry[]
+  conditionChanges          ConditionChange[]
   reviewers       ProjectReviewer[]
   gates            GateRecord[]
   nextActions      NextAction[]
@@ -361,6 +362,29 @@ model FormulaVersionProposal {
   proposedAt       DateTime @default(now())
 
   @@map("formula_version_proposals")
+}
+
+// Round 5 question 36: an authorised review of a change to a condition a passed gate accepted (owner, due date, priority, scope or criteria, cancellation).
+// Append-only: a row is never edited or removed.
+model ConditionChange {
+  id                  String   @id @default(cuid())
+  project             Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId           String
+  actionId            String
+  gateId              String
+  kind                String
+  before              String
+  after               String
+  outcome             String
+  rationale           String
+  impact              String?
+  competenceConfirmed Boolean  @default(false)
+  reviewer            String
+  reviewedAt          DateTime @default(now())
+  reopenedGateIds     String   @default("")
+
+  @@index([projectId, actionId])
+  @@map("condition_changes")
 }
 
 // Round 5 question 27: one marked pre-work entry — a table of a phase saved before the phase opened — and what its reviewer decided.
@@ -484,6 +508,10 @@ model NextAction {
   cancellationImpact String?
   // Round 5 question 24(b): the confirmation, when a Critical action is cancelled, that no residual issue remains.
   cancellationNoResidual Boolean?
+  // Round 5 question 36: a problem found after a gate passed keeps where it came from — the gate, what was found and the change record.
+  originGateId    String?
+  originReference String?
+  linkedChangeId  String?
   // The market this action belongs to on a gate signed per market (Gates 10-12). Null = every market, which holds every lane.
   market        String?
   createdAt     DateTime  @default(now())

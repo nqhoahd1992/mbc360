@@ -1431,7 +1431,7 @@ Lọt lưới vì sweep **S4** chỉ soi item `source: 'dev-decision'` đang **c
 | ✅ R5-Q71 · R5-Q72 · R5-Q73 · R6-Q42 | **34** (đã trả lời 05/11, xây 27/11/2026; R6-Q42 hỏi lại các chỗ ta đọc) | Chuẩn bằng chứng Sheet 6: gate "đi tiếp" · Grade và transferability · hồ sơ tìm tài liệu |
 | ✅ R5-Q33 | — (SW-39) | Đóng gap Critical/High đã giải quyết — đã quyết: trạng thái Resolved |
 | ✅ R5-Q55 | **35** (đã trả lời 05/11, xây 27/11/2026; luật phần mềm, không hỏi lại) | Stage status phải Complete trước chữ ký Proceed |
-| R5-Q59 (R5-Q57 và ✅ R5-Q58 đã quyết SW-41, SW-40) | **36** | Next Action sau khi gate qua: thêm mới (SW-41) · thực hiện điều kiện không ký lại · ai được xoá |
+| ✅ R5-Q57 · R5-Q59 · R6-Q43 (✅ R5-Q58 đã quyết SW-41, SW-40) | **36** (đã trả lời 05/11, xây 27/11/2026; R6-Q43 hỏi lại các chỗ ta đọc) | Next Action sau khi gate qua: thêm mới (SW-41) · thực hiện điều kiện không ký lại · ai được xoá |
 | R5-Q74 | **37** | Chức năng ở cột Owner ứng với người nào của dự án |
 | R5-Q77 | **38** | Cột "ref" thay đổi trỏ vào đâu |
 | R5-Q78 | **39** | Trace ID của Batch Formula Trace |
@@ -1747,6 +1747,14 @@ Cách 1 sạch hơn về mô hình (máy tìm ra, người phán định — hai
 **Câu hỏi:** (a) một lựa chọn cho cả finding là đủ, hay phải xác nhận từng action khi có nhiều; (b) "validly cancelled" chỉ cần action ở trạng thái Cancelled hay cần thêm lý do/người duyệt hủy; (c) người cho phép và người xác minh có phải hai người khác nhau không; (d) có cần giá trị "No outstanding action" không.
 
 **Nếu trả lời khác:** `SUPERSESSION_ACTION_OPTIONS` (`config/registers.ts`) và `supersessionRecordIncomplete` (`utils/safetyFindings.ts`) [ASSUMPTION: R6-Q9].
+
+#### R6-Q43 · Điều kiện đã chấp nhận và vấn đề phát hiện sau khi gate qua: các chỗ ta đọc câu trả lời (Vòng 5 câu 36) 🟡
+
+**Lộ ra 27/11/2026, khi xây câu 36.** SME: hoàn tất đã xác minh của điều kiện đã chấp nhận để nguyên chữ ký, lịch sử chỉ-thêm và bằng chứng đóng; action, người phụ trách, hạn, ưu tiên, tiêu chí đã chấp nhận giữ trong snapshot đã ký, trạng thái thực hiện hiện riêng; đổi người phụ trách đủ năng lực cùng phạm vi ghi nhận không duyệt lại; gia hạn, huỷ, hạ ưu tiên, đổi phạm vi / tiêu chí cần đánh giá tác động có thẩm quyền, làm yếu kiểm soát / điều kiện phát hành thì mở lại quyết định; điều kiện quá hạn leo thang; vấn đề mới giữ gate / phát hiện / CHG gốc kể cả ghi lúc gate sau đang mở, có thể phải mở lại gate sớm; hoàn tất điều kiện không biến quyết định có điều kiện thành vô điều kiện. Cách đọc của ta (`utils/acceptedConditions.ts` là nơi duy nhất): (1) snapshot chữ ký giữ owner, hạn, ưu tiên, tiêu chí (`openActions`), trạng thái hiện cạnh đó; (2) năm loại thay đổi (`CONDITION_CHANGE_KINDS`) là một bản ghi `ConditionChange` chỉ-thêm qua `POST …/next-actions/:id/condition-review`; sửa trực tiếp owner (đã có) / hạn lùi / ưu tiên hạ / mô tả, tiêu chí, trigger leo thang / huỷ trên action của gate đã qua bị từ chối (`nextActionFreezeViolation`), nâng ưu tiên bị từ chối hẳn; (3) đổi người phụ trách: người được sửa bản ghi (người nêu, Lead, admin) + xác nhận đủ năng lực + lý do; bốn loại kia: người được quyết định gate (người ký Approved-by, Lead, admin) và không phải chủ điều kiện; (4) kết quả "No weakening…" giữ chữ ký (lần đánh giá được tính là đã duyệt thay đổi: `reviewedValue` trong `gateActionStates`), "Weakens…" mở lại đúng gate của điều kiện bằng `reopenGates`; (5) quá hạn = còn mở và quá hạn, hiện nhãn + owner + trigger leo thang, không tự gửi, không giữ gì; (6) vấn đề mới: ghi ở gate đang mở với `originGateId` (gate sớm hơn), `originReference`, `linkedChangeId` (đánh giá được được); gate sớm mở lại qua triage của Change Control hoặc Backtrack, không tự động; (7) action bị xoá để lại nội dung trong audit (SW-40).
+
+**Câu hỏi:** (a) thẩm quyền đánh giá tác động; (b) mở lại chỉ gate của điều kiện hay cả các gate sau; (c) leo thang quá hạn chỉ hiện hay còn giữ / báo; (d) vấn đề ở gate sớm có tự mở lại gate sớm khi Critical không.
+
+**Nếu trả lời khác:** `utils/acceptedConditions.ts`; `utils/nextActionAccess.ts` (`nextActionFreezeViolation`); `gateSnapshot.ts` (`snapshotChanges`, `gateActionStates`); `projects.service.ts` (`reviewAcceptedCondition`, `guardNextActions`) [ASSUMPTION: R6-Q43].
 
 #### R6-Q42 · Chuẩn bằng chứng (thang, tính chuyển giao, nhật ký tìm kiếm): các chỗ ta đọc câu trả lời (Vòng 5 câu 34) 🟡
 
@@ -2662,7 +2670,9 @@ Nếu cách đọc này đúng thì gộp ba sổ là sai lầm nặng, và câu
 
 **Nếu trả lời khác:** `apps/api/src/projects/projects.service.ts` — `assertIndependence`, thêm lại hai nhánh đã bỏ.
 
-#### R5-Q57 · Gate đã passed có được tạo Next Action mới không 🔴
+#### R5-Q57 · Gate đã passed có được tạo Next Action mới không ✅
+
+**Đã trả lời 05/11/2026 (Vòng 5 câu 36) và đã xây 27/11/2026 — phần dưới là lịch sử.** Vấn đề phát hiện sau khi gate qua được ghi ở gate đang mở, mang gate / phát hiện / Change Control gốc, và có thể buộc mở lại gate sớm. → **R6-Q43**.
 
 **Cập nhật 30/10/2026 (chủ dự án, nguyên tắc ghi nhận — SW-38):** phần đã quyết là SW-41: vấn đề phát hiện sau khi gate passed vẫn phải ghi được, ở gate kế tiếp (câu 38(a) đã gỡ). Còn hỏi SME: không còn; điều kiện đã chấp nhận xem R5-Q59. Câu hỏi còn lại như bên dưới.
 
@@ -2688,7 +2698,9 @@ Nếu cách đọc này đúng thì gộp ba sổ là sai lầm nặng, và câu
 
 **Nếu trả lời khác:** `packages/shared/src/utils/nextActionAccess.ts` — `mayRemoveNextAction`; `apps/api/src/projects/projects.service.ts` — vòng "Removal" trong `guardNextActions`; `apps/web/src/components/NextActionsCard.tsx` — `removeLocked`.
 
-#### R5-Q59 · Thực hiện một điều kiện của gate Proceed with Conditions có làm chữ ký phải ký lại không 🔴
+#### R5-Q59 · Thực hiện một điều kiện của gate Proceed with Conditions có làm chữ ký phải ký lại không ✅
+
+**Đã trả lời 05/11/2026 (Vòng 5 câu 36) và đã xây 27/11/2026 — phần dưới là lịch sử.** Có thể để nguyên chữ ký khi hoàn tất đã xác minh; đổi người phụ trách (đủ năng lực) ghi nhận không duyệt lại; gia hạn, huỷ, hạ ưu tiên, đổi phạm vi / tiêu chí cần đánh giá tác động có thẩm quyền, và mở lại nếu làm yếu kiểm soát. → **R6-Q43**.
 
 **Lộ ra 09/10/2026, khi đối chiếu luật Next Action với snapshot chữ ký.** Câu 29(1) nói snapshot chữ ký gồm *"open actions and conditions"* và *"if evidence within the signed snapshot changes after a signature … the signature becomes stale/invalidated … re-signing is required"*. `R1-B2` nói gate Proceed with Conditions mở gate kế *"while the outstanding actions are tracked"*, tức các action đó phải đóng được. Đọc theo chữ thì hai điều này mâu thuẫn: đóng một điều kiện làm danh sách action còn mở đổi, chữ ký stale, mà gate đã passed không ký lại được (B4). Trước 09/10/2026 hệ thống rơi đúng vào chỗ này — gate Proceed with Conditions không đóng được điều kiện của mình nếu không Backtrack.
 

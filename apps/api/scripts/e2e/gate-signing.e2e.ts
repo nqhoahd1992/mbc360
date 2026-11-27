@@ -1493,6 +1493,19 @@ export async function run(base: string, db: Client): Promise<number> {
   await db.query(`DELETE FROM project_reviewers WHERE "projectId" = $1 AND "roleKey" = 'safety-study-reviewer'`, [PROJECT]);
   t('and the function is left Unassigned again for the later checks (the row is removed directly: the API refuses to empty a role)', ((await db.query(`SELECT 1 FROM project_reviewers WHERE "projectId" = $1 AND "roleKey" = 'safety-study-reviewer'`, [PROJECT])).rows.length === 0));
 
+  // Round 5 question 36: one open, non-critical action raised before the approval is a CONDITION that the approval accepts; it is worked off after the gate passes.
+  const COND_ID = 'NA-E2E-COND';
+  const condOwner = (await db.query(`SELECT "displayName" FROM users WHERE id = $1`, [sessions['tuan'].id])).rows[0].displayName as string;
+  r = await api('admin', 'PUT', `/projects/${PROJECT}/next-actions`, {
+    gateIds: ['SG02'],
+    actions: [
+      ...(((await project()).project.nextActions as any[]).filter((a) => a.gateId === 'SG02')),
+      { id: COND_ID, gateId: 'SG02', description: 'e2e: accepted condition', owner: condOwner, dueDate: '2030-06-01', status: 'Open', priority: 'Medium', completionCriteria: 'Report filed', escalationTrigger: 'A week overdue' },
+    ],
+    expectedVersion: await version(),
+  });
+  t('a condition is raised at Gate 2 before the approval', r.status < 300, `${r.status} ${short(r.json)}`);
+
   console.log('\n--- SG02 (only to move the project to SG03)');
   await nominate('SG02');
   await closeRegistersOf(['SG02']);
@@ -1540,6 +1553,92 @@ export async function run(base: string, db: Client): Promise<number> {
   }
   pj = await project();
   t('SG02 passed (with conditions)', gp.isGatePassed(pj.project, 'SG02'));
+
+  // ============================================================ Round 5 question 36: working off the accepted conditions
+  console.log('\n--- Round 5 question 36: a condition is worked off without new signatures; relaxing it is an authorised review');
+  {
+    const condAt = async () => ((await project()).project.nextActions as any[]).find((a) => a.id === COND_ID);
+    const putCond = async (patch: any) =>
+      api('admin', 'PUT', `/projects/${PROJECT}/next-actions`, {
+        gateIds: ['SG02'],
+        actions: ((await project()).project.nextActions as any[]).filter((a) => a.gateId === 'SG02').map((a) => (a.id === COND_ID ? { ...a, ...patch } : a)),
+        expectedVersion: await version(),
+      });
+    const reviewCond = async (who: string, body: any) =>
+      api(who, 'POST', `/projects/${PROJECT}/next-actions/${COND_ID}/condition-review`, { ...body, expectedVersion: await version() });
+    const stillSigned = async () =>
+      gp.isGatePassed((await project()).project, 'SG02') && gp.gateSignOffStaleChanges((await project()).project, 'SG02', undefined, 'Approved by').length === 0;
+    const OK = 'No weakening of the accepted control';
+
+    const signedRecord = ((await project()).project.gateSignOffs as any[])
+      .find((g) => g.gateId === 'SG02' && g.role === 'Approved by')?.snapshot?.openActions?.find((a: any) => a.id === COND_ID);
+    t(
+      "the approver's snapshot keeps the accepted owner, due date, priority and criteria",
+      signedRecord?.owner === condOwner && signedRecord?.dueDate === '2030-06-01' && signedRecord?.priority === 'Medium' && signedRecord?.completionCriteria === 'Report filed',
+      short(signedRecord),
+    );
+
+    r = await putCond({ dueDate: '2031-01-01' });
+    t('extending the due date by editing it is refused and points at the review (400)', r.status === 400 && /impact review/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await putCond({ owner: 'Somebody Else' });
+    t('...so is reassigning the owner (400)', r.status === 400 && /review/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await putCond({ status: 'Cancelled', cancellationReason: 'x', cancellationImpact: 'y' });
+    t('...and cancelling it (400)', r.status === 400 && /review/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await putCond({ priority: 'Critical' });
+    t('...and raising its priority (400)', r.status === 400 && /cannot be raised/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await putCond({ status: 'In Progress' });
+    t('moving it along is allowed, and the signatures stay valid', r.status < 300 && (await stillSigned()), `${r.status} ${short(r.json)}`);
+
+    r = await reviewCond('admin', { kind: 'Owner reassigned', rationale: 'covering leave', patch: { owner: 'Alice E2E' } });
+    t('reassigning the owner without confirming the new owner is qualified is refused (400)', r.status === 400 && /qualified/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await reviewCond('admin', { kind: 'Owner reassigned', rationale: 'covering leave', competenceConfirmed: true, patch: { owner: 'Alice E2E' } });
+    t('a qualified reassignment is recorded without reapproval', r.status < 300 && (await condAt())?.owner === 'Alice E2E' && (await stillSigned()), `${r.status} ${short(r.json)}`);
+    r = await reviewCond('admin', { kind: 'Due date extended', outcome: 'Probably fine', rationale: 'x', patch: { dueDate: '2031-01-01' } });
+    t('an extension with an unknown outcome is refused (400)', r.status === 400, `${r.status} ${short(r.json)}`);
+    r = await reviewCond('admin', { kind: 'Due date extended', outcome: OK, rationale: 'supplier slipped', patch: { dueDate: '2031-01-01' } });
+    t('an extension with an impact review that found no weakening is recorded and the signatures stay valid', r.status < 300 && (await condAt())?.dueDate === '2031-01-01' && (await stillSigned()), `${r.status} ${short(r.json)}`);
+    r = await reviewCond('admin', { kind: 'Priority lowered', outcome: OK, rationale: 'risk assessed lower', patch: { priority: 'Low' } });
+    t('a lower priority, reviewed, keeps the signatures valid', r.status < 300 && (await condAt())?.priority === 'Low' && (await stillSigned()), `${r.status} ${short(r.json)}`);
+    r = await reviewCond('admin', { kind: 'Scope or criteria changed', outcome: OK, rationale: 'sharper wording', patch: { description: 'e2e: accepted condition (clarified)', completionCriteria: 'Report filed and reviewed' } });
+    t('a reviewed change of scope and criteria keeps the signatures valid', r.status < 300 && (await condAt())?.description === 'e2e: accepted condition (clarified)' && (await stillSigned()), `${r.status} ${short(r.json)}`);
+    const changes = (await project()).project.conditionChanges as any[];
+    t(
+      'every review is kept on the record, oldest first, with who and why',
+      changes.filter((c) => c.actionId === COND_ID).map((c) => c.kind).join() === 'Owner reassigned,Due date extended,Priority lowered,Scope or criteria changed' && changes.every((c) => c.reviewer && c.rationale),
+      short(changes.map((c) => c.kind)),
+    );
+    r = await reviewCond('admin', { kind: 'Due date extended', outcome: OK, rationale: 'x', patch: { dueDate: '2030-01-01' } });
+    t('a date that is not later than the current one is not an extension (400)', r.status === 400, `${r.status} ${short(r.json)}`);
+    r = await reviewCond('tuan', { kind: 'Due date extended', outcome: OK, rationale: 'x', patch: { dueDate: '2032-01-01' } });
+    t('somebody who may not decide the gate cannot review an extension (403)', r.status === 403, `${r.status} ${short(r.json)}`);
+    t('the gate decision is still Proceed with Conditions', ((await project()).project.gates as any[]).find((g) => g.gateId === 'SG02')?.decision === 'Proceed with Conditions');
+
+    // A problem found at the passed gate is recorded on the gate that is open now, and keeps where it came from.
+    r = await api('admin', 'PUT', `/projects/${PROJECT}/next-actions`, {
+      gateIds: ['SG02'],
+      actions: [...(((await project()).project.nextActions as any[]).filter((a) => a.gateId === 'SG02')), { id: 'NA-E2E-LATE', gateId: 'SG02', description: 'late', status: 'Open', priority: 'Low' }],
+      expectedVersion: await version(),
+    });
+    t('a new action on a passed gate is refused and says where to record it (400)', r.status === 400 && /Found at SG02/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    const putFound = async (extra: any) =>
+      api('admin', 'PUT', `/projects/${PROJECT}/next-actions`, {
+        gateIds: ['SG03'],
+        actions: [{ id: 'NA-E2E-FOUND', gateId: 'SG03', description: 'e2e: missed at Gate 2', status: 'Open', priority: 'Low', ...extra }],
+        expectedVersion: await version(),
+      });
+    r = await putFound({ originGateId: 'SG04' });
+    t('the gate it was found at must be an earlier gate (400)', r.status === 400 && /earlier gate/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await putFound({ originGateId: 'SG02', originReference: 'Key Gate Check 4', linkedChangeId: 'CHG-NOPE' });
+    t('a Change Control record the project does not have is refused (400)', r.status === 400 && /CHG-NOPE/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await putFound({ originGateId: 'SG02', originReference: 'Key Gate Check 4' });
+    const foundAction = ((await project()).project.nextActions as any[]).find((a) => a.id === 'NA-E2E-FOUND');
+    t('a problem found at Gate 2 is recorded on Gate 3 and keeps its origin', r.status < 300 && foundAction?.originGateId === 'SG02' && foundAction?.originReference === 'Key Gate Check 4', `${r.status} ${short(foundAction)}`);
+    t('...without un-passing Gate 2', gp.isGatePassed((await project()).project, 'SG02'));
+    // an action removed leaves its content in the audit trail
+    r = await api('admin', 'PUT', `/projects/${PROJECT}/next-actions`, { gateIds: ['SG03'], actions: [], expectedVersion: await version() });
+    const removedTrace = (await db.query(`SELECT after FROM audit_events WHERE "projectId" = $1 AND action = 'next_actions.updated' ORDER BY "occurredAt" DESC, id DESC LIMIT 1`, [PROJECT])).rows[0]?.after;
+    t('an action that is removed leaves what it said in the audit trail', r.status < 300 && JSON.stringify(removedTrace ?? {}).includes('missed at Gate 2'), short(removedTrace));
+  }
 
   // ============================================================ Round 5 question 23: when one person may hold two roles on one record
   console.log('\n--- one person, two roles on one record (question 23)');
@@ -3352,6 +3451,24 @@ export async function run(base: string, db: Client): Promise<number> {
       await db.query(`DELETE FROM reference_revisions WHERE dataset = 'market-profile' AND "entryId" = $1`, [pid]);
       await db.query(`DELETE FROM market_profiles WHERE id = $1`, [pid]);
     }
+  }
+
+  // ============================================================ Round 5 question 36: a review that finds the control weakened reopens the decision (last: it reopens Gate 2)
+  console.log('\n--- Round 5 question 36: a weakening outcome reopens the gate the condition was accepted under');
+  {
+    r = await api('admin', 'POST', `/projects/${PROJECT}/next-actions/${COND_ID}/condition-review`, {
+      kind: 'Due date extended',
+      outcome: 'Weakens the control or a release prerequisite',
+      rationale: 'e2e: the delay leaves the release prerequisite open',
+      patch: { dueDate: '2033-01-01' },
+      expectedVersion: await version(),
+    });
+    const after = (await project()).project;
+    t('a review that weakens the accepted control is recorded', r.status < 300, `${r.status} ${short(r.json)}`);
+    t('...and the gate it was accepted under is no longer passed', !gp.isGatePassed(after, 'SG02'));
+    const review = (after.conditionChanges as any[]).filter((c) => c.actionId === COND_ID).at(-1);
+    t('...the review names the gate it reopened', (review?.reopenedGateIds ?? []).includes('SG02'), short(review));
+    t('...and the earlier decision is kept in a backtrack event, not erased', (after.backtrackEvents as any[]).some((e) => (e.reopenedGateIds ?? []).includes('SG02') && /release prerequisite/.test(String(e.reason))), short((after.backtrackEvents as any[]).map((e) => e.reason)));
   }
 
   // The Low/Medium resolution rule (question 9) is covered by npm run verify:gap-controls: on this project every gate that could carry the field is

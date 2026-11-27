@@ -1015,3 +1015,24 @@ Các bạn nói Gate 2 cần cơ sở khoa học đã chấm thang của nhu c�
 **(d)** Claim không được đánh dấu Supported có vẫn cần thang cuối ở Gate 10 như đã xây, hay chỉ các claim thật sự đi vào tài liệu bên ngoài?
 
 **(e)** "Chủ đề là nội dung câu hỏi, và chủ đề đầy đủ khi cả năm nguồn đều có mục" có phải cách đúng để định nghĩa một bản ghi tìm kiếm, hay một chủ đề nên có thể bao phủ ít nguồn hơn theo mặc định?
+
+## Câu 43 — Thực hiện các điều kiện đã chấp nhận, và vấn đề phát hiện sau khi gate đã qua: chúng tôi đọc câu trả lời có đúng không?
+
+*Ở đâu trong ứng dụng:* bảng **Next Actions** của một tab gate sau khi gate đã qua — panel của action (**Review a change**, và bản ghi đã chấp nhận hiện cạnh trạng thái hiện tại) và nút **Record a problem found at this gate**.
+
+Các bạn nói rằng hoàn tất đã được xác minh của một điều kiện đã chấp nhận có thể để nguyên các chữ ký ban đầu, với lịch sử chỉ-thêm và bằng chứng đóng; rằng action, người phụ trách, hạn, mức ưu tiên và tiêu chí đã chấp nhận được giữ trong bản ghi đã ký, còn trạng thái thực hiện hiện tại hiện riêng; rằng việc chuyển người phụ trách có đủ năng lực và cùng phạm vi được ghi nhận không cần duyệt lại gate; rằng gia hạn, huỷ, hạ mức ưu tiên hay đổi phạm vi / tiêu chí cần một đánh giá tác động có thẩm quyền, và mở lại quyết định bị ảnh hưởng nếu nó làm yếu biện pháp kiểm soát đã chấp nhận hoặc điều kiện tiên quyết cho phát hành; rằng điều kiện quá hạn phải được leo thang; và rằng vấn đề mới giữ gate, phát hiện và Change Control nó xuất phát, kể cả khi ghi lúc một gate sau đang mở. Chúng tôi đã xây như sau:
+
+- **Bản ghi đã ký.** Chữ ký của người phê duyệt nay giữ người phụ trách, hạn, mức ưu tiên và tiêu chí hoàn tất của từng điều kiện đã chấp nhận. Trạng thái hiện cạnh đó và không thuộc phần đã ký, nên hoàn tất mọi điều kiện không làm chữ ký hết hiệu lực và quyết định vẫn là "Proceed with Conditions" — hoàn tất điều kiện không bao giờ biến nó thành Proceed vô điều kiện.
+- **Đổi một điều kiện đã chấp nhận là một lần đánh giá.** Từ panel của action, **Review a change** ghi một trong năm loại — đổi người phụ trách, gia hạn, hạ mức ưu tiên, đổi phạm vi hoặc tiêu chí, huỷ — thành một bản ghi riêng: trước và sau, ai đánh giá, lý do, và kết quả. Chỉ được thêm, không sửa. Sửa trực tiếp các trường đó bị từ chối và chỉ sang lần đánh giá. Nâng mức ưu tiên bị từ chối hẳn, vì một điều kiện Critical sẽ mâu thuẫn với luật đã cho gate qua.
+- **Đổi người phụ trách** được ghi nhận không cần duyệt lại, bởi người được sửa action (người nêu, Lead dự án, quản trị viên), kèm xác nhận người mới đủ năng lực cho cùng phạm vi và lý do.
+- **Bốn loại còn lại** là đánh giá tác động do người được quyết định gate đó (người phê duyệt được chỉ định, Lead, quản trị viên) thực hiện, **và không phải chính người phụ trách điều kiện đang được nới**. Kết quả là "No weakening of the accepted control" (chữ ký còn hiệu lực) hoặc "Weakens the control or a release prerequisite" — khi đó **gate mà điều kiện được chấp nhận dưới nó bị mở lại**, quyết định trước đó nằm trong lịch sử.
+- **Quá hạn.** Action còn mở quá hạn có nhãn Overdue, và panel hiện người phụ trách cùng điều kiện leo thang đã ghi. Không có gì tự gửi và không có gì bị giữ.
+- **Vấn đề phát hiện sau khi gate qua.** Không thêm được vào gate đã qua (làm đổi phần đã ký). **Record a problem found at this gate** ghi nó ở gate đang mở, gắn "Found at Gate N", kèm phát hiện hoặc kiểm tra nguồn gốc và Change Control nếu có (đánh giá tác động của change là thứ mở lại gate cũ, hoặc mở lại bằng Backtrack). Action bị xoá để lại nội dung của nó trong lịch sử.
+
+**(a)** "Người được quyết định gate đó, trừ người phụ trách điều kiện" có phải thẩm quyền đúng cho một đánh giá tác động, hay phải là một chức năng cụ thể (ví dụ Quality)?
+
+**(b)** Khi một lần đánh giá thấy biện pháp kiểm soát bị làm yếu, mở lại chỉ gate chứa điều kiện như đã xây, hay cả các gate sau nó?
+
+**(c)** Hiện điều kiện quá hạn cùng người phụ trách và điều kiện leo thang đã đủ cho "leo thang điều kiện quá hạn", hay điều kiện quá hạn còn phải giữ lại điều gì đó, hoặc báo cho ai đó?
+
+**(d)** Với vấn đề phát hiện ở gate sớm hơn, ghi ở gate đang mở kèm nguồn gốc và liên kết Change Control đã đủ chưa, hay gate sớm phải tự mở lại khi vấn đề là Critical?

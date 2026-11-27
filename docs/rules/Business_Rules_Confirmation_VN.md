@@ -1303,6 +1303,12 @@ Không. Gate 4 sàng lọc mọi ứng viên nguyên liệu / thành phần liê
 
 Có, đòi một đánh giá giai đoạn đã hoàn tất trước khi ký Proceed hoặc Proceed with Conditions, và thực thi cả trong luật phê duyệt bên dưới lẫn trên màn hình. Định nghĩa Complete là "đánh giá bắt buộc đã hoàn tất"; các Next Action được chấp nhận và không chặn vẫn có thể còn mở dưới Proceed with Conditions. Nếu dùng "Gap" để mô tả lịch sử vấn đề, giữ lại đánh giá gap thay vì ép xoá nó để chọn Complete. Hold/Backtrack vẫn dùng được trước khi hoàn tất. Thay đổi thực chất về sau với đánh giá đã ký cần được review lại có kiểm soát.
 
+### Câu 36 — Thực hiện các điều kiện đã chấp nhận sau khi gate được duyệt
+
+**Kết luận:** ✅ đã xây (27/11/2026). Các chi tiết chúng tôi đọc được hỏi lại ở Vòng 6, câu 43.
+
+Hoàn tất đã xác minh của một điều kiện đã chấp nhận có thể để nguyên các chữ ký ban đầu, với lịch sử action chỉ-thêm và bằng chứng đóng. Giữ action, người phụ trách, hạn, mức ưu tiên và tiêu chí đã chấp nhận trong snapshot đã ký, còn trạng thái thực hiện hiện tại hiện riêng. Hoàn tất đơn thuần không cần ba chữ ký mới. Không coi huỷ, đổi người phụ trách hay gia hạn là vô hại tự động. Đổi người phụ trách có đủ năng lực, cùng phạm vi được ghi nhận không cần duyệt lại gate. Gia hạn, huỷ, hạ ưu tiên hay đổi phạm vi / tiêu chí cần đánh giá tác động có thẩm quyền; nếu làm yếu biện pháp kiểm soát rủi ro đã chấp nhận hoặc điều kiện tiên quyết cho phát hành thì mở lại quyết định bị ảnh hưởng. Leo thang điều kiện quá hạn. Vấn đề mới giữ gate / phát hiện và liên kết CHG gốc, kể cả khi ghi lúc một gate sau đang mở; tác động của chúng có thể buộc mở lại gate sớm. Hoàn tất điều kiện không biến một quyết định có điều kiện trong lịch sử thành vô điều kiện.
+
 ## Ghi chú
 
 - Nhóm A (kiến trúc dữ liệu) nên được xác nhận **trước tiên** vì ảnh hưởng trực tiếp tới thiết kế database — trả lời sai hướng ban đầu sẽ tốn công sửa lại sau. *(Tất cả follow-up nhóm A đã trả lời tính đến 21/07/2026 — F4, F5, F6, F14 đã chốt; F12 còn là phụ thuộc bên ngoài.)*

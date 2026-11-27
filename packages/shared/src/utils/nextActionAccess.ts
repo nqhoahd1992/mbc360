@@ -1,5 +1,6 @@
 import type { NextAction } from '../types';
 import { NEXT_ACTION_TERMINAL_STATUSES } from '../types';
+import { CONDITION_FROZEN_HINT, conditionChangeKinds } from './acceptedConditions';
 
 // Who may change or delete a Next Action's RECORD (project owner's rule,
 // 2026-10-07): only the person who created it, the project's Lead or a System
@@ -15,7 +16,7 @@ import { NEXT_ACTION_TERMINAL_STATUSES } from '../types';
 // predicate so they cannot disagree.
 // Round 5 question 23(b): the type and the nominated verifier are part of the record too — they decide who may close it, so the owner cannot
 // re-type their own action to give themselves the right.
-export const NEXT_ACTION_RECORD_FIELDS = ['description', 'gateId', 'owner', 'dueDate', 'priority', 'actionType', 'verifier'] as const;
+export const NEXT_ACTION_RECORD_FIELDS = ['description', 'gateId', 'owner', 'dueDate', 'priority', 'actionType', 'verifier', 'originGateId', 'originReference', 'linkedChangeId'] as const;
 
 export interface NextActionActor {
   displayName?: string;
@@ -89,8 +90,11 @@ export function nextActionFreeze(committed: NextAction | undefined, gatePassed: 
 const FROZEN_WHEN_TERMINAL = [
   'description', 'gateId', 'owner', 'dueDate', 'priority', 'status', 'dateCompleted', 'verifiedBy',
   'completionCriteria', 'escalationTrigger', 'evidenceLink', 'actionType', 'verifier', 'cancellationReason', 'cancellationImpact', 'cancellationNoResidual',
+  'originGateId', 'originReference', 'linkedChangeId',
 ] as const;
-const FROZEN_WHEN_OPEN = ['description', 'gateId', 'priority', 'actionType'] as const;
+// Round 5 question 36: what is left of an accepted condition's record is frozen too; owner, due date, priority and scope move only through an authorised
+// review (see `conditionChangeKinds`), so they are checked separately below.
+const FROZEN_WHEN_OPEN = ['gateId', 'actionType', 'originGateId', 'originReference', 'linkedChangeId'] as const;
 
 // Why a proposed change to a committed action is refused after its gate passed, or
 // undefined when it is allowed.
@@ -104,10 +108,17 @@ export function nextActionFreezeViolation(committed: NextAction, proposed: NextA
   }
   const changed = FROZEN_WHEN_OPEN.filter((f) => norm(committed[f]) !== norm(proposed[f]));
   if (changed.length > 0) {
-    return `"${committed.description}" is a condition accepted when ${committed.gateId} passed — only its Status, Owner and Due date can change, not its ${changed.join(', ')} (use Backtrack)`;
+    return `"${committed.description}" is a condition accepted when ${committed.gateId} passed — its ${changed.join(', ')} cannot change (use Backtrack)`;
+  }
+  if (norm(committed.priority) !== norm(proposed.priority) && !conditionChangeKinds(committed, proposed).includes('Priority lowered')) {
+    return `"${committed.description}" is a condition accepted when ${committed.gateId} passed — its priority cannot be raised (use Backtrack)`;
+  }
+  const reviewed = conditionChangeKinds(committed, proposed);
+  if (reviewed.length > 0) {
+    return `"${committed.description}" is a condition accepted when ${committed.gateId} passed — ${reviewed.map((k) => k.toLowerCase()).join(' and ')} needs an authorised impact review. ${CONDITION_FROZEN_HINT}`;
   }
   return undefined;
 }
 
 export const NEXT_ACTION_FROZEN_REASON =
-  'This gate has passed. A closed or cancelled action is frozen. A condition still open can only have its Status, Owner and Due date changed.';
+  'This gate has passed. A closed or cancelled action is frozen. A condition still open moves through its Status; an owner reassignment, a later due date, a lower priority, a change of scope or criteria and a cancellation are made through an authorised review.';
