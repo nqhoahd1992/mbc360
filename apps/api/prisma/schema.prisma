@@ -1495,6 +1495,9 @@ model FeedbackEntry {
   bestLiked       String?
   concerns        String?
   followUpAction  String?
+  // Round 5 question 42(b): the sample the entry was first recorded against, and the reviewed corrections since (server-written).
+  originalSampleId String?
+  sampleHistory    Json?
   // The sample this tester scored (the workbook's "Sample under evaluation" block). Null only for rows from before samples existed
   // and never written now.
   sampleId        String?
@@ -1518,6 +1521,17 @@ model FeedbackSample {
   formulaVersion   String?
   dateIssued       DateTime?       @db.Date
   panelCoordinator String?
+  // Round 5 question 42: identity, kind, preparation, study / protocol link, the change or iteration link and the approval-route confirmation.
+  sampleCode            String?
+  sampleKind            String?
+  preparation           String?
+  studyProtocolLink     String?
+  iterationId           String?
+  changeNotApplicable   Boolean   @default(false)
+  changeContext         String?
+  studyRoute            String?
+  studyRouteConfirmedBy String?
+  studyRouteConfirmedAt DateTime?
   entries          FeedbackEntry[]
 
   @@unique([projectId, sampleOrder])

@@ -12,6 +12,7 @@ import {
   EVIDENCE_REQUIRED_OPTIONS,
   FEEDBACK_RECOMMEND_OPTIONS,
   FEEDBACK_TOO_OILY_OPTIONS,
+  FEEDBACK_SAMPLE_KINDS,
   SHEET_STATUSES,
   COMPARTMENT_YNNA,
   COSTING_FEASIBILITY_STATUSES,
@@ -183,6 +184,7 @@ import {
 } from '@mbc360/shared/utils/marketRequirements';
 import { changeTriggerAvailability } from '@mbc360/shared/utils/changeAccess';
 import { changeLinkProblem, changeRefProblem, newChangeReferences, resolveChangeRef, validChangeRefs } from '@mbc360/shared/utils/changeLinks';
+import { entryRouteRefusal, reassignProblems, samplesProblems } from '@mbc360/shared/utils/feedbackSamples';
 import {
   CONDITION_OUTCOME_OK,
   conditionChangeProblems,
@@ -6594,13 +6596,58 @@ export class ProjectsService {
       if (!/^[0-9a-f-]{36}$/i.test(String(s.id))) throw new BadRequestException('A sample id must be a UUID');
       if (sampleIds.has(s.id)) throw new BadRequestException('Two samples share one id');
       sampleIds.add(s.id);
+      if (s.sampleKind) assertOneOf(`${s.sampleCode ?? 'sample'}: sample kind`, s.sampleKind, FEEDBACK_SAMPLE_KINDS);
     }
     for (const f of entries) {
       if (!sampleIds.has(f.sampleId)) throw new BadRequestException(`${f.id}: the entry names a sample that is not on this project`);
       assertOneOf(`${f.id}: too oily / slippery`, f.tooOilySlippery, FEEDBACK_TOO_OILY_OPTIONS);
       assertOneOf(`${f.id}: would recommend`, f.wouldRecommend, FEEDBACK_RECOMMEND_OPTIONS);
     }
-    return this.mutate(user, id, expectedVersion, 'feedback.updated', async (tx) => {
+    return this.mutate(user, id, expectedVersion, 'feedback.updated', async (tx, _row, project) => {
+      // Round 5 question 42. The identity of a sample and the attribution of an entry are the server's: the client's values for them are
+      // discarded and the committed ones kept. [ASSUMPTION: R6-Q49]
+      const storedSamples = new Map(project.feedbackSamples.map((s) => [s.id, s]));
+      const storedEntries = new Map(project.feedback.map((e) => [e.id, e]));
+      const me = user.displayName.trim();
+      const today = new Date().toISOString().slice(0, 10);
+      let maxCode = project.feedbackSamples.reduce((m, s) => Math.max(m, Number(/^S-(\d+)$/.exec(s.sampleCode ?? '')?.[1] ?? 0)), 0);
+      for (const s of samples) {
+        const before = storedSamples.get(s.id);
+        s.sampleCode = before?.sampleCode ?? `S-${String(++maxCode).padStart(3, '0')}`;
+        // The approval route is confirmed by the person who ticks it, as themselves; changing the route withdraws the confirmation.
+        const routeChanged = (s.studyRoute ?? '').trim() !== (before?.studyRoute ?? '').trim();
+        if (s.studyRouteConfirmed === true && (s.studyRoute ?? '').trim() === '') {
+          throw new BadRequestException(`${s.sampleCode}: name the approval route before confirming it`);
+        }
+        if (s.studyRouteConfirmed === true && (routeChanged || !before?.studyRouteConfirmedBy)) {
+          s.studyRouteConfirmedBy = me;
+          s.studyRouteConfirmedAt = today;
+        } else if (s.studyRouteConfirmed === false || (routeChanged && s.studyRouteConfirmed !== true)) {
+          s.studyRouteConfirmedBy = undefined;
+          s.studyRouteConfirmedAt = undefined;
+        } else {
+          s.studyRouteConfirmedBy = before?.studyRouteConfirmedBy;
+          s.studyRouteConfirmedAt = before?.studyRouteConfirmedAt;
+        }
+        s.studyRouteConfirmed = undefined;
+      }
+      const problems = samplesProblems(project, project.feedbackSamples, samples);
+      if (problems.length > 0) throw new BadRequestException(problems.join('. '));
+      const sampleById = new Map(samples.map((s) => [s.id, s]));
+      for (const f of entries) {
+        const before = storedEntries.get(f.id);
+        if (before) {
+          // Moving an entry to another sample is a reviewed correction with its own act, never an edit.
+          if (before.sampleId !== f.sampleId) throw new BadRequestException(`${f.id}: moving an entry to another sample is a reviewed correction (give the reason)`);
+          f.originalSampleId = before.originalSampleId ?? before.sampleId;
+          f.sampleHistory = before.sampleHistory ?? [];
+        } else {
+          const refusal = entryRouteRefusal(sampleById.get(f.sampleId));
+          if (refusal) throw new BadRequestException(refusal);
+          f.originalSampleId = f.sampleId;
+          f.sampleHistory = [];
+        }
+      }
       // A sample can only be removed once nothing points at it: its feedback is deleted first, in an earlier save (project owner,
       // 2026-10-27), so a sample is never dropped together with scores somebody recorded against it.
       const held = await tx.feedbackEntry.groupBy({ by: ['sampleId'], where: { projectId: id, sampleId: { not: null } }, _count: { _all: true } });
@@ -6612,7 +6659,7 @@ export class ProjectsService {
           throw new BadRequestException(`A sample with feedback cannot be deleted: delete its ${count} feedback ${count === 1 ? 'entry' : 'entries'} first`);
         }
       }
-      // Entries go first, then samples; both are rewritten from the lists above.
+      // Entries go first, then samples; both are rewritten from the lists above. A stored entry keeps its id so its history stays attached.
       await tx.feedbackEntry.deleteMany({ where: { projectId: id } });
       await tx.feedbackSample.deleteMany({ where: { projectId: id } });
       if (samples.length > 0) {
@@ -6629,12 +6676,23 @@ export class ProjectsService {
             formulaVersion: s.formulaVersion || null,
             dateIssued: s.dateIssued ? new Date(s.dateIssued) : null,
             panelCoordinator: s.panelCoordinator || null,
+            sampleCode: s.sampleCode ?? null,
+            sampleKind: s.sampleKind || null,
+            preparation: s.preparation || null,
+            studyProtocolLink: s.studyProtocolLink || null,
+            iterationId: s.iterationId || null,
+            changeNotApplicable: s.changeNotApplicable === true,
+            changeContext: s.changeContext || null,
+            studyRoute: s.studyRoute || null,
+            studyRouteConfirmedBy: s.studyRouteConfirmedBy || null,
+            studyRouteConfirmedAt: s.studyRouteConfirmedAt ? new Date(s.studyRouteConfirmedAt) : null,
           })),
         });
       }
       if (entries.length > 0) {
         await tx.feedbackEntry.createMany({
           data: entries.map((f) => ({
+            ...(storedEntries.has(f.id) ? { id: f.id } : {}),
             projectId: id,
             sampleId: f.sampleId,
             testerName: f.testerName,
@@ -6649,10 +6707,39 @@ export class ProjectsService {
             followUpAction: f.followUpAction ?? null,
             bestLiked: f.bestLiked ?? null,
             concerns: f.concerns ?? null,
+            originalSampleId: f.originalSampleId ?? f.sampleId,
+            sampleHistory: (f.sampleHistory ?? []) as unknown as Prisma.InputJsonValue,
           })),
         });
       }
       return { entries: entries.length, samples: samples.length };
+    });
+  }
+
+  // Round 5 question 42(b): "allow reviewed correction without losing history". Moving an entry to another sample is its own act: it needs
+  // the reason, is recorded as the signed-in person, and the earlier attribution stays on the entry. [ASSUMPTION: R6-Q49]
+  async reassignFeedback(
+    user: SessionUser,
+    id: string,
+    entryId: string,
+    input: { sampleId: string; reason: string },
+    expectedVersion: number,
+  ): Promise<ProjectEnvelope> {
+    return this.mutate(user, id, expectedVersion, 'feedback.reassigned', async (tx, _row, project) => {
+      const entry = project.feedback.find((e) => e.id === entryId);
+      const target = project.feedbackSamples.find((s) => s.id === input.sampleId);
+      const problems = reassignProblems(entry, target, input.reason ?? '');
+      if (problems.length > 0 || !entry) throw new BadRequestException(problems.join('. '));
+      const record = { fromSampleId: entry.sampleId, toSampleId: input.sampleId, reason: input.reason.trim(), by: user.displayName.trim(), at: new Date().toISOString() };
+      await tx.feedbackEntry.update({
+        where: { id: entryId },
+        data: {
+          sampleId: input.sampleId,
+          originalSampleId: entry.originalSampleId ?? entry.sampleId,
+          sampleHistory: [...(entry.sampleHistory ?? []), record] as unknown as Prisma.InputJsonValue,
+        },
+      });
+      return { entryId, ...record };
     });
   }
 

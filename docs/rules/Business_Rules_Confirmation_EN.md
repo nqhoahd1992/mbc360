@@ -1339,6 +1339,12 @@ Retain the generated Trace ID. The application should support a bulk lot used ac
 
 (a) No. Store "Incomplete - evidence review required" as an explicit default state and display it clearly in the row, readiness list, filters and exports. A grey hint on an empty cell is too easy to lose outside the editing screen. An incomplete imported record must block the relevant Gate 4 acceptance. (b) Keep a distinct evidence disposition because workflow Status and "Approved for Use?" answer different questions. Use Incomplete - evidence review required; Under Review; Approved for Use; Conditionally accepted - controlled action open; Not Approved; Considered - not used in this formula. Derive the Approved for Use flag from an authorised decision; do not allow contradictory values. Conditional acceptance requires qualified review, bounded non-critical residual risk, a linked action and scope/expiry. Missing essential safety/regulatory identity or composition evidence cannot be cleared merely by selecting conditional acceptance.
 
+### Question 42 — Several internal-panel samples in one project
+
+**Verdict:** ✅ built (2026-11-27). Our readings of the details are asked in Round 6, question 49.
+
+(a) Yes, support both successive formula versions and simultaneous variants/comparators. Preserve the sample identity, formula revision, batch, preparation and study/protocol link for each. (b) Use one underlying feedback log with a required Sample ID on every row, showing a separate filtered log and summary per selected sample. A combined view may compare samples without mixing totals. Where one tester assesses several samples, retain the tester/study linkage and assessment order/date so paired responses remain traceable. Preserve imported default-sample attribution and allow reviewed correction without losing history. (c) Use a validated CHG link where the sample relates to a controlled change. A pre-lock development sample can instead link to its iteration and have CHG recorded as not applicable with the relevant context. A trial sample requires CHG only when it relates to a controlled change. Panel work still follows its applicable human-study/safety approval route before participant use.
+
 ## Notes
 
 - Group A (data architecture) should be confirmed **first**, since it directly affects database design — getting the initial direction wrong is costly to fix later. *(All Group A follow-ups answered as of 2026-07-21 — F4, F5, F6, F14 confirmed; F12 remains an external dependency.)*

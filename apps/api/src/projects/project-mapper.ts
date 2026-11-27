@@ -58,6 +58,7 @@ import type {
   FunctionAssignmentEvent,
   SupersessionDecision,
   ProjectStopGround,
+  FeedbackReassignment,
 } from '@mbc360/shared/types';
 import type { Prisma } from '../generated/prisma/client';
 
@@ -825,6 +826,16 @@ function toProjectDataRaw(
       ...(s.formulaVersion ? { formulaVersion: s.formulaVersion } : {}),
       ...(s.dateIssued ? { dateIssued: dateOnly(s.dateIssued) ?? '' } : {}),
       ...(s.panelCoordinator ? { panelCoordinator: s.panelCoordinator } : {}),
+      ...(s.sampleCode ? { sampleCode: s.sampleCode } : {}),
+      ...(s.sampleKind ? { sampleKind: s.sampleKind } : {}),
+      ...(s.preparation ? { preparation: s.preparation } : {}),
+      ...(s.studyProtocolLink ? { studyProtocolLink: s.studyProtocolLink } : {}),
+      ...(s.iterationId ? { iterationId: s.iterationId } : {}),
+      ...(s.changeNotApplicable ? { changeNotApplicable: true } : {}),
+      ...(s.changeContext ? { changeContext: s.changeContext } : {}),
+      ...(s.studyRoute ? { studyRoute: s.studyRoute } : {}),
+      ...(s.studyRouteConfirmedBy ? { studyRouteConfirmedBy: s.studyRouteConfirmedBy } : {}),
+      ...(s.studyRouteConfirmedAt ? { studyRouteConfirmedAt: dateOnly(s.studyRouteConfirmedAt) ?? '' } : {}),
     })),
     feedback: p.feedbackEntries.map((f) => ({
       id: f.id,
@@ -841,6 +852,8 @@ function toProjectDataRaw(
       ...(f.followUpAction ? { followUpAction: f.followUpAction } : {}),
       bestLiked: opt(f.bestLiked),
       concerns: opt(f.concerns),
+      ...(f.originalSampleId ? { originalSampleId: f.originalSampleId } : {}),
+      ...(Array.isArray(f.sampleHistory) && f.sampleHistory.length > 0 ? { sampleHistory: f.sampleHistory as unknown as FeedbackReassignment[] } : {}),
     })),
     registers,
     registerClosures,

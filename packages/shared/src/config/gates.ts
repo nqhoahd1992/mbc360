@@ -231,6 +231,8 @@ export const COSTING_STATUS_NOT_APPLICABLE = 'N/A — rationale required';
 // The two answers of the Panel Feedback sheet that are dropdowns in the workbook, not yes/no switches (v2 workbook data validation).
 export const FEEDBACK_TOO_OILY_OPTIONS = ['No', 'Borderline', 'Yes'] as const;
 export const FEEDBACK_RECOMMEND_OPTIONS = ['Yes', 'No', 'Maybe'] as const;
+// Round 5 question 42(a): successive formula versions, and simultaneous variants / comparators. The names are ours. [ASSUMPTION: R6-Q49]
+export const FEEDBACK_SAMPLE_KINDS = ['Successive formula version', 'Simultaneous variant', 'Comparator / benchmark'] as const;
 
 // The Status dropdown most of the workbook's sheets share (v2 workbook data validation); the Post-Market / CAPA sheet and the
 // Product Evidence Summary board use exactly it.

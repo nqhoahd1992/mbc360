@@ -1129,3 +1129,21 @@ You told us not to show "Incomplete — evidence review required" as a grey hint
 **(b)** Is "bounded non-critical residual risk" right as a Low, Medium or High grade with the bound written down, and is the essential evidence right as the INCI name, SDS, TDS / specification and a regulatory status?
 
 **(c)** Should a conditional acceptance that has expired stop counting, or only be flagged?
+
+## Question 49 — Several internal-panel samples in one project: have we read your answer correctly?
+
+*Where in the application:* **Product / Sample Feedback** — the sample list, the sample form, the compare view and each feedback entry.
+
+You told us to support successive formula versions and simultaneous variants or comparators, keeping each sample's identity, formula revision, batch, preparation and study / protocol link; to keep one feedback log with a required Sample ID, a separate log and summary per selected sample and a combined view that compares without mixing totals; to keep the tester and assessment order where one person assesses several samples and to allow a reviewed correction without losing history; and to link a controlled change with a valid CHG, or a pre-lock development sample to its iteration with CHG not applicable, with panel work still following its human-study or safety approval route first. This is what the application now does:
+
+- **Samples.** Each has a code (S-001, S-002 …) written by the application, never typed and never changed, and five things it must carry: a **kind** (Successive formula version, Simultaneous variant, or Comparator / benchmark — our three names), the **formula version**, the **batch code**, the **preparation** and the **study / protocol link**. A sample saved earlier and not edited is not judged again.
+- **Change link.** Once the formula has been approved, **every** sample either links a valid Change Control record (an FC- number counts through the change it belongs to) or says that none applies and why. Before the formula is locked, a sample with no change links its development iteration as well as saying why none applies.
+- **Approval route.** A sample names the human-study / safety approval route it follows, and a person confirms it in their own name (the application records who and when; changing the route withdraws the confirmation). Until it is confirmed, no feedback can be recorded for that sample. Samples created before this have no confirmation, so it has to be given before new feedback is added to them.
+- **One log, a summary per sample.** Each entry belongs to one sample and shows it. The summary and the list are per sample; the Compare view shows each sample's own testers, averages, recommendation rate and slip-risk count side by side and never adds them together. A tester who assessed several samples is listed with the samples in the order assessed, and each of their entries says "assessment 2 of 3" (ordered by date, then by the order recorded; testers matched by name ignoring capitals and spacing).
+- **Reviewed correction.** An entry cannot be moved to another sample by editing it. "Move to another sample" needs a reason and records who, when and why; the entry keeps the sample it was first recorded against and a history of every move.
+
+**(a)** Are the three kinds and the five required items right?
+
+**(b)** We read "relates to a controlled change" as: once the formula has been approved, every sample either names a change or says none applies. Is that right, or should a trial sample that plainly has nothing to do with any change need no statement at all?
+
+**(c)** Is confirmation of the approval route by a person in their own name enough, or must it be checked against the project's human-study approval record?

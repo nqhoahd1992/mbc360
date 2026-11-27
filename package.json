@@ -77,6 +77,7 @@
     "verify:batch-trace": "tsx packages/shared/scripts/verify-batch-trace.ts",
     "verify:pi-names": "tsx packages/shared/scripts/verify-pi-names.ts",
     "verify:rm-disposition": "tsx packages/shared/scripts/verify-rm-disposition.ts",
+    "verify:feedback-samples": "tsx packages/shared/scripts/verify-feedback-samples.ts",
     "generate:column-reads": "tsx packages/shared/scripts/generate-column-reads.ts",
     "verify:e2e": "tsx apps/api/scripts/e2e/run.ts"
   },

@@ -471,8 +471,8 @@ async function main() {
     const entry = (n: number, sampleId: string, name: string, scores: [number, number, number], oily: string) => ({ id: `FB-${String(n).padStart(3, '0')}`, sampleId, testerName: name, gender: n % 2 ? 'F' : 'M', dept: 'QA', dateTested: today, texture: scores[0], fragrance: scores[1], overall: scores[2], tooOilySlippery: oily, wouldRecommend: scores[2] >= 4 ? 'Yes' : 'Maybe' });
     await put('/feedback', {
       samples: [
-        { id: s1, productFamily: undefined, developmentStage: 'Prototype', sampleBatchCode: 'B-001', formulaVersion: 'F1.0', dateIssued: inDays(-60), panelCoordinator: adminName },
-        { id: s2, developmentStage: 'Pilot', sampleBatchCode: 'B-002', formulaVersion: 'F1.1', dateIssued: inDays(-25), panelCoordinator: adminName, linkedChangeId: `CHG-${String(changeBase).padStart(3, '0')}` },
+        { id: s1, productFamily: undefined, developmentStage: 'Prototype', sampleBatchCode: 'B-001', formulaVersion: 'F1.0', dateIssued: inDays(-60), panelCoordinator: adminName, sampleKind: 'Successive formula version', preparation: `${SEED}: bench batch, 100 g`, studyProtocolLink: 'https://example.com/seed/protocol', linkedChangeId: `CHG-${String(changeBase).padStart(3, '0')}`, studyRoute: `${SEED}: internal sensory panel approval`, studyRouteConfirmed: true },
+        { id: s2, developmentStage: 'Pilot', sampleBatchCode: 'B-002', formulaVersion: 'F1.1', dateIssued: inDays(-25), panelCoordinator: adminName, sampleKind: 'Successive formula version', preparation: `${SEED}: pilot batch, 1 kg`, studyProtocolLink: 'https://example.com/seed/protocol', linkedChangeId: `CHG-${String(changeBase).padStart(3, '0')}`, studyRoute: `${SEED}: internal sensory panel approval`, studyRouteConfirmed: true },
       ],
       entries: [
         entry(1, s1, 'Tester A', [3, 3, 3], 'No'), entry(2, s1, 'Tester B', [3, 4, 3], 'Borderline'), entry(3, s1, 'Tester C', [2, 3, 3], 'No'),

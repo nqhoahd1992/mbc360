@@ -636,6 +636,12 @@ export const setCapa = (id: string, records: ProjectData['capa'], v: number) =>
 export const setFeedback = (id: string, entries: ProjectData['feedback'], samples: ProjectData['feedbackSamples'], v: number) =>
   put(id, 'feedback', { entries, samples }, v);
 
+export const reassignFeedback = (id: string, entryId: string, body: { sampleId: string; reason: string }, v: number) =>
+  request<ProjectEnvelope>(`/projects/${encodeURIComponent(id)}/feedback/${encodeURIComponent(entryId)}/reassign`, {
+    method: 'POST',
+    body: JSON.stringify({ ...body, expectedVersion: v }),
+  });
+
 export const setChanges = (id: string, records: ChangeRecord[], v: number) =>
   put(id, 'changes', { records }, v);
 

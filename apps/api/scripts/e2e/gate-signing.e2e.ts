@@ -1966,6 +1966,79 @@ export async function run(base: string, db: Client): Promise<number> {
     // Put the row back as the rest of the run expects it: no conclusion yet, so the later "conclusion columns can still change" case approves it itself.
     await db.query(`UPDATE register_rows SET data = data || '{"evidenceStatus":"Incomplete — evidence review required","approvedForUse":false,"evidenceDecidedBy":"","evidenceDecidedAt":""}'::jsonb WHERE "projectId" = $1 AND "registerKey" = 'supplierRmEvidence'`, [PROJECT]);
   }
+
+  // Round 5 question 42: several panel samples in one project — identity kept by the server, a validated change link or "none applies" with its context, the approval route
+  // confirmed before participant feedback, and a reviewed correction that keeps the earlier attribution.
+  {
+    const me = (await api('admin', 'GET', '/auth/me')).json?.displayName as string;
+    const feedbackNow = async () => (await project()).project;
+    const putFb = async (entries: any[], samples: any[]) => api('admin', 'PUT', `/projects/${PROJECT}/feedback`, { entries, samples, expectedVersion: await version() });
+    const sampleBody = (over: any = {}) => ({ id: crypto.randomUUID(), sampleKind: 'Successive formula version', formulaVersion: 'F1.0', sampleBatchCode: 'B-E2E-1', preparation: 'Bench batch', studyProtocolLink: 'https://example.com/protocol', changeNotApplicable: true, changeContext: 'Development iteration only', iterationId: 'E2E-1', ...over });
+    const entryBody = (sampleId: string, tester: string, date: string) => ({ id: `FB-${tester}-${date}`, sampleId, testerName: tester, gender: 'F', dept: 'QA', dateTested: date, texture: 3, fragrance: 3, overall: 4, tooOilySlippery: 'No', wouldRecommend: 'Yes' });
+    r = await api('admin', 'PUT', `/projects/${PROJECT}/registers/productDevelopmentIterations`, { rows: [{ iterationNo: 'E2E-1', decision: 'Iterate again' }], expectedVersion: await version() });
+    t('an iteration to link the test samples to is recorded', r.status < 300, `${r.status} ${short(r.json)}`);
+
+    r = await putFb([], [{ id: crypto.randomUUID() }]);
+    t('a new sample that records nothing is refused, naming what is missing (400)', r.status === 400 && /still to fill in/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await putFb([], [sampleBody({ changeNotApplicable: false })]);
+    t('a sample with neither a Change Control link nor "no change applies" is refused (400)', r.status === 400 && /Change Control|iteration/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await putFb([], [sampleBody({ changeContext: '' })]);
+    t('"no change applies" without the context is refused (400)', r.status === 400 && /Say why/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await putFb([], [sampleBody({ iterationId: '' })]);
+    t('before the formula lock a sample with no change links its development iteration (400)', r.status === 400 && /iteration/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await putFb([], [sampleBody({ changeNotApplicable: false, linkedChangeId: 'CHG-NOPE' })]);
+    t('a change link that is not a Change Control record of the project is refused (400)', r.status === 400 && /not valid/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+
+    const a = sampleBody({ sampleCode: 'S-999' });
+    r = await putFb([], [a]);
+    let proj = await feedbackNow();
+    const aSaved = proj.feedbackSamples.find((s: any) => s.id === a.id);
+    t('a complete sample is saved and its code is written by the server, not the client', r.status < 300 && /^S-[0-9]{3}$/.test(String(aSaved?.sampleCode)) && aSaved?.sampleCode !== 'S-999', `${r.status} ${short(aSaved)}`);
+    r = await putFb([entryBody(a.id, 'Pat', '2026-03-02')], [aSaved]);
+    t('feedback against a sample whose approval route is not confirmed is refused (400)', r.status === 400 && /approval route/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await putFb([], [{ ...aSaved, studyRoute: 'E2E study approval', studyRouteConfirmed: true, studyRouteConfirmedBy: 'Forger' }]);
+    proj = await feedbackNow();
+    const aConfirmed = proj.feedbackSamples.find((s: any) => s.id === a.id);
+    t('confirming the route records the signed-in person, not what the request said', r.status < 300 && aConfirmed?.studyRouteConfirmedBy === me, `${r.status} ${short(aConfirmed)}`);
+
+    const b = sampleBody({ sampleBatchCode: 'B-E2E-2', sampleKind: 'Simultaneous variant', studyRoute: 'E2E study approval', studyRouteConfirmed: true });
+    r = await putFb([], [aConfirmed, b]);
+    proj = await feedbackNow();
+    const bSaved = proj.feedbackSamples.find((s: any) => s.id === b.id);
+    t('a second sample (a simultaneous variant) gets the next code and keeps the first', r.status < 300 && bSaved?.sampleCode !== aConfirmed.sampleCode && proj.feedbackSamples.length === 2, `${r.status} ${short(proj.feedbackSamples)}`);
+
+    r = await putFb([entryBody(a.id, 'Pat', '2026-03-02'), entryBody(b.id, 'Pat', '2026-03-01')], [aConfirmed, bSaved]);
+    proj = await feedbackNow();
+    const pat = proj.feedback.filter((e: any) => e.testerName === 'Pat');
+    t('one tester can assess several samples; each entry remembers the sample it was first recorded against', r.status < 300 && pat.length === 2 && pat.every((e: any) => e.originalSampleId === e.sampleId), `${r.status} ${short(pat)}`);
+
+    const patA = pat.find((e: any) => e.sampleId === a.id);
+    r = await putFb(proj.feedback.map((e: any) => (e.id === patA.id ? { ...e, sampleId: b.id } : e)), [aConfirmed, bSaved]);
+    t('moving an entry to another sample by editing it is refused: it is a reviewed correction (400)', r.status === 400 && /reviewed correction/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await api('admin', 'POST', `/projects/${PROJECT}/feedback/${patA.id}/reassign`, { sampleId: b.id, reason: '  ', expectedVersion: await version() });
+    t('a reviewed correction needs its reason (400)', r.status === 400 && /reason/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await api('admin', 'POST', `/projects/${PROJECT}/feedback/${patA.id}/reassign`, { sampleId: a.id, reason: 'same', expectedVersion: await version() });
+    t('...and a different sample (400)', r.status === 400, `${r.status} ${short(r.json)}`);
+    r = await api('admin', 'POST', `/projects/${PROJECT}/feedback/${patA.id}/reassign`, { sampleId: b.id, reason: 'Typed against the wrong sample', expectedVersion: await version() });
+    proj = await feedbackNow();
+    const moved = proj.feedback.find((e: any) => e.id === patA.id);
+    t('a reviewed correction moves the entry, keeps the original attribution and records who, when and why', r.status < 300 && moved?.sampleId === b.id && moved?.originalSampleId === a.id && moved?.sampleHistory?.length === 1 && moved.sampleHistory[0].by === me && moved.sampleHistory[0].reason === 'Typed against the wrong sample', `${r.status} ${short(moved)}`);
+    r = await putFb(proj.feedback.map((e: any) => (e.id === patA.id ? { ...e, sampleHistory: [], originalSampleId: b.id, overall: 5 } : e)), proj.feedbackSamples);
+    proj = await feedbackNow();
+    const after = proj.feedback.find((e: any) => e.id === patA.id);
+    t('a later ordinary save keeps the history and original attribution whatever the client sends, and the entry keeps its id', r.status < 300 && after?.sampleHistory?.length === 1 && after?.originalSampleId === a.id && after?.overall === 5, `${r.status} ${short(after)}`);
+
+    r = await putFb(proj.feedback, proj.feedbackSamples.map((s: any) => (s.id === a.id ? { ...s, studyRoute: 'A different route' } : s)));
+    proj = await feedbackNow();
+    t('changing the approval route withdraws its confirmation until it is confirmed again', r.status < 300 && !proj.feedbackSamples.find((s: any) => s.id === a.id)?.studyRouteConfirmedBy, `${r.status} ${short(proj.feedbackSamples.find((s: any) => s.id === a.id))}`);
+
+    r = await putFb([], proj.feedbackSamples);
+    t('the test feedback is deleted (a sample with feedback cannot be)', r.status < 300, `${r.status} ${short(r.json)}`);
+    r = await putFb([], []);
+    t('...then the test samples', r.status < 300 && (await feedbackNow()).feedbackSamples.length === 0, `${r.status} ${short(r.json)}`);
+    r = await api('admin', 'PUT', `/projects/${PROJECT}/registers/productDevelopmentIterations`, { rows: [], expectedVersion: await version() });
+    t('the test iteration is removed again', r.status < 300, `${r.status} ${short(r.json)}`);
+  }
   await closeRegistersOf(['SG04']);
   await complete('SG04');
   r = await sign('SG04', 'Prepared by');

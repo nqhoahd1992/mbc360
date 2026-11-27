@@ -1007,6 +1007,17 @@ export class ProjectsController {
     return this.projects.setFeedback(user, id, body.entries ?? [], body.samples ?? [], body.expectedVersion);
   }
 
+  // Round 5 question 42(b): a reviewed correction of which sample an entry belongs to.
+  @Post(':id/feedback/:entryId/reassign')
+  reassignFeedback(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Param('entryId') entryId: string,
+    @Body() body: { sampleId: string; reason: string; expectedVersion: number },
+  ): Promise<ProjectEnvelope> {
+    return this.projects.reassignFeedback(user, id, entryId, body, body.expectedVersion);
+  }
+
   // Round 5 question 7 — the scale-up / pilot assessment, one entry per affected area; the list is replaced.
   @Put(':id/scale-up-assessments')
   setScaleUpAssessments(

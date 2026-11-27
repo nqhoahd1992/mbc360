@@ -1339,6 +1339,12 @@ Giữ Trace ID đã sinh. Ứng dụng phải hỗ trợ một lô lớn dùng c
 
 (a) Không. Lưu "Incomplete - evidence review required" làm trạng thái mặc định tường minh và hiện rõ ở dòng, danh sách readiness, bộ lọc và bản xuất. Một gợi ý xám trên ô trống quá dễ bị bỏ sót ngoài màn hình nhập. Một bản ghi nhập vào chưa đủ phải chặn việc chấp nhận Gate 4 liên quan. (b) Giữ một tình trạng bằng chứng riêng vì Status quy trình và "Approved for Use?" trả lời hai câu hỏi khác nhau. Dùng Incomplete - evidence review required; Under Review; Approved for Use; Conditionally accepted - controlled action open; Not Approved; Considered - not used in this formula. Suy cờ Approved for Use từ một quyết định có thẩm quyền; không cho giá trị mâu thuẫn. Chấp nhận có điều kiện cần rà soát đủ năng lực, rủi ro tồn dư có giới hạn và không nghiêm trọng, một action liên kết và phạm vi/hạn. Thiếu bằng chứng thiết yếu về an toàn/quy định, định danh hoặc thành phần không thể được xoá chỉ bằng cách chọn chấp nhận có điều kiện.
 
+### Câu 42 — Nhiều mẫu panel nội bộ trong một dự án
+
+**Kết luận:** ✅ đã xây (27/11/2026). Các chi tiết chúng tôi đọc được hỏi lại ở Vòng 6, câu 49.
+
+(a) Có, hỗ trợ cả các phiên bản công thức nối tiếp lẫn các biến thể / mẫu so sánh cùng lúc. Giữ định danh mẫu, bản công thức, lô, cách chuẩn bị và liên kết nghiên cứu / protocol của từng mẫu. (b) Dùng một nhật ký phản hồi chung với Sample ID bắt buộc trên mỗi dòng, hiện nhật ký đã lọc và phần tổng hợp riêng cho mẫu được chọn. Một màn gộp có thể so sánh các mẫu mà không trộn số tổng. Khi một tester đánh giá nhiều mẫu, giữ liên kết tester / nghiên cứu và thứ tự / ngày đánh giá để các phản hồi theo cặp vẫn truy vết được. Giữ gán mẫu mặc định lúc nhập và cho phép sửa có rà soát mà không mất lịch sử. (c) Dùng liên kết CHG hợp lệ khi mẫu liên quan đến một thay đổi có kiểm soát. Mẫu phát triển trước khi khoá có thể liên kết lần lặp của nó và ghi CHG là không áp dụng kèm bối cảnh liên quan. Mẫu thử chỉ cần CHG khi liên quan đến thay đổi có kiểm soát. Công việc panel vẫn theo đường duyệt nghiên cứu người / an toàn áp dụng trước khi người tham gia dùng.
+
 ## Ghi chú
 
 - Nhóm A (kiến trúc dữ liệu) nên được xác nhận **trước tiên** vì ảnh hưởng trực tiếp tới thiết kế database — trả lời sai hướng ban đầu sẽ tốn công sửa lại sau. *(Tất cả follow-up nhóm A đã trả lời tính đến 21/07/2026 — F4, F5, F6, F14 đã chốt; F12 còn là phụ thuộc bên ngoài.)*

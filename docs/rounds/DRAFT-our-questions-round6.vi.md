@@ -1128,3 +1128,21 @@ Các bạn nói đừng hiện "Incomplete — evidence review required" như m�
 **(b)** "Rủi ro tồn dư có giới hạn, không nghiêm trọng" đọc là mức Low, Medium hoặc High kèm điều giới hạn có đúng không, và bằng chứng thiết yếu là tên INCI, SDS, TDS / specification và trạng thái quy định có đúng không?
 
 **(c)** Một chấp nhận có điều kiện đã hết hạn có nên ngừng được tính, hay chỉ gắn cờ?
+
+## Câu 49 — Nhiều mẫu panel nội bộ trong một dự án: chúng tôi đọc câu trả lời có đúng không?
+
+*Ở đâu trong ứng dụng:* **Product / Sample Feedback** — danh sách mẫu, biểu mẫu mẫu, màn so sánh và từng phản hồi.
+
+Các bạn nói hãy hỗ trợ các phiên bản công thức nối tiếp và các biến thể hoặc mẫu so sánh cùng lúc, giữ định danh, bản công thức, lô, cách chuẩn bị và liên kết nghiên cứu / protocol của từng mẫu; giữ một nhật ký phản hồi với Sample ID bắt buộc, nhật ký và phần tổng hợp riêng cho mẫu được chọn và một màn gộp so sánh mà không trộn số tổng; giữ tester và thứ tự đánh giá khi một người đánh giá nhiều mẫu và cho phép sửa có rà soát mà không mất lịch sử; và liên kết thay đổi có kiểm soát bằng CHG hợp lệ, hoặc mẫu phát triển trước khoá bằng lần lặp của nó với CHG là không áp dụng, trong khi công việc panel vẫn theo đường duyệt nghiên cứu người hoặc an toàn trước. Ứng dụng nay làm như sau:
+
+- **Mẫu.** Mỗi mẫu có một mã (S-001, S-002 …) do ứng dụng ghi, không gõ và không bao giờ đổi, và phải có năm thứ: **loại** (Successive formula version, Simultaneous variant hoặc Comparator / benchmark — ba tên do chúng tôi đặt), **bản công thức**, **mã lô**, **cách chuẩn bị** và **liên kết nghiên cứu / protocol**. Mẫu đã lưu từ trước và không sửa thì không bị xét lại.
+- **Liên kết thay đổi.** Khi công thức đã được duyệt, **mọi** mẫu hoặc liên kết một bản ghi Change Control hợp lệ (số FC- được tính qua thay đổi mà nó thuộc về) hoặc nói rõ không có thay đổi nào áp dụng và vì sao. Trước khi khoá công thức, mẫu không có thay đổi còn phải liên kết lần lặp phát triển của nó ngoài việc nói vì sao.
+- **Đường duyệt.** Mẫu ghi tên đường duyệt nghiên cứu người / an toàn mà nó theo, và một người xác nhận dưới tên mình (ứng dụng ghi ai và khi nào; đổi đường duyệt thì rút xác nhận). Chưa xác nhận thì không ghi được phản hồi nào cho mẫu đó. Mẫu tạo từ trước chưa có xác nhận nên phải xác nhận trước khi thêm phản hồi mới.
+- **Một nhật ký, tổng hợp theo mẫu.** Mỗi phản hồi thuộc một mẫu và hiện mẫu đó. Phần tổng hợp và danh sách là theo mẫu; màn So sánh đặt cạnh nhau số tester, điểm trung bình, tỷ lệ giới thiệu và số cảnh báo trơn trượt của từng mẫu và không bao giờ cộng chúng lại. Tester đã đánh giá nhiều mẫu được liệt kê cùng các mẫu theo thứ tự đã đánh giá, và mỗi phản hồi của họ ghi "assessment 2 of 3" (xếp theo ngày rồi theo thứ tự ghi; tester khớp theo tên bỏ khác biệt chữ hoa và khoảng trắng).
+- **Sửa có rà soát.** Không thể chuyển một phản hồi sang mẫu khác bằng cách sửa nó. "Move to another sample" cần lý do và ghi ai, khi nào, vì sao; phản hồi giữ mẫu nó được ghi lúc đầu cùng lịch sử mọi lần chuyển.
+
+**(a)** Ba loại và năm mục bắt buộc có đúng không?
+
+**(b)** Chúng tôi đọc "liên quan đến thay đổi có kiểm soát" là: khi công thức đã được duyệt, mọi mẫu hoặc nêu một thay đổi hoặc nói không có. Đúng không, hay mẫu thử rõ ràng không liên quan thay đổi nào thì không cần nói gì?
+
+**(c)** Việc một người xác nhận đường duyệt dưới tên mình có đủ không, hay phải đối chiếu với hồ sơ phê duyệt nghiên cứu người của dự án?

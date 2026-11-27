@@ -1437,7 +1437,7 @@ Lọt lưới vì sweep **S4** chỉ soi item `source: 'dev-decision'` đang **c
 | ✅ R5-Q78 · R6-Q46 | **39** (đã trả lời 05/11, xây 27/11/2026; R6-Q46 hỏi lại các chỗ ta đọc) | Trace ID của Batch Formula Trace |
 | ✅ R5-Q79 · R6-Q47 | **40** (đã trả lời 05/11, xây 27/11/2026; R6-Q47 hỏi lại các chỗ ta đọc) | Artwork / Label Review Checklist: năm dòng tên PI và gate bắt buộc |
 | ✅ R5-Q80 · R6-Q48 | **41** (đã trả lời 05/11, xây 27/11/2026; R6-Q48 hỏi lại các chỗ ta đọc) | "Incomplete — evidence review required" hiện bằng ô trống |
-| R5-Q82 | **42** | Nhiều mẫu panel trong một dự án |
+| ✅ R5-Q82 · R6-Q49 | **42** (đã trả lời 05/11, xây 27/11/2026; R6-Q49 hỏi lại các chỗ ta đọc) | Nhiều mẫu panel trong một dự án |
 | ✅ R5-Q13 · ✅ R5-Q14 · ✅ R5-Q17 | — | Đã quyết là quy tắc phần mềm (SW-31, SW-32, SW-30), không gửi SME |
 | R5-Q1 · R5-Q3 · R5-Q4 | **chưa có trong bản nháp** | Chữ ký phase (ai chỉ định và gỡ) · ba tên ở Guide · chữ ký vẽ tay + authenticator |
 | R5-Q5 · R5-Q7 · R5-Q15 · R5-Q26 · R5-Q29 | **chưa có trong bản nháp** | "Chưa đánh giá" ghi ở đâu · phạm vi ảnh chụp bằng chứng theo gate · ai thấy/sửa trang dữ liệu tham chiếu · hai ô Claims Library nói ngược nhau (cảnh báo hay chặn) · mục Conditional đã kích hoạt có đánh N/A được không |
@@ -1747,6 +1747,14 @@ Cách 1 sạch hơn về mô hình (máy tìm ra, người phán định — hai
 **Câu hỏi:** (a) một lựa chọn cho cả finding là đủ, hay phải xác nhận từng action khi có nhiều; (b) "validly cancelled" chỉ cần action ở trạng thái Cancelled hay cần thêm lý do/người duyệt hủy; (c) người cho phép và người xác minh có phải hai người khác nhau không; (d) có cần giá trị "No outstanding action" không.
 
 **Nếu trả lời khác:** `SUPERSESSION_ACTION_OPTIONS` (`config/registers.ts`) và `supersessionRecordIncomplete` (`utils/safetyFindings.ts`) [ASSUMPTION: R6-Q9].
+
+#### R6-Q49 · Nhiều mẫu panel trong một dự án: các chỗ ta đọc câu trả lời (Vòng 5 câu 42) 🟡
+
+**Lộ ra 27/11/2026, khi xây câu 42.** SME: (a) hỗ trợ cả phiên bản công thức nối tiếp và biến thể / mẫu so sánh cùng lúc, giữ định danh mẫu, bản công thức, lô, cách chuẩn bị và liên kết nghiên cứu / protocol của từng mẫu; (b) một nhật ký phản hồi chung với Sample ID bắt buộc trên mỗi dòng, nhật ký và tổng hợp riêng cho mẫu đang chọn, một màn so sánh không trộn số tổng; tester đánh giá nhiều mẫu thì giữ liên kết tester / nghiên cứu và thứ tự / ngày đánh giá; giữ gán mẫu mặc định lúc nhập và cho sửa có rà soát mà không mất lịch sử; (c) liên kết CHG hợp lệ khi mẫu liên quan thay đổi có kiểm soát; mẫu phát triển trước khoá có thể liên kết lần lặp với CHG là "không áp dụng" kèm bối cảnh; mẫu thử chỉ cần CHG khi liên quan thay đổi có kiểm soát; công việc panel vẫn theo đường duyệt nghiên cứu người / an toàn trước khi người tham gia dùng. Cách đọc của ta (`utils/feedbackSamples.ts` là nơi duy nhất): (1) ba loại mẫu — Successive formula version / Simultaneous variant / Comparator / benchmark (`FEEDBACK_SAMPLE_KINDS`, tên của ta); (2) mã mẫu S-001… do máy chủ ghi, không gõ, không đổi; năm điều mỗi mẫu phải có: loại, bản công thức, lô, cách chuẩn bị, liên kết nghiên cứu / protocol — kiểm khi mẫu mới hoặc đổi, mẫu cũ không đổi thì không xét lại; (3) "liên quan thay đổi có kiểm soát" đọc là: công thức đã được duyệt một lần (`formulaWasApproved`) thì MỌI mẫu hoặc liên kết CHG hợp lệ (`changeLinkProblem` mục đích reference, FC- là bí danh của CHG) hoặc ghi "không có CHG nào áp dụng" kèm lý do; trước khi khoá còn cần liên kết lần lặp phát triển; (4) "đường duyệt trước khi người tham gia dùng" đọc là: ghi tên đường duyệt và có người xác nhận dưới tên mình (máy chủ ghi người và ngày; đổi tên đường duyệt thì rút xác nhận), chưa xác nhận thì không ghi được phản hồi nào cho mẫu đó — ta không đọc `studyApprovals` của dự án; mẫu có từ trước không có xác nhận nên phải xác nhận trước khi thêm phản hồi mới; (5) mỗi phản hồi nhớ `originalSampleId`; chuyển sang mẫu khác chỉ bằng thao tác "Move to another sample" có lý do, ghi người / ngày / lý do vào `sampleHistory`, lưu thường không đổi được; (6) thứ tự đánh giá của một tester xếp theo ngày rồi theo thứ tự ghi, tester khớp theo tên bỏ khác biệt hoa thường / khoảng trắng — là suy ra, không lưu; màn so sánh có số liệu riêng từng mẫu và danh sách tester đã đánh giá nhiều mẫu.
+
+**Câu hỏi:** (a) ba loại mẫu và năm mục bắt buộc có đủ không; (b) "liên quan thay đổi có kiểm soát" đọc như trên (sau khi công thức được duyệt, mọi mẫu phải nêu CHG hoặc nói không có) có đúng không; (c) xác nhận đường duyệt do một người ghi tên mình có đủ không, hay phải đối chiếu với phê duyệt nghiên cứu người của dự án.
+
+**Nếu trả lời khác:** `utils/feedbackSamples.ts`; `config/gates.ts` (`FEEDBACK_SAMPLE_KINDS`); `projects.service.ts` (`setFeedback`, `reassignFeedback`) [ASSUMPTION: R6-Q49].
 
 #### R6-Q48 · Tình trạng bằng chứng của nguyên liệu: các chỗ ta đọc câu trả lời (Vòng 5 câu 41) 🟡
 
@@ -2826,7 +2834,9 @@ Nếu cách đọc này đúng thì gộp ba sổ là sai lầm nặng, và câu
 
 **Cập nhật 10/10/2026 — danh sách đầy đủ.** Câu hỏi gửi SME (Câu 33 của bản nháp vòng 5) nay liệt kê **cả 82 sổ** (còn **76** từ 19/10/2026, sau khi bỏ bốn sổ tham chiếu của Roadmap và Sheet 6 và hai bảng ký gõ tay của Needs và Target Product — nhóm D còn 32, nhóm E còn 26), chia theo giả định hiện tại: **A** 14 sổ bắt buộc có hàng · **B** 2 sổ được trống nếu dự án ghi "không claim" · **C** 2 sổ được trống nhưng phải có xác nhận đã xem · **D** 34 sổ tham chiếu có sẵn hàng · **E** 30 sổ không gate nào đòi hàng. Nhóm A phải khớp đúng 13 sổ ghim trong `verify:empty-registers` (cộng `regulatoryChecklistStatus`, đòi một hàng cho mỗi thị trường qua `marketChecklistRecorded`), nên thêm một điều kiện bắt buộc-có-hàng cho sổ mới sẽ làm test fail cho tới khi có người trả lời "sổ này có thể trống không". Nếu SME đổi nhóm của sổ nào, sửa điều kiện tương ứng trong `gateReadiness.ts` và danh sách ghim trong `packages/shared/scripts/verify-empty-registers.ts`.
 
-#### R5-Q82 · Product / Sample Feedback: một dự án có nhiều mẫu được panel chấm không 🟡
+#### R5-Q82 · Product / Sample Feedback: một dự án có nhiều mẫu được panel chấm không ✅
+
+**Đã trả lời 05/11/2026 (Vòng 5 câu 42) và đã xây 27/11/2026 — SME trả lời CÓ: hỗ trợ cả hai kiểu, một nhật ký với Sample ID bắt buộc, màn so sánh không trộn số tổng, liên kết CHG hợp lệ hoặc "không áp dụng" kèm lần lặp trước khoá.** → **R6-Q49**. Phần dưới là lịch sử.
 
 **Lộ ra 27/10/2026, khi chủ dự án thấy app thiếu khối "SAMPLE UNDER EVALUATION" của sheet và hỏi "PANEL FEEDBACK LOG (one row per tester per sample)" có ngụ ý nhiều mẫu không.** Sheet chỉ vẽ một khối mẫu (Product / SKU, Product Family, Development stage, Linked Change ID, Sample / batch code, Formula version, Date samples issued, Panel coordinator) và một bảng log không có cột nào ghi mẫu nào; chữ "per sample" gợi ý mỗi tab Excel là một mẫu và muốn thử mẫu khác thì sao chép tab. App không có thao tác sao chép tab.
 
