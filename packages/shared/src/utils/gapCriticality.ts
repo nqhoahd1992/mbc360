@@ -110,9 +110,8 @@ export function gapBlocksDecision(gate: GateRecord, decision: GateDecision, next
   // audit B14, 2026-10-04). Keying everything on `status === 'Gap'` let a save
   // that set the status to Complete and the decision to Proceed together skip
   // the assessment entirely — the gate-decision-step informality question 3
-  // forbids. Closing such a gap is now an act on the gap record itself: clear the
-  // grade (logged in the gate's change history) once it is resolved. That this is
-  // how a gap gets closed is decided as SW-39: it becomes a Resolved state that keeps the assessment, not a clearing (not built yet). Medium and Low keep
+  // forbids. Closing such a gap is an act on the gap record itself, decided as SW-39 and built:
+  // the Resolve action keeps the assessment and adds who resolved it and when — the grade is never deleted to select Complete (Round 5 question 35). Medium and Low keep
   // their old status-bound treatment below.
   if (gate.status !== 'Gap') {
     // Round 5 question 9: a Low or Medium gap that was RESOLVED before signing records its resolution and the evidence; one still unresolved is carried by a
@@ -133,7 +132,7 @@ export function gapBlocksDecision(gate: GateRecord, decision: GateDecision, next
       };
     }
     if (criticality !== 'Critical' && criticality !== 'High') return null;
-    const stillRecorded = `a ${criticality} gap assessment is still recorded on this gate although the status is no longer Gap — clear the gap assessment once the gap is resolved`;
+    const stillRecorded = `a ${criticality} gap assessment is still recorded on this gate although the status is no longer Gap — resolve the gap with the Resolve action (the assessment stays on the record and is not deleted)`;
     if (criticality === 'Critical') return { reason: stillRecorded, allowed: ['Hold', 'Backtrack'] };
     if (decision === 'Proceed') {
       return { reason: stillRecorded, allowed: ['Proceed with Conditions', 'Hold', 'Backtrack'] };

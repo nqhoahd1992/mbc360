@@ -7435,6 +7435,16 @@ export class ProjectsService {
   ): GateRecord['decision'] {
     if (requested !== 'Proceed' && requested !== 'Proceed with Conditions') return requested;
 
+    // Round 5 question 35: the stage must read Complete ("required assessment complete") before a passing decision — in the approval rules themselves, not only
+    // on the signing path. Hold, Backtrack and the other non-passing decisions return above and never reach this line.
+    const completeRequired = (reason: string): GateRecord['decision'] => {
+      if (strict) throw new BadRequestException(reason);
+      return existing.decision;
+    };
+    if (nextGate.status !== 'Complete') {
+      return completeRequired(`Gate ${gateId}: the stage status is "${nextGate.status}" — save it as Complete before "${requested}"`);
+    }
+
     const reject = (reason: string): GateRecord['decision'] => {
       if (strict) throw new BadRequestException(reason);
       return existing.decision;

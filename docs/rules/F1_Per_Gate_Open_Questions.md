@@ -1430,7 +1430,7 @@ Lọt lưới vì sweep **S4** chỉ soi item `source: 'dev-decision'` đang **c
 | ✅ R5-Q68 · R6-Q41 | **33** (đã trả lời 05/11, xây 27/11/2026; R6-Q41 hỏi lại các chỗ ta đọc) | Dòng watch-list thuộc phạm vi gate nào theo Linked gate |
 | ✅ R5-Q71 · R5-Q72 · R5-Q73 · R6-Q42 | **34** (đã trả lời 05/11, xây 27/11/2026; R6-Q42 hỏi lại các chỗ ta đọc) | Chuẩn bằng chứng Sheet 6: gate "đi tiếp" · Grade và transferability · hồ sơ tìm tài liệu |
 | ✅ R5-Q33 | — (SW-39) | Đóng gap Critical/High đã giải quyết — đã quyết: trạng thái Resolved |
-| R5-Q55 | **35** | Stage status phải Complete trước chữ ký Proceed |
+| ✅ R5-Q55 | **35** (đã trả lời 05/11, xây 27/11/2026; luật phần mềm, không hỏi lại) | Stage status phải Complete trước chữ ký Proceed |
 | R5-Q59 (R5-Q57 và ✅ R5-Q58 đã quyết SW-41, SW-40) | **36** | Next Action sau khi gate qua: thêm mới (SW-41) · thực hiện điều kiện không ký lại · ai được xoá |
 | R5-Q74 | **37** | Chức năng ở cột Owner ứng với người nào của dự án |
 | R5-Q77 | **38** | Cột "ref" thay đổi trỏ vào đâu |
@@ -2634,7 +2634,9 @@ Nếu cách đọc này đúng thì gộp ba sổ là sai lầm nặng, và câu
 
 **Nếu trả lời khác:** `apps/web/src/components/VulnerableUserAssessmentTable.tsx` — hiện chỉ có một đường thêm nhóm (nút "Add row" cạnh nhóm còn thiếu trong khối Cổng 02), nên phải thêm lại một bộ chọn mở trên toàn bộ `options` của cột `vulnerableGroup`.
 
-#### R5-Q55 · Stage status có phải Complete trước khi ký gate không 🔴
+#### R5-Q55 · Stage status có phải Complete trước khi ký gate không ✅
+
+**Đã trả lời 05/11/2026 (Vòng 5 câu 35) và đã xây 27/11/2026 — phần dưới là lịch sử.** Có: chữ ký Proceed / Proceed with Conditions cần stage Complete, ở cả màn hình (đã có) lẫn máy chủ (`signGateSignOff`, từ 10/10/2026) và nay cả trong `resolveDecision` (mọi quyết định vượt cổng). "Complete" = đánh giá bắt buộc đã xong; action không chặn còn mở vẫn được dưới Proceed with Conditions (đã đúng từ trước). Gap: giữ đánh giá, không xoá để chọn Complete — hành động Resolve (SW-39); thông báo cũ bảo "xoá đánh giá gap" đã đổi. Hold/Backtrack ký ở mọi status. Sửa thực chất sau khi ký làm chữ ký Stale (ký lại có kiểm soát). Đây là luật phần mềm nên không hỏi lại SME.
 
 **Lộ ra khi chỉnh giao diện khối Gate sign-off (05/10/2026, chủ dự án yêu cầu).** Câu 29(1) liệt kê *"gate status and proposed decision"* trong những thứ chữ ký chứng thực, và `status` thật sự nằm trong `GateEvidenceSnapshot`. Hệ quả: ký đủ ba chữ ký khi status còn `In Progress`, rồi mới đổi sang `Complete`, thì `snapshotChanges` báo `Gate status: "In Progress" -> "Complete"` và **cả ba chữ ký thành Stale** — ba người phải ký lại.
 

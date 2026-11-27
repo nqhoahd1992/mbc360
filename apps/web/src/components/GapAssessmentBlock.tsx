@@ -19,8 +19,8 @@ import './GapAssessmentBlock.css';
 // governs rather than on a separate screen.
 //
 // Rendered while the stage status is Gap, and also while a Critical or High grade
-// stands after the status has moved on — clearing the grade is how a gap is
-// closed, and hiding the block would leave the gate blocked with no field to fix.
+// stands after the status has moved on — Resolve is how a gap is closed (the assessment stays on the record), and hiding the block would leave the
+// gate blocked with no field to act on.
 //
 // What replaced what: this block used to be one red line reading "Gap — normal
 // Proceed blocked". That sentence was the entire record of how serious a gap was,
