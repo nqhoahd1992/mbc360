@@ -195,7 +195,7 @@ Round 4 Q32(c): Proceed with Conditions có thể là chấp nhận finding nế
 - Hàm duy nhất: `watchlistRequiredAuthority` và `newlyCarriedVerdictRows` trong `utils/watchlistReview.ts`. Kiểm thử: `npm run verify:watchlist-authority`.
 - Admin vẫn có mọi quyền như mọi nơi khác. Dữ liệu cũ: không có gì để chuyển.
 
-### SW-33. Dòng watch-list được kiểm ở gate nào: theo cột Linked gate, từ gate được gắn trở đi — *Đã xây* (2026-10-14, chủ dự án; hỏi SME ở R5-Q68)
+### SW-33. Dòng watch-list được kiểm ở gate nào — *Đã bị thay thế 27/11/2026: SME trả lời câu 33 là KHÔNG; Gate 4 xét mọi dòng, dòng liên quan bao bì từ Gate 6 (R6-Q41). Phần dưới là lịch sử.* (2026-10-14, chủ dự án; hỏi SME ở R5-Q68)
 Workbook gắn mỗi dòng của hai danh sách với một gate trong cột **Linked gate**. Readiness chỉ xét dòng từ gate được gắn trở đi: gắn Gate 4 → kiểm ở Gate 4 và các gate sau; gắn Gate 7 → chỉ từ Gate 7. "Từ gate đó trở đi" chứ không phải "đúng gate đó", để một finding chưa giải quyết ở gate sớm vẫn chặn gate sau.
 - Áp cho các mục đọc hai danh sách: `watchlistReviewed`, `watchlistNoneConditional`, `watchlistDispositioned`, `bomMatchesTakenUp` và `registerNoBadRows` trên hai sổ đó. Hàm: `watchlistRowInScope` (`utils/watchlistReview.ts`). Dòng không đọc được Linked gate thì kiểm ở mọi gate.
 - Hệ quả: Gate 4 chỉ cần Classification cho 10 dòng danh sách cấm (không gồm Retinol, Bisphenol S) và chưa kiểm danh sách thai kỳ; Gate 7 xét cả 24 dòng. Danh sách thai kỳ ở Gate 4 vì vậy không còn dòng nào trong phạm vi (không phải trống: sổ vẫn có đủ 12 dòng).

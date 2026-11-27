@@ -1285,6 +1285,12 @@ Với thay đổi của công thức đã kiểm soát / đã khoá hoặc đã 
 
 Ghi các thay đổi hồi tố ngay khi phát hiện và áp dụng cùng kiểm soát gate và phát hành. Đánh giá tác động thực tế, nêu deviation khi cần, và giữ / mở lại mức sẵn sàng hiện hành bị ảnh hưởng cho tới khi được review. Bản ghi muộn phải giữ nguyên ngày triển khai thực tế và khoảng trống phê duyệt.
 
+### Câu 33 — Gate 4 sàng lọc những dòng watch-list nào
+
+**Kết luận:** ✅ đã xây (27/11/2026), đảo quy tắc cũ "từ gate được gắn trở đi". Các chi tiết chúng tôi đọc được hỏi lại ở Vòng 6, câu 41.
+
+Không. Gate 4 sàng lọc mọi ứng viên nguyên liệu / thành phần liên quan theo danh sách cấm / hạn chế áp dụng và, khi có sử dụng / tiếp xúc ở phụ nữ có thai, theo danh sách thận trọng thai kỳ. "Linked gate" xác định một điểm đóng bổ sung / chi tiết; nó không hoãn việc sàng lọc ban đầu. Chất liên quan bao bì được đánh giá khi chọn bao bì ở Gate 6, nếu có thể thì ra quyết định áp dụng sớm hơn. Gate 7 đóng mọi vấn đề liên quan của sản phẩm cuối. Retinol hay một tinh dầu nằm trong danh sách thai kỳ có trong công thức ứng viên không thể thoát khỏi sàng lọc ở Gate 4 chỉ vì dòng tham chiếu ghi Gate 7.
+
 ## Ghi chú
 
 - Nhóm A (kiến trúc dữ liệu) nên được xác nhận **trước tiên** vì ảnh hưởng trực tiếp tới thiết kế database — trả lời sai hướng ban đầu sẽ tốn công sửa lại sau. *(Tất cả follow-up nhóm A đã trả lời tính đến 21/07/2026 — F4, F5, F6, F14 đã chốt; F12 còn là phụ thuộc bên ngoài.)*

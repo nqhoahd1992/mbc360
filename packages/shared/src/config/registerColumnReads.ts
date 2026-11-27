@@ -37,7 +37,7 @@ export const REGISTER_READS_BY_GATE: Record<string, Record<string, string[]>> = 
     fragranceSafety: ['evidenceLink', 'notes'],
     generalRestrictedCaution: ['assessmentOutcome', 'evidenceLink', 'formulaExposure', 'ingredientInci', 'markets', 'restrictedCautionId', 'reviewDate', 'reviewRationale', 'reviewer', 'reviewerAssessment'],
     ingredientMonograph: ['gradeSpecConcentration', 'gradeSpecConcentrationRef', 'inciName', 'inciNameRef', 'tradeNameSupplier', 'tradeNameSupplierRef'],
-    pbCautionLimits: ['linkedGate'],
+    pbCautionLimits: ['basisAtReview', 'carriedConclusion', 'evidenceLink', 'gate4Disposition', 'linkedGate', 'linkedNextActionId', 'owner', 'productStatus', 'reviewDate', 'reviewRationale', 'reviewer', 'reviewerAssessment', 'secondReviewer'],
     productDevelopmentProfile: ['value'],
     prohibitedIngredients: ['basisAtReview', 'carriedConclusion', 'evidenceLink', 'gate4Disposition', 'linkedGate', 'linkedNextActionId', 'owner', 'productStatus', 'reviewDate', 'reviewRationale', 'reviewer', 'reviewerAssessment', 'secondReviewer'],
     registerApplicability: ['decidedBy', 'decision', 'evidenceLink', 'rationale', 'register'],

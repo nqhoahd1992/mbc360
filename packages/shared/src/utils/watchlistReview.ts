@@ -53,20 +53,34 @@ export function flaggedWatchlistRows(project: ProjectData, gateId?: string): Reg
   );
 }
 
-// Which gate each watch-list row belongs to is the workbook's own "Linked gate" column ("04_Ingredient_Screening",
-// "06_Packaging_Artwork", "07_Maternal_Baby_Safety"). A row is in scope from the gate it is linked to onwards (project owner,
-// 2026-10-14): an issue found at an earlier gate must still be closed by a later one, so the scope is "this gate or later",
-// not "exactly this gate". A row whose Linked gate cannot be read is in scope everywhere. With no gate given every row is in
-// scope. This narrows the answer's "every row" at Gate 4 [ASSUMPTION: R5-Q68].
+// Round 5 question 33 (SME answer, 2026-11-05): "Gate 4 screens every relevant ingredient/raw-material candidate against the applicable prohibited/restricted
+// list and, where maternal use/contact applies, the maternal caution list. 'Linked gate' identifies an additional/detail closure point; it does not postpone
+// initial screening. Packaging-related substances are assessed when packaging is selected at Gate 6, with an earlier applicability decision where possible.
+// Gate 7 closes all relevant issues for the final product. Retinol or a maternal-listed essential oil in the candidate formula cannot escape Gate 4 screening
+// because the reference row says Gate 7."
+//
+// The workbook's "Linked gate" column ("04_Ingredient_Screening", "06_Packaging_Artwork", "07_Maternal_Baby_Safety") therefore no longer decides where a row is
+// FIRST checked. A row is in scope from Gate 4 — every ingredient row of the prohibited list, and (while the maternal trigger applies) every row of the caution
+// list — except a packaging-related substance, which is in scope from Gate 6. From then on it stays in scope: an issue found early must still be closed by a
+// later gate, and Gate 7 closes them all. A row whose Linked gate cannot be read is in scope everywhere; with no gate given every row is. Our readings are the
+// packaging test (a row linked to Gate 6) and that an earlier applicability decision on such a row is allowed, never required [ASSUMPTION: R6-Q41].
 export function watchlistLinkedGate(row: RegisterRow): number | undefined {
   const m = /^(\d{1,2})[_\s-]/.exec(text(row.linkedGate));
   return m ? Number(m[1]) : undefined;
 }
+export const WATCHLIST_SCREENING_GATE = 4;
+export const WATCHLIST_PACKAGING_GATE = 6;
+// The first gate that has to look at this row: Gate 4, or Gate 6 for a packaging-related substance.
+export function watchlistFirstGate(row: RegisterRow): number | undefined {
+  const linked = watchlistLinkedGate(row);
+  if (linked === undefined) return undefined;
+  return linked === WATCHLIST_PACKAGING_GATE ? WATCHLIST_PACKAGING_GATE : WATCHLIST_SCREENING_GATE;
+}
 export function watchlistRowInScope(row: RegisterRow, gateId?: string): boolean {
   if (!gateId) return true;
   const gate = Number(/(\d+)/.exec(gateId)?.[1]);
-  const linked = watchlistLinkedGate(row);
-  return linked === undefined || !Number.isFinite(gate) || gate >= linked;
+  const first = watchlistFirstGate(row);
+  return first === undefined || !Number.isFinite(gate) || gate >= first;
 }
 export function watchlistRowsInScope(rows: RegisterRow[], gateId?: string): RegisterRow[] {
   return gateId ? rows.filter((r) => watchlistRowInScope(r, gateId)) : rows;

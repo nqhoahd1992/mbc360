@@ -1427,7 +1427,7 @@ Lọt lưới vì sweep **S4** chỉ soi item `source: 'dev-decision'` đang **c
 | ✅ R5-Q51 · R6-Q38 | **30** (đã trả lời 05/11, xây 26/11/2026; R6-Q38 hỏi lại các chỗ ta đọc) | Yêu cầu bao bì theo thị trường ghi ở đâu, chứng minh bằng gì |
 | ✅ R5-Q65 · R6-Q39 | **31** (đã trả lời 05/11, xây 26/11/2026; R6-Q39 hỏi lại các chỗ ta đọc) | Sổ nào được để trống / phải có dòng (bảng 78 sổ) |
 | ✅ R5-Q66 · R6-Q40 | **32** (đã trả lời 05/11, xây 26/11/2026; R6-Q40 hỏi lại các chỗ ta đọc) | Change Control mở trước hay sau khi thay đổi xảy ra |
-| R5-Q68 | **33** | Dòng watch-list thuộc phạm vi gate nào theo Linked gate |
+| ✅ R5-Q68 · R6-Q41 | **33** (đã trả lời 05/11, xây 27/11/2026; R6-Q41 hỏi lại các chỗ ta đọc) | Dòng watch-list thuộc phạm vi gate nào theo Linked gate |
 | R5-Q71 · R5-Q72 · R5-Q73 | **34(a) · (b)(c)(d) · (e)** | Chuẩn bằng chứng Sheet 6: gate "đi tiếp" · Grade và transferability · hồ sơ tìm tài liệu |
 | ✅ R5-Q33 | — (SW-39) | Đóng gap Critical/High đã giải quyết — đã quyết: trạng thái Resolved |
 | R5-Q55 | **35** | Stage status phải Complete trước chữ ký Proceed |
@@ -1747,6 +1747,14 @@ Cách 1 sạch hơn về mô hình (máy tìm ra, người phán định — hai
 **Câu hỏi:** (a) một lựa chọn cho cả finding là đủ, hay phải xác nhận từng action khi có nhiều; (b) "validly cancelled" chỉ cần action ở trạng thái Cancelled hay cần thêm lý do/người duyệt hủy; (c) người cho phép và người xác minh có phải hai người khác nhau không; (d) có cần giá trị "No outstanding action" không.
 
 **Nếu trả lời khác:** `SUPERSESSION_ACTION_OPTIONS` (`config/registers.ts`) và `supersessionRecordIncomplete` (`utils/safetyFindings.ts`) [ASSUMPTION: R6-Q9].
+
+#### R6-Q41 · Sàng lọc watch-list ở Gate 4: các chỗ ta đọc câu trả lời (Vòng 5 câu 33) 🟡
+
+**Lộ ra 27/11/2026, khi xây câu 33.** SME: Gate 4 sàng lọc mọi ứng viên liên quan theo danh sách cấm/hạn chế và, khi áp dụng thai kỳ, danh sách thận trọng thai kỳ; "Linked gate" là điểm đóng bổ sung/chi tiết, không hoãn sàng lọc ban đầu; chất liên quan bao bì đánh giá khi chọn bao bì ở Gate 6, nếu có thể ra quyết định áp dụng sớm hơn; Gate 7 đóng mọi vấn đề của sản phẩm cuối; Retinol hay tinh dầu thai kỳ trong công thức ứng viên không thể thoát Gate 4. **Đảo ngược SW-33 / R5-Q68** (project owner 14/10 từng thu hẹp "mọi dòng" thành "từ gate được gắn trở đi"). Cách đọc của ta (`utils/watchlistReview.ts`): (1) `watchlistFirstGate`: gate đầu tiên xét một dòng = Gate 4, hoặc Gate 6 nếu `linkedGate` là `06_…` (chất liên quan bao bì — thực tế dòng Bisphenol S); `watchlistRowInScope` dùng nó, nên Retinol và cả 12 dòng thai kỳ vào phạm vi từ Gate 4 (danh sách thai kỳ vẫn chỉ qua mục có trigger `skincareForTwo`, nên dự án không có sử dụng thai kỳ vẫn đọc "không áp dụng"); (2) dòng ở trong phạm vi từ gate đầu tiên trở đi, Gate 7 đóng tất cả; (3) dòng liên quan bao bì: quyết định áp dụng sớm hơn được phép (Classification điền ở Gate 4) và không bắt buộc; (4) nhãn "Blocks Gate …" trong `WatchlistRegister` đọc `watchlistFirstGate`. Tác động tới dự án có sẵn: dự án đã qua Gate 4 mà dòng Retinol (hoặc dòng thai kỳ khi trigger áp dụng) chưa có Classification thì Gate 4 không còn tính là đã qua cho tới khi ghi (`isGatePassed` đọc blocker hiện hành).
+
+**Câu hỏi:** (a) "dòng gắn Gate 6" có đúng là chất liên quan bao bì không (phthalates gắn Gate 4 nhưng cũng ở vật liệu tiếp xúc bao bì); (b) với dòng bao bì, Gate 4 có nên đòi quyết định áp dụng thay vì chỉ cho phép; (c) dự án không có sử dụng thai kỳ có được bỏ cả danh sách thận trọng ở Gate 4 không.
+
+**Nếu trả lời khác:** `watchlistFirstGate` / `watchlistRowInScope` trong `packages/shared/src/utils/watchlistReview.ts`; `blocksGateLabel` trong `WatchlistRegister.tsx` [ASSUMPTION: R6-Q41].
 
 #### R6-Q40 · Change đã duyệt trước phiên bản công thức mới; change ghi sau khi đã xảy ra: các chỗ ta đọc câu trả lời (Vòng 5 câu 32) 🟡
 
@@ -2900,7 +2908,9 @@ Nếu cách đọc này đúng thì gộp ba sổ là sai lầm nặng, và câu
 
 **Nếu trả lời khác:** `canChangeMarketTracks` trong `packages/shared/src/utils/projectAuthority.ts` [ASSUMPTION: R5-Q69].
 
-#### R5-Q68 · Dòng watch-list thuộc phạm vi kiểm của gate nào — theo cột Linked gate, từ gate được gắn trở đi 🔴
+#### R5-Q68 · Dòng watch-list thuộc phạm vi kiểm của gate nào — theo cột Linked gate, từ gate được gắn trở đi ✅
+
+**Đã trả lời 05/11/2026 (Vòng 5 câu 33): KHÔNG, và đã xây 27/11/2026 — phần dưới là lịch sử.** Gate 4 sàng lọc mọi ứng viên liên quan; "Linked gate" là điểm đóng bổ sung, không hoãn sàng lọc; chất liên quan bao bì từ Gate 6; Gate 7 đóng tất cả. Quy tắc 14/10 (SW-33) bị đảo. → **R6-Q41**.
 
 **Lộ ra 14/10/2026, khi chủ dự án nói "không phải toàn bộ các hàng đều liên kết tới gate 4, 6 hay 7 khi check readiness tại đó, nó dựa vào cột Linked gate".** Workbook gắn mỗi dòng của hai danh sách với một gate (`04_Ingredient_Screening`, `06_Packaging_Artwork`, `07_Maternal_Baby_Safety`): danh sách cấm có 10 dòng gắn Gate 4, Retinol gắn Gate 7, Bisphenol S gắn Gate 6; cả 12 dòng thai kỳ gắn Gate 7. Round 4 Q6 nói Gate 4 phân loại *"every row"* và Q32(e) áp cùng vết xem xét cho danh sách thai kỳ, nên đọc theo Linked gate là thu hẹp lời SME ở Gate 4.
 

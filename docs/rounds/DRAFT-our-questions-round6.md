@@ -976,3 +976,21 @@ You told us that for a change to a controlled, locked or released formula the li
 **(c)** Should an unapproved trial also be unable to carry the controlled formula's version number, or is "cannot be adopted" enough?
 
 **(d)** For a retrospective change, is a deviation required whenever its impact is Material, as built, or in other cases too (for example a Quality or Safety impact that is not Material)?
+
+## Question 41 — Watch-list screening at Gate 4: have we read your answer correctly?
+
+*Where in the application:* registers **Prohibited Ingredient Watch-list** and **Pregnancy / Breastfeeding Caution Limits** (column "Linked gate", and the "Blocks Gate …" label on a row), and the Gate 4 and Gate 7 items that read them.
+
+You told us that Gate 4 screens every relevant ingredient or raw-material candidate against the applicable prohibited / restricted list and, where maternal use or contact applies, the maternal caution list; that "Linked gate" marks an additional or detail closure point and does not postpone the first screening; that packaging-related substances are assessed when packaging is selected at Gate 6, with an earlier applicability decision where possible; that Gate 7 closes all relevant issues for the final product; and that Retinol, or an essential oil on the maternal list, cannot escape Gate 4 because its reference row says Gate 7. We changed the rule as follows:
+
+- **Gate 4 looks at every row.** On the prohibited list every ingredient row is in scope from Gate 4, including Retinol (linked to Gate 7 in the workbook). On the maternal caution list every row is in scope from Gate 4 — when the maternal trigger applies, as before; a project with no maternal use or contact still reads the generated "not applicable".
+- **Packaging-related substances** — in practice the Bisphenol S row, linked to Gate 6 — stay in scope from **Gate 6**. We read "packaging-related" as "a row whose Linked gate is Gate 6".
+- **An earlier applicability decision** on such a row is allowed (the row's Gate 4 classification can be filled in at Gate 4) and never required.
+- **Gate 7 closes everything**, as before. A row stays in scope from its first gate onwards, so a finding left open at Gate 4 still holds Gate 7.
+- The "Blocks Gate …" label on a row now names the first gate that looks at it (Gate 04, or Gate 06 for a packaging-related one), not the workbook's Linked gate.
+
+**(a)** Is "a row linked to Gate 6" the right way to recognise a packaging-related substance, or should other rows (for example phthalates, which the workbook links to Gate 4 but which also appear in packaging-contact material) be treated as packaging-related too?
+
+**(b)** For a packaging-related row, should Gate 4 ask for an applicability decision ("could this substance come from packaging — yes / no / not yet known") rather than only allow one?
+
+**(c)** Is a project that has recorded no maternal use or contact entitled to skip the whole maternal caution list at Gate 4, as built, or should the list still be looked at for ingredients such as essential oils that a general-use product may contain?

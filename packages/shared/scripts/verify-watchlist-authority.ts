@@ -48,8 +48,8 @@ t('a non-clearing classification is not an act', newlyAcceptingActRows([D('Parab
 
 const inScope = (group: string, gate: string) => watchlistRowInScope(row(group), gate);
 t('a Gate 4 row is in scope at Gate 4 and later', inScope('Parabens', 'SG04') && inScope('Parabens', 'SG07'));
-t('a Gate 7 row is not in scope at Gate 4', !inScope('Essential oils', 'SG04') && !inScope('Retinol Retinyl Palmitate Tretinoin', 'SG04'));
-t('...but is from Gate 7 on', inScope('Essential oils', 'SG07') && inScope('Essential oils', 'SG10'));
+t('a row the reference sheet links to Gate 7 is screened at Gate 4 all the same (Round 5 question 33)', inScope('Essential oils', 'SG04') && inScope('Retinol Retinyl Palmitate Tretinoin', 'SG04'));
+t('...and stays in scope through Gate 7 and later', inScope('Essential oils', 'SG07') && inScope('Essential oils', 'SG10'));
 t('a Gate 6 row is out at Gate 4, in at Gate 6', !inScope('Bisphenol S', 'SG04') && inScope('Bisphenol S', 'SG06'));
 t('no gate given -> every row', inScope('Essential oils', ''));
 t('an unreadable Linked gate is in scope everywhere', watchlistRowInScope({ ingredientGroup: 'x' }, 'SG04'));

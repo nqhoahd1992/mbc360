@@ -1285,6 +1285,12 @@ For a change to a controlled / locked or released formula, yes: approve the link
 
 Record retrospective changes promptly and apply the same gate and release controls. Assess its actual impact, raise a deviation where necessary, and hold / reopen affected current readiness until it is reviewed. A late record must preserve the real implementation date and approval gap.
 
+### Question 33 — Which watch-list rows Gate 4 screens
+
+**Verdict:** ✅ built (2026-11-27), reversing the earlier "from the linked gate onwards" rule. Our readings of the details are asked in Round 6, question 41.
+
+No. Gate 4 screens every relevant ingredient / raw-material candidate against the applicable prohibited / restricted list and, where maternal use / contact applies, the maternal caution list. "Linked gate" identifies an additional / detail closure point; it does not postpone initial screening. Packaging-related substances are assessed when packaging is selected at Gate 6, with an earlier applicability decision where possible. Gate 7 closes all relevant issues for the final product. Retinol or a maternal-listed essential oil in the candidate formula cannot escape Gate 4 screening because the reference row says Gate 7.
+
 ## Notes
 
 - Group A (data architecture) should be confirmed **first**, since it directly affects database design — getting the initial direction wrong is costly to fix later. *(All Group A follow-ups answered as of 2026-07-21 — F4, F5, F6, F14 confirmed; F12 remains an external dependency.)*

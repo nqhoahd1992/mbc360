@@ -28,7 +28,7 @@ import { bomWatchMatches, type WatchHit } from '@mbc360/shared/utils/ingredientW
 import {
   isFlaggedWatchlistRow,
   WATCHLIST_REGISTER,
-  watchlistLinkedGate,
+  watchlistFirstGate,
   WATCHLIST_AUTHORITY_LABEL,
   watchlistRequiredAuthority,
   watchlistNamedReviewers,
@@ -72,9 +72,9 @@ import { useExclusiveDrawer } from '../hooks/exclusiveDrawer';
 const PROHIBITED_REMOVE = 'Prohibited - remove'; // the value `sg04-no-remove` blocks on
 const EXCEEDS_LIMIT = 'Exceeds limit - reformulate'; // the caution list's direct block
 const isBlockingStatus = (value: unknown) => value === PROHIBITED_REMOVE || value === EXCEEDS_LIMIT;
-// "Gate 07" for a row linked to the 07_… gate; the register's own gate when the row names none.
+// The first gate that has to look at a row (Round 5 question 33): Gate 04, or Gate 06 for a packaging-related substance; the register's own gate when the row names none.
 const blocksGateLabel = (row: RegisterRow) => {
-  const n = watchlistLinkedGate(row);
+  const n = watchlistFirstGate(row);
   return n === undefined ? 'the gate' : `Gate ${String(n).padStart(2, '0')}`;
 };
 

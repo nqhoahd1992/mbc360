@@ -975,3 +975,21 @@ Các bạn nói rằng với thay đổi của công thức đã kiểm soát, �
 **(c)** Thử nghiệm chưa duyệt có nên không được mang số phiên bản của công thức đã kiểm soát nữa không, hay "không được chọn" là đủ?
 
 **(d)** Với change ghi sau khi đã xảy ra, deviation bắt buộc mỗi khi tác động là Material như đã xây, hay cả các trường hợp khác (ví dụ tác động Quality hoặc Safety không Material)?
+
+## Câu 41 — Sàng lọc watch-list ở Gate 4: chúng tôi đọc câu trả lời có đúng không?
+
+*Ở đâu trong ứng dụng:* các sổ **Prohibited Ingredient Watch-list** và **Pregnancy / Breastfeeding Caution Limits** (cột "Linked gate", và nhãn "Blocks Gate …" trên dòng), cùng các mục Gate 4 và Gate 7 đọc chúng.
+
+Các bạn nói rằng Gate 4 sàng lọc mọi ứng viên nguyên liệu / thành phần liên quan theo danh sách cấm / hạn chế áp dụng và, khi có sử dụng hoặc tiếp xúc ở phụ nữ có thai / cho con bú, theo danh sách thận trọng thai kỳ; "Linked gate" chỉ điểm đóng bổ sung hoặc chi tiết, không hoãn việc sàng lọc ban đầu; chất liên quan bao bì được đánh giá khi chọn bao bì ở Gate 6, nếu có thể thì ra quyết định áp dụng sớm hơn; Gate 7 đóng mọi vấn đề liên quan của sản phẩm cuối; và Retinol, hay tinh dầu nằm trong danh sách thai kỳ, không thể thoát khỏi Gate 4 chỉ vì dòng tham chiếu ghi Gate 7. Chúng tôi đã đổi quy tắc như sau:
+
+- **Gate 4 xét mọi dòng.** Với danh sách cấm, mọi dòng thành phần nằm trong phạm vi từ Gate 4, kể cả Retinol (workbook gắn Gate 7). Với danh sách thận trọng thai kỳ, mọi dòng nằm trong phạm vi từ Gate 4 — khi trigger thai kỳ áp dụng, như trước; dự án không có sử dụng hay tiếp xúc ở phụ nữ có thai vẫn đọc ra "không áp dụng" do hệ thống sinh.
+- **Chất liên quan bao bì** — thực tế là dòng Bisphenol S, gắn Gate 6 — vẫn nằm trong phạm vi từ **Gate 6**. Chúng tôi đọc "liên quan bao bì" là "dòng có Linked gate là Gate 6".
+- **Quyết định áp dụng sớm hơn** trên dòng như vậy được phép (có thể điền Classification của dòng ở Gate 4) và không bắt buộc.
+- **Gate 7 đóng mọi thứ**, như trước. Một dòng ở trong phạm vi từ gate đầu tiên trở đi, nên phát hiện còn mở ở Gate 4 vẫn giữ Gate 7.
+- Nhãn "Blocks Gate …" trên dòng nay nêu gate đầu tiên xét dòng đó (Gate 04, hoặc Gate 06 với dòng liên quan bao bì), không còn là Linked gate của workbook.
+
+**(a)** "Dòng gắn Gate 6" có phải cách đúng để nhận ra chất liên quan bao bì, hay các dòng khác (ví dụ phthalates, workbook gắn Gate 4 nhưng cũng có trong vật liệu tiếp xúc bao bì) cũng nên coi là liên quan bao bì?
+
+**(b)** Với dòng liên quan bao bì, Gate 4 có nên yêu cầu một quyết định áp dụng ("chất này có thể đến từ bao bì — có / không / chưa biết") thay vì chỉ cho phép ghi?
+
+**(c)** Dự án đã ghi nhận không có sử dụng hay tiếp xúc ở phụ nữ có thai có được bỏ qua cả danh sách thận trọng thai kỳ ở Gate 4 như đã xây không, hay danh sách vẫn nên được xem với các thành phần như tinh dầu mà sản phẩm dùng chung có thể chứa?
