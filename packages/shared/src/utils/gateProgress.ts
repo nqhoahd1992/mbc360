@@ -57,6 +57,7 @@ import {
   RM_EVIDENCE_REGISTER,
   conditionallyAcceptedRmRows,
   hasUsableRmRow,
+  isRmNotApproved,
   rmRowsInFormula,
   rmRowsNotInFormula,
   unresolvedRmRows,
@@ -1273,7 +1274,10 @@ export function evaluateReadinessCheck(
       if (check.scope === 'formula' && project.bom.length === 0) {
         return { evaluable: true, satisfied: false };
       }
-      return { evaluable: true, satisfied: unresolvedRmRows(rows).length === 0 };
+      // A material the formula actually uses cannot rest on a refusal: a Not Approved row in the formula holds the gates that rely on the formula (Round 5
+      // question 41(b)); at Gate 4 (every candidate) a refusal is a conclusion like any other.
+      if (check.scope === 'formula' && rows.some(isRmNotApproved)) return { evaluable: true, satisfied: false };
+      return { evaluable: true, satisfied: unresolvedRmRows(rows, project.nextActions).length === 0 };
     }
     case 'rmEvidenceNoneConditional': {
       const rows = rmRowsInScope(project, check.scope);
@@ -1289,7 +1293,7 @@ export function evaluateReadinessCheck(
       const rows = rmRowsNotInFormula(project.registers[RM_EVIDENCE_REGISTER] ?? [], bomRmCodes(project));
       return {
         evaluable: true,
-        satisfied: unresolvedRmRows(rows).length === 0 && conditionallyAcceptedRmRows(rows).length === 0,
+        satisfied: unresolvedRmRows(rows, project.nextActions).length === 0 && conditionallyAcceptedRmRows(rows).length === 0,
       };
     }
     // Round 4 question 6: every row of a watch-list register carries one of the six

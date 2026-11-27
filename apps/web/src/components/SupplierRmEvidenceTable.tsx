@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Checkbox, Input, Select, Tooltip } from 'antd';
+import { Input, Select, Tooltip } from 'antd';
 import type { RegisterColumn, RegisterConfig } from '@mbc360/shared/config/registers';
+import { RM_EVIDENCE_APPROVED, RM_EVIDENCE_CONDITIONAL, RM_EVIDENCE_STATUS_OPTIONS } from '@mbc360/shared/config/registers';
+import { rmDisposition, rmEssentialEvidenceGaps } from '@mbc360/shared/utils/rmEvidence';
 import type { BomLine, RegisterRow } from '@mbc360/shared/types';
 import { useCosmetriStatus } from '../integrations/useCosmetriStatus';
 import { cosmetriListRawMaterials, type CosmetriRawMaterialSummary } from '../integrations/cosmetri';
@@ -143,33 +145,46 @@ export default function SupplierRmEvidenceTable({
             onChange={(e) => api.patch('inciName', e.target.value)}
           />
         );
-      case 'approvedForUse': {
-        // Same "remove it from the BOM first" rule as row deletion, applied to
-        // revoking approval: only the true → false transition on an in-use
-        // material is blocked.
-        const blocked = !!row.approvedForUse && inUse(row);
+      // Round 5 question 41(b): the flag follows the disposition (the server writes it), so it is shown, never ticked.
+      case 'approvedForUse':
         return (
-          <Tooltip title={blocked ? 'In use on the Formula BOM — remove it there first before revoking approval' : undefined}>
-            <Checkbox
-              checked={!!row.approvedForUse}
-              disabled={blocked}
-              onChange={(e) => {
-                if (blocked && !e.target.checked) return; // defence in depth
-                // D4: both evidence statuses describe an UNapproved row, so approving clears it, and un-approving leaves the row
-                // with no conclusion, which reads "Incomplete — evidence review required" (`rmEvidenceContradictions` rejects the
-                // contradictory state at the API anyway).
-                api.patchRow({ approvedForUse: e.target.checked, evidenceStatus: '' });
-              }}
-            />
+          <Tooltip title="Follows from the evidence disposition: it is Yes only when the disposition is Approved for Use">
+            <span className="rt-static">{rmDisposition(row) === RM_EVIDENCE_APPROVED ? 'Yes' : 'No'}</span>
           </Tooltip>
         );
+      case 'evidenceStatus': {
+        const current = rmDisposition(row);
+        // Same "remove it from the BOM first" rule as row deletion, applied to withdrawing the approval: only leaving Approved for Use on an in-use material is blocked.
+        const blocked = current === RM_EVIDENCE_APPROVED && inUse(row);
+        const essentialGaps = rmEssentialEvidenceGaps(row);
+        return (
+          <>
+            <Select
+              style={{ width: '100%' }}
+              value={current}
+              options={RM_EVIDENCE_STATUS_OPTIONS.map((o) => ({
+                value: o,
+                label: o,
+                disabled: (blocked && o !== RM_EVIDENCE_APPROVED) || (o === RM_EVIDENCE_CONDITIONAL && essentialGaps.length > 0),
+                title:
+                  blocked && o !== RM_EVIDENCE_APPROVED
+                    ? 'In use on the Formula BOM — remove it there first before withdrawing approval'
+                    : o === RM_EVIDENCE_CONDITIONAL && essentialGaps.length > 0
+                      ? `A conditional acceptance cannot stand in for missing essential evidence: ${essentialGaps.join('; ')}`
+                      : undefined,
+              }))}
+              onChange={(v: string) => {
+                if (blocked && v !== RM_EVIDENCE_APPROVED) return; // defence in depth
+                api.patchRow({ evidenceStatus: v });
+              }}
+            />
+            {current === RM_EVIDENCE_CONDITIONAL && (
+              <p className="rt-note">A conditional acceptance needs a bounded, non-critical residual risk, a linked controlled action, its scope and when it expires.</p>
+            )}
+            {row.evidenceDecidedBy ? <ReferenceSource text={`Decided by ${String(row.evidenceDecidedBy)} on ${String(row.evidenceDecidedAt ?? '')}`} /> : null}
+          </>
+        );
       }
-      case 'evidenceStatus':
-        // The other half of the pair above: an approved row has no evidence
-        // disposition to set, so the cell says so.
-        return row.approvedForUse === true ? (
-          <span className="rt-muted" style={{ fontSize: 12 }}>approved for use — no outstanding review</span>
-        ) : undefined;
       default:
         return undefined;
     }

@@ -1436,7 +1436,7 @@ Lọt lưới vì sweep **S4** chỉ soi item `source: 'dev-decision'` đang **c
 | ✅ R5-Q77 · R6-Q45 | **38** (đã trả lời 05/11, xây 11/11 – 27/11/2026; R6-Q45 hỏi lại các chỗ ta đọc) | Cột "ref" thay đổi trỏ vào đâu |
 | ✅ R5-Q78 · R6-Q46 | **39** (đã trả lời 05/11, xây 27/11/2026; R6-Q46 hỏi lại các chỗ ta đọc) | Trace ID của Batch Formula Trace |
 | ✅ R5-Q79 · R6-Q47 | **40** (đã trả lời 05/11, xây 27/11/2026; R6-Q47 hỏi lại các chỗ ta đọc) | Artwork / Label Review Checklist: năm dòng tên PI và gate bắt buộc |
-| R5-Q80 | **41** | "Incomplete — evidence review required" hiện bằng ô trống |
+| ✅ R5-Q80 · R6-Q48 | **41** (đã trả lời 05/11, xây 27/11/2026; R6-Q48 hỏi lại các chỗ ta đọc) | "Incomplete — evidence review required" hiện bằng ô trống |
 | R5-Q82 | **42** | Nhiều mẫu panel trong một dự án |
 | ✅ R5-Q13 · ✅ R5-Q14 · ✅ R5-Q17 | — | Đã quyết là quy tắc phần mềm (SW-31, SW-32, SW-30), không gửi SME |
 | R5-Q1 · R5-Q3 · R5-Q4 | **chưa có trong bản nháp** | Chữ ký phase (ai chỉ định và gỡ) · ba tên ở Guide · chữ ký vẽ tay + authenticator |
@@ -1747,6 +1747,14 @@ Cách 1 sạch hơn về mô hình (máy tìm ra, người phán định — hai
 **Câu hỏi:** (a) một lựa chọn cho cả finding là đủ, hay phải xác nhận từng action khi có nhiều; (b) "validly cancelled" chỉ cần action ở trạng thái Cancelled hay cần thêm lý do/người duyệt hủy; (c) người cho phép và người xác minh có phải hai người khác nhau không; (d) có cần giá trị "No outstanding action" không.
 
 **Nếu trả lời khác:** `SUPERSESSION_ACTION_OPTIONS` (`config/registers.ts`) và `supersessionRecordIncomplete` (`utils/safetyFindings.ts`) [ASSUMPTION: R6-Q9].
+
+#### R6-Q48 · Tình trạng bằng chứng của nguyên liệu: các chỗ ta đọc câu trả lời (Vòng 5 câu 41) 🟡
+
+**Lộ ra 27/11/2026, khi xây câu 41.** SME: (a) không — lưu "Incomplete - evidence review required" làm trạng thái mặc định tường minh, hiện rõ ở dòng, danh sách readiness, bộ lọc và bản xuất; bản ghi nhập vào chưa đủ phải chặn Gate 4; (b) giữ tình trạng bằng chứng riêng với sáu giá trị (Incomplete; Under Review; Approved for Use; Conditionally accepted — controlled action open; Not Approved; Considered — not used in this formula), cờ Approved for Use suy ra từ quyết định có thẩm quyền, không cho mâu thuẫn; chấp nhận có điều kiện cần rà soát đủ năng lực, rủi ro tồn dư có giới hạn không nghiêm trọng, action liên kết và phạm vi / hạn; thiếu bằng chứng thiết yếu về an toàn / quy định, định danh hoặc thành phần thì không thể xoá bằng cách chọn chấp nhận có điều kiện. **Đảo quyết định của chủ dự án 27/10/2026** (R5-Q80: bỏ giá trị lưu, chỉ hiện gợi ý ô trống). Cách đọc của ta (`utils/rmEvidence.ts` là nơi duy nhất): (1) `evidenceStatus` ("Evidence disposition") là giá trị lưu, mặc định "Incomplete — evidence review required" (`defaultValue`; migration `20261127130000` điền cho dòng cũ: đã tick → Approved for Use, còn lại Incomplete); (2) `approvedForUse` do máy chủ suy ra từ tình trạng (`normalizeRmEvidenceRows`; client chỉ gửi tick thì đọc theo tick; tick ≠ tình trạng thì 400); (3) "quyết định có thẩm quyền" = quyết định ghi dưới tên người đăng nhập, máy chủ ghi `evidenceDecidedBy` / `evidenceDecidedAt` mỗi khi tình trạng chuyển sang một kết luận (Approved / Conditional / Not Approved / Not used), xoá khi về Incomplete / Under Review — chưa kiểm người đó giữ chức năng nào; (4) chấp nhận có điều kiện (`rmConditionalGaps`): `residualRisk` Low / Medium / High (không Critical) + `residualRiskBound`, `linkedNextActionId` tới Next Action tồn tại, chưa huỷ và qua `controlledActionGaps`, `conditionScope`, `conditionExpiry`; bằng chứng thiết yếu = tên INCI, SDS, TDS / spec, trạng thái quy định khác Not Started (`rmEssentialEvidenceGaps`) — các cột micro / origin / CoA không tính vì không áp dụng cho mọi nguyên liệu; lưu mới hoặc đổi thì 400, dòng cũ thiếu thì không được tính là đã có kết luận ở Gate 4; (5) Gate 4: Incomplete / Under Review chặn, Approved / Conditional (đủ) / Not Approved / Not used là kết luận; Gate 7 / 10 / 11 (phạm vi công thức): Not Approved trong công thức chặn; (6) nguyên liệu đang ở BOM không rời Approved for Use (400). Bộ lọc và bản xuất chưa tồn tại ở các trang sổ.
+
+**Câu hỏi:** (a) ai "có thẩm quyền" quyết định tình trạng; (b) rủi ro tồn dư có giới hạn = Low / Medium / High kèm điều giới hạn và bằng chứng thiết yếu = bốn mục trên có đúng không; (c) chấp nhận có điều kiện đã hết hạn có ngừng được tính không.
+
+**Nếu trả lời khác:** `utils/rmEvidence.ts`; `config/registers.ts` (`supplierRmEvidence`); `projects.service.ts` (`setRegisterRows`) [ASSUMPTION: R6-Q48].
 
 #### R6-Q47 · Tên thành phần độc quyền và checklist nhãn: các chỗ ta đọc câu trả lời (Vòng 5 câu 40) 🟡
 
@@ -2828,7 +2836,9 @@ Nếu cách đọc này đúng thì gộp ba sổ là sai lầm nặng, và câu
 
 **Nếu trả lời khác:** sửa `FeedbackSample` trong `packages/shared/src/types/index.ts`, bảng `feedback_samples` và trang `ProductFeedback.tsx` [ASSUMPTION: R5-Q82].
 
-#### R5-Q80 · "Incomplete — evidence review required": hiện bằng ô trống thay vì một giá trị lưu 🟡
+#### R5-Q80 · "Incomplete — evidence review required": hiện bằng ô trống thay vì một giá trị lưu ✅
+
+**Đã trả lời 05/11/2026 (Vòng 5 câu 41) và đã xây 27/11/2026 — SME trả lời KHÔNG: phải lưu thành trạng thái mặc định tường minh, đảo cách làm dưới đây; phần dưới là lịch sử.** Sáu tình trạng bằng chứng được lưu, cờ Approved for Use suy ra, chấp nhận có điều kiện cần đủ điều kiện. → **R6-Q48**.
 
 **Lộ ra 27/10/2026, khi chủ dự án hỏi vì sao cột Evidence review status của Supplier & Raw Material Evidence cần một giá trị nghĩa giống hệt ô trống cộng ô Approved for use chưa tích.** Đáp án D4 (Vòng 3) đòi dòng stub từ Cosmetri phải được "ghi rõ" là chưa đủ bằng chứng, không mặc định Approved for Use, hiện trong readiness và chặn Gate 4. Bản trước đáp ứng bằng cách lưu chuỗi "Incomplete — evidence review required" làm giá trị mặc định của mọi dòng mới.
 

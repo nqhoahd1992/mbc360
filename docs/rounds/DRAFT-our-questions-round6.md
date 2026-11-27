@@ -1110,3 +1110,22 @@ You told us to treat the five "Correct names for PI" rows as a company-wide cont
 **(c)** Who is the authorised brand / trademark owner who approves a trade name? We gave the approval to the Final Approver role for now.
 
 **(d)** Are the five workbook names the right starting entries, and who sets their effective dates?
+
+## Question 48 — The evidence disposition of a raw material: have we read your answer correctly?
+
+*Where in the application:* **Supplier & Raw Material Evidence**, the "Evidence disposition" column and the fields that appear when a material is conditionally accepted.
+
+You told us not to show "Incomplete — evidence review required" as a grey hint on an empty cell but to store it as an explicit default state, clearly visible in the row, the readiness list, filters and exports, with an incomplete imported record blocking Gate 4; to keep a distinct evidence disposition (Incomplete; Under Review; Approved for Use; Conditionally accepted — controlled action open; Not Approved; Considered — not used in this formula), with the Approved for Use flag derived from an authorised decision and no contradictory values; and that a conditional acceptance needs a qualified review, a bounded non-critical residual risk, a linked action and a scope or expiry, and can never stand in for missing essential safety, regulatory, identity or composition evidence. We built:
+
+- **The six dispositions, stored.** Every new row — a Cosmetri import included — starts at "Incomplete — evidence review required", visible in the row and in the readiness list. Rows saved before this became Approved for Use if they were ticked, and Incomplete otherwise.
+- **Approved for use follows the disposition.** The tick is no longer something a person sets: it is Yes exactly when the disposition is Approved for Use. A save that says otherwise is refused. The server records **who** decided and **when** each time a row reaches a conclusion (Approved for Use, Conditionally accepted, Not Approved, Considered — not used); moving it back to Incomplete or Under Review clears that.
+- **Conditional acceptance.** It cannot be saved without: a **residual risk** that is Low, Medium or High (never Critical) with **what bounds it**, a **linked controlled Next Action** (owner, due date, completion criteria and escalation trigger, not cancelled), the **scope** of the acceptance and **when it expires**. It is also refused while the material lacks essential evidence: the **INCI name** (identity), the **SDS** (safety), the **TDS / specification** (composition) or a **regulatory status**. A conditional acceptance that lacks these, even one saved earlier, does not count at Gate 4.
+- **Gate 4** still needs every candidate to have a conclusion: Incomplete and Under Review block it; Approved, Conditionally accepted (complete), Not Approved and Considered — not used all count as conclusions. At Gates 7, 10 and 11 a material the formula actually uses cannot be Not Approved.
+- A material the Formula BOM uses cannot leave Approved for Use until it is removed from the BOM.
+- The register pages have no filters or exports yet; because the disposition is now a stored value, both will show it when they exist.
+
+**(a)** Who is "authorised" to decide a disposition — is recording it under the signed-in person's own name enough, or must the decision be made by a particular function (for example Quality, Safety or R&I)?
+
+**(b)** Is "bounded non-critical residual risk" right as a Low, Medium or High grade with the bound written down, and is the essential evidence right as the INCI name, SDS, TDS / specification and a regulatory status?
+
+**(c)** Should a conditional acceptance that has expired stop counting, or only be flagged?

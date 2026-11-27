@@ -74,7 +74,7 @@ import {
 import { gapBlocksDecision, gapResolveMissing } from '@mbc360/shared/utils/gapCriticality';
 import { gate11ConditionalChanges, isChangeDispositionRecorded, missingDispositionFields } from '@mbc360/shared/utils/changeImpact';
 import { claimUseRowProblems, contradictoryClaimRows, publicationRecordProblems, publishedInfoViolations, stampClaimUseDecisions } from '@mbc360/shared/utils/claimEvidence';
-import { RM_EVIDENCE_REGISTER, rmEvidenceContradictions } from '@mbc360/shared/utils/rmEvidence';
+import { RM_EVIDENCE_REGISTER, isRmApproved, newConditionalGaps, normalizeRmEvidenceRows, rmCodeOf, rmEvidenceContradictions } from '@mbc360/shared/utils/rmEvidence';
 import { registerAccessReason, registerAccessViolations } from '@mbc360/shared/utils/registerAccess';
 import {
   WATCHLIST_REGISTERS,
@@ -3536,13 +3536,30 @@ export class ProjectsService {
         if (cannotAccept.length > 0) throw new BadRequestException(listMessage('A deviation cannot be accepted under a controlled action yet:', cannotAccept));
       }
       if (registerKey === RM_EVIDENCE_REGISTER) {
-        const bad = rmEvidenceContradictions(rows);
+        // The flag follows the disposition (Round 5 question 41(b)): a row that says Approved for use while its disposition says anything else is refused,
+        // not quietly corrected.
+        const bad = rmEvidenceContradictions(project.registers[registerKey] ?? [], rows);
         if (bad.length > 0) {
           throw new BadRequestException(
-            `${bad.length} Supplier & RM Evidence row(s) are marked approved for use while still carrying an evidence review status: ${bad
+            `${bad.length} Supplier & RM Evidence row(s) are marked approved for use while their evidence disposition says otherwise: ${bad
               .map((r) => `${String(r.rmCode ?? '(no RM code)')} -> ${String(r.evidenceStatus)}`)
-              .join(', ')}. Clear the status, or un-approve the row.`,
+              .join(', ')}. Approved for use follows from the disposition: set it to Approved for Use, or leave the flag off.`,
           );
+        }
+        // Then every row is brought to one shape: the flag follows the disposition, and a decision is stamped with who made it and when. [ASSUMPTION: R6-Q48]
+        const committedRm = project.registers[registerKey] ?? [];
+        rows = normalizeRmEvidenceRows(committedRm, rows, user.displayName, new Date().toISOString().slice(0, 10));
+        // A conditional acceptance that is new or changed has to carry what it needs, and cannot stand in for missing essential evidence.
+        const conditionalGaps = newConditionalGaps(committedRm, rows, project.nextActions);
+        if (conditionalGaps.length > 0) throw new BadRequestException(listMessage('A conditional acceptance of a raw material still needs:', conditionalGaps));
+        // A material the Formula BOM uses cannot leave Approved for Use until it is removed from the BOM (the same rule as removing the row).
+        const inBom = new Set(project.bom.map((l) => String(l.rmCode ?? '').trim()).filter(Boolean));
+        const withdrawn = committedRm.filter((c) => isRmApproved(c) && inBom.has(rmCodeOf(c))).filter((c) => {
+          const next = rows.find((r) => rmCodeOf(r) === rmCodeOf(c));
+          return !!next && !isRmApproved(next);
+        });
+        if (withdrawn.length > 0) {
+          throw new BadRequestException(`${withdrawn.map(rmCodeOf).join(', ')} is on the Formula BOM, so its approval for use cannot be withdrawn until it is removed there`);
         }
       }
       // D3: "A genuine controlled Next Action must be used. A note alone is not

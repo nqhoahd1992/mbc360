@@ -1109,3 +1109,22 @@ Các bạn nói hãy coi năm dòng "Correct names for PI" là một danh sách 
 **(c)** Ai là chủ thương hiệu / nhãn hiệu có thẩm quyền duyệt tên thương mại? Hiện chúng tôi tạm giao quyền duyệt cho vai Final Approver.
 
 **(d)** Năm tên trong workbook có phải mục khởi đầu đúng, và ai đặt ngày hiệu lực cho chúng?
+
+## Câu 48 — Tình trạng bằng chứng của một nguyên liệu: chúng tôi đọc câu trả lời có đúng không?
+
+*Ở đâu trong ứng dụng:* **Supplier & Raw Material Evidence**, cột "Evidence disposition" và các trường hiện ra khi một nguyên liệu được chấp nhận có điều kiện.
+
+Các bạn nói đừng hiện "Incomplete — evidence review required" như một gợi ý xám trên ô trống mà phải lưu nó như một trạng thái mặc định tường minh, hiện rõ ở dòng, danh sách readiness, bộ lọc và bản xuất, với một bản ghi nhập vào chưa đủ sẽ chặn Gate 4; giữ một tình trạng bằng chứng riêng (Incomplete; Under Review; Approved for Use; Conditionally accepted — controlled action open; Not Approved; Considered — not used in this formula), cờ Approved for Use suy ra từ một quyết định có thẩm quyền và không cho giá trị mâu thuẫn; và chấp nhận có điều kiện cần rà soát đủ năng lực, rủi ro tồn dư có giới hạn và không nghiêm trọng, một action liên kết và phạm vi hoặc hạn, và không bao giờ thay thế được bằng chứng thiết yếu về an toàn, quy định, định danh hay thành phần còn thiếu. Chúng tôi đã xây:
+
+- **Sáu tình trạng, được lưu.** Mọi dòng mới — kể cả nhập từ Cosmetri — bắt đầu ở "Incomplete — evidence review required", hiện ở dòng và ở danh sách readiness. Dòng lưu trước đây thành Approved for Use nếu đã tick, còn lại là Incomplete.
+- **Approved for use đi theo tình trạng.** Dấu tick không còn do người đặt: nó là Yes đúng khi tình trạng là Approved for Use. Lần lưu nói khác bị từ chối. Máy chủ ghi **ai** quyết định và **khi nào** mỗi lần dòng đạt một kết luận (Approved for Use, Conditionally accepted, Not Approved, Considered — not used); đưa về Incomplete hoặc Under Review thì xoá dấu đó.
+- **Chấp nhận có điều kiện.** Không lưu được nếu thiếu: **rủi ro tồn dư** Low, Medium hoặc High (không bao giờ Critical) kèm **điều gì giới hạn nó**, một **Next Action có kiểm soát được liên kết** (người phụ trách, hạn, tiêu chí hoàn tất, điều kiện leo thang, chưa bị huỷ), **phạm vi** chấp nhận và **khi nào hết hạn**. Cũng bị từ chối khi nguyên liệu thiếu bằng chứng thiết yếu: **tên INCI** (định danh), **SDS** (an toàn), **TDS / specification** (thành phần) hoặc **trạng thái quy định**. Một chấp nhận có điều kiện thiếu các thứ này, kể cả đã lưu từ trước, không được tính ở Gate 4.
+- **Gate 4** vẫn cần mọi ứng viên có kết luận: Incomplete và Under Review chặn; Approved, Conditionally accepted (đủ), Not Approved và Considered — not used đều là kết luận. Ở Gate 7, 10 và 11, nguyên liệu mà công thức thực sự dùng không thể là Not Approved.
+- Nguyên liệu mà Formula BOM đang dùng không thể rời Approved for Use cho đến khi gỡ khỏi BOM.
+- Các trang sổ chưa có bộ lọc hay bản xuất; vì tình trạng nay là giá trị lưu, cả hai sẽ hiện nó khi có.
+
+**(a)** Ai là người "có thẩm quyền" quyết định một tình trạng — ghi dưới tên chính người đăng nhập là đủ, hay quyết định phải do một chức năng cụ thể (ví dụ Quality, Safety hay R&I) đưa ra?
+
+**(b)** "Rủi ro tồn dư có giới hạn, không nghiêm trọng" đọc là mức Low, Medium hoặc High kèm điều giới hạn có đúng không, và bằng chứng thiết yếu là tên INCI, SDS, TDS / specification và trạng thái quy định có đúng không?
+
+**(c)** Một chấp nhận có điều kiện đã hết hạn có nên ngừng được tính, hay chỉ gắn cờ?

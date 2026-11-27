@@ -456,9 +456,15 @@ export const FINAL_SAFETY_NA = 'Not Applicable';
 // `approvedForUse` stays exactly as it was — it is the approval act, read by the
 // Formula BOM picker and its delete/un-approve guards. This column describes where
 // an UNAPPROVED row stands, which is what D4 needs and the checkbox cannot say.
-// D4's own words. Not a stored value: a row with no conclusion and no approval tick IS this, so the column shows it as its empty-state
-// text rather than holding it [ASSUMPTION: R5-Q80].
+// D4's own words, and the STORED default of every new row (Round 5 question 41(a): "Store 'Incomplete - evidence review required' as an explicit default state and
+// display it clearly in the row, readiness list, filters and exports. A grey hint on an empty cell is too easy to lose outside the editing screen"). This
+// reverses the 2026-10-27 decision to show it only as an empty cell's hint. [ASSUMPTION: R6-Q48]
 export const RM_EVIDENCE_INCOMPLETE = 'Incomplete — evidence review required';
+// Round 5 question 41(b): the rest of the evidence dispositions. Approved for Use is a DECISION the flag `approvedForUse` follows from; Not Approved is a
+// review that refused the material; Under Review is work in progress that has reached no conclusion.
+export const RM_EVIDENCE_UNDER_REVIEW = 'Under Review';
+export const RM_EVIDENCE_APPROVED = 'Approved for Use';
+export const RM_EVIDENCE_NOT_APPROVED = 'Not Approved';
 // D4's second route through Gate 4. The wording ("controlled conditional
 // decision") is theirs; that we implement it as this value plus a Proceed with
 // Conditions decision — rather than a bespoke per-row approval field — reuses the
@@ -698,8 +704,13 @@ export const GATE4_DISPOSITION_OPTIONS = [
 // hard-blocks the equivalent `productStatus` value and the two must agree.
 export const GATE4_DISPOSITION_PROHIBITED = 'Prohibited — remove';
 
+// The six evidence dispositions, in the order the review team gave them (Round 5 question 41(b)).
 export const RM_EVIDENCE_STATUS_OPTIONS = [
+  RM_EVIDENCE_INCOMPLETE,
+  RM_EVIDENCE_UNDER_REVIEW,
+  RM_EVIDENCE_APPROVED,
   RM_EVIDENCE_CONDITIONAL,
+  RM_EVIDENCE_NOT_APPROVED,
   RM_EVIDENCE_NOT_USED,
 ] as const;
 
@@ -915,19 +926,29 @@ const supplierRmEvidence: RegisterConfig = {
     { key: 'inciName', label: 'Ingredient / INCI', type: 'text', width: 180, gate: '04' },
     // The workbook's own column for the link to the Raw Material Evaluation (v2 workbook, Supplier_RM sheet).
     { key: 'rmEvaluationLink', label: 'Raw Material Evaluation Link', type: 'text', width: 160, gate: '04' },
-    { key: 'approvedForUse', label: 'Approved for use?', type: 'checkbox', width: 90, gate: '07' },
-    // D4. Empty for every new row, and an empty cell reads "Incomplete — evidence review required" (its placeholder), so an
-    // unreviewed material says so from the moment it exists without a stored value that means the same as blank. Ticking
-    // Approved for use is the reviewed-and-usable outcome; the two values here are the other dispositions.
+    // Round 5 question 41(b): "Derive the Approved for Use flag from an authorised decision; do not allow contradictory values." The flag is the server's:
+    // it is true exactly when the disposition below is Approved for Use, so it is no longer something a person ticks.
+    { key: 'approvedForUse', label: 'Approved for use?', type: 'checkbox', width: 90, gate: '07', editable: false },
+    // D4 and Round 5 question 41. The evidence disposition — a column of its own because workflow Status and "Approved for Use?" answer different questions.
+    // Every new row starts at "Incomplete — evidence review required", stored, so it is visible in the row, the readiness list and anywhere the data is read.
     {
       key: 'evidenceStatus',
       gate: '07',
-      label: 'Evidence review status',
+      label: 'Evidence disposition',
       type: 'select',
-      width: 220,
+      width: 240,
       options: RM_EVIDENCE_STATUS_OPTIONS,
-      placeholder: RM_EVIDENCE_INCOMPLETE,
+      defaultValue: RM_EVIDENCE_INCOMPLETE,
     },
+    // Who recorded the decision and when: written by the server when the disposition moves to a conclusion, never typed.
+    { key: 'evidenceDecidedBy', label: 'Decided by', type: 'text', width: 140, gate: '07', editable: false },
+    { key: 'evidenceDecidedAt', label: 'Decided on', type: 'text', width: 110, gate: '07', editable: false },
+    // A conditional acceptance needs a bounded, non-critical residual risk, a linked controlled action, its scope and its expiry (Round 5 question 41(b)).
+    { key: 'residualRisk', label: 'Residual risk (non-critical)', type: 'select', width: 140, gate: '07', options: ['Low', 'Medium', 'High'], requiredWhen: { column: 'evidenceStatus', values: [RM_EVIDENCE_CONDITIONAL] }, shownWhen: { column: 'evidenceStatus', values: [RM_EVIDENCE_CONDITIONAL] } },
+    { key: 'residualRiskBound', label: 'What bounds the residual risk', type: 'textarea', width: 220, gate: '07', requiredWhen: { column: 'evidenceStatus', values: [RM_EVIDENCE_CONDITIONAL] }, shownWhen: { column: 'evidenceStatus', values: [RM_EVIDENCE_CONDITIONAL] } },
+    { key: 'linkedNextActionId', label: 'Linked controlled action', type: 'nextActionRef', width: 220, gate: '07', requiredWhen: { column: 'evidenceStatus', values: [RM_EVIDENCE_CONDITIONAL] }, shownWhen: { column: 'evidenceStatus', values: [RM_EVIDENCE_CONDITIONAL] } },
+    { key: 'conditionScope', label: 'Scope of the acceptance', type: 'textarea', width: 220, gate: '07', requiredWhen: { column: 'evidenceStatus', values: [RM_EVIDENCE_CONDITIONAL] }, shownWhen: { column: 'evidenceStatus', values: [RM_EVIDENCE_CONDITIONAL] } },
+    { key: 'conditionExpiry', label: 'Acceptance expires', type: 'date', width: 130, gate: '07', requiredWhen: { column: 'evidenceStatus', values: [RM_EVIDENCE_CONDITIONAL] }, shownWhen: { column: 'evidenceStatus', values: [RM_EVIDENCE_CONDITIONAL] } },
     { key: 'supplier', label: 'Supplier', type: 'text', width: 140, gate: '04' },
     { key: 'grade', label: 'Grade / trade name', type: 'text', width: 140, gate: '04' },
     { key: 'sdsLink', label: 'SDS link', type: 'text', width: 120, gate: '04' },

@@ -1941,6 +1941,31 @@ export async function run(base: string, db: Client): Promise<number> {
     expectedVersion: await version(),
   });
   t('a supplier evidence row is saved while SG04 is the open gate', r.status < 300, `${r.status} ${short(r.json)}`);
+  // Round 5 question 41: the evidence disposition is stored (Incomplete by default), Approved for use follows from it, and a conditional acceptance carries what it needs.
+  {
+    const rmRows = async () => ((await project()).project.registers.supplierRmEvidence ?? []) as any[];
+    const putRm = async (mutate: (rows: any[]) => any[]) =>
+      api('admin', 'PUT', `/projects/${PROJECT}/registers/supplierRmEvidence`, { rows: mutate((await rmRows()).map((x: any) => ({ ...x }))), expectedVersion: await version() });
+    const first = (await rmRows())[0];
+    t('a row with no disposition is stored as "Incomplete — evidence review required", not approved', first?.evidenceStatus === 'Incomplete — evidence review required' && first?.approvedForUse === false, short(first));
+    r = await putRm((rows) => { rows[0].evidenceStatus = 'Conditionally accepted — controlled action open'; return rows; });
+    t('a conditional acceptance without its residual risk, linked action, scope and expiry is refused, naming them (400)', r.status === 400 && /Residual risk/.test(String(r.json?.message)) && /Linked controlled action/.test(String(r.json?.message)) && /Acceptance expires/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await putRm((rows) => { Object.assign(rows[0], { evidenceStatus: 'Conditionally accepted — controlled action open', residualRisk: 'Low', residualRiskBound: 'First lots only', linkedNextActionId: 'NA-NOPE', conditionScope: 'Pilot', conditionExpiry: '2027-03-31' }); return rows; });
+    t('...a conditional acceptance cannot stand in for missing essential evidence, and its linked action must exist (400)', r.status === 400 && /cannot stand in for missing essential evidence/.test(String(r.json?.message)) && /Next Action that exists/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await putRm((rows) => { rows[0].approvedForUse = true; rows[0].evidenceStatus = 'Under Review'; return rows; });
+    t('Approved for use together with a disposition that says otherwise is refused (400)', r.status === 400 && /disposition/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await putRm((rows) => { rows[0].evidenceStatus = 'Under Review'; return rows; });
+    t('Under Review is stored and carries no decision stamp', r.status < 300 && (await rmRows())[0]?.evidenceStatus === 'Under Review' && !(await rmRows())[0]?.evidenceDecidedBy, `${r.status} ${short((await rmRows())[0])}`);
+    r = await putRm((rows) => { rows[0].evidenceStatus = 'Approved for Use'; rows[0].approvedForUse = false; rows[0].evidenceDecidedBy = 'Forged'; return rows; });
+    const decided = (await rmRows())[0];
+    t('Approved for Use makes the flag true, and the decision is stamped with the signed-in person, not what the request said', r.status < 300 && decided?.approvedForUse === true && !!decided?.evidenceDecidedBy && decided?.evidenceDecidedBy !== 'Forged' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(decided?.evidenceDecidedAt)), short(decided));
+    r = await putRm((rows) => { rows[0].evidenceStatus = 'Under Review'; return rows; });
+    t('a material the Formula BOM uses cannot leave Approved for Use until it is removed there (400)', r.status === 400 && /Formula BOM/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    r = await putRm((rows) => { rows[0].evidenceStatus = 'Incomplete — evidence review required'; rows[0].approvedForUse = false; return rows; });
+    t('...and the same holds for a client that sends Incomplete with the flag off', r.status === 400 && /Formula BOM/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    // Put the row back as the rest of the run expects it: no conclusion yet, so the later "conclusion columns can still change" case approves it itself.
+    await db.query(`UPDATE register_rows SET data = data || '{"evidenceStatus":"Incomplete — evidence review required","approvedForUse":false,"evidenceDecidedBy":"","evidenceDecidedAt":""}'::jsonb WHERE "projectId" = $1 AND "registerKey" = 'supplierRmEvidence'`, [PROJECT]);
+  }
   await closeRegistersOf(['SG04']);
   await complete('SG04');
   r = await sign('SG04', 'Prepared by');
