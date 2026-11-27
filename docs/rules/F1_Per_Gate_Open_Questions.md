@@ -1432,7 +1432,7 @@ Lọt lưới vì sweep **S4** chỉ soi item `source: 'dev-decision'` đang **c
 | ✅ R5-Q33 | — (SW-39) | Đóng gap Critical/High đã giải quyết — đã quyết: trạng thái Resolved |
 | ✅ R5-Q55 | **35** (đã trả lời 05/11, xây 27/11/2026; luật phần mềm, không hỏi lại) | Stage status phải Complete trước chữ ký Proceed |
 | ✅ R5-Q57 · R5-Q59 · R6-Q43 (✅ R5-Q58 đã quyết SW-41, SW-40) | **36** (đã trả lời 05/11, xây 27/11/2026; R6-Q43 hỏi lại các chỗ ta đọc) | Next Action sau khi gate qua: thêm mới (SW-41) · thực hiện điều kiện không ký lại · ai được xoá |
-| R5-Q74 | **37** | Chức năng ở cột Owner ứng với người nào của dự án |
+| ✅ R5-Q74 · R6-Q44 | **37** (đã trả lời 05/11, xây 06/11 – 27/11/2026; R6-Q44 hỏi lại các chỗ ta đọc) | Chức năng ở cột Owner ứng với người nào của dự án |
 | R5-Q77 | **38** | Cột "ref" thay đổi trỏ vào đâu |
 | R5-Q78 | **39** | Trace ID của Batch Formula Trace |
 | R5-Q79 | **40** | Artwork / Label Review Checklist: năm dòng tên PI và gate bắt buộc |
@@ -1747,6 +1747,14 @@ Cách 1 sạch hơn về mô hình (máy tìm ra, người phán định — hai
 **Câu hỏi:** (a) một lựa chọn cho cả finding là đủ, hay phải xác nhận từng action khi có nhiều; (b) "validly cancelled" chỉ cần action ở trạng thái Cancelled hay cần thêm lý do/người duyệt hủy; (c) người cho phép và người xác minh có phải hai người khác nhau không; (d) có cần giá trị "No outstanding action" không.
 
 **Nếu trả lời khác:** `SUPERSESSION_ACTION_OPTIONS` (`config/registers.ts`) và `supersessionRecordIncomplete` (`utils/safetyFindings.ts`) [ASSUMPTION: R6-Q9].
+
+#### R6-Q44 · Chữ ở cột Owner đại diện chức năng nào, và mỗi chức năng quyết định những gì: các chỗ ta đọc câu trả lời (Vòng 5 câu 37) 🟡
+
+**Lộ ra 27/11/2026, khi xây câu 37.** SME: dùng phân công chức năng tường minh, không suy thẩm quyền từ chức danh giống nhau; nêu tên người giữ chức năng hoặc để Lead chỉ định từ ma trận vai trò của công ty; ô Owner chung có thể cần nhiều chức năng; chức năng chưa có người hiện Unassigned và chặn quyết định cần nó, không thay bằng Lead; ghi lại ma trận vai trò có thẩm quyền và các phân công có tên. Phần đã có từ 06/11 (SW-57, SW-60, `OWNER_FUNCTION_ROLES`) và phần xây thêm 27/11: (1) thẻ Project team có cột **What it decides** — mỗi vai kèm các quyết định nêu tên vai đó, **đọc từ chính các bảng luật** (`utils/functionAuthority.ts`: `ACKNOWLEDGEMENT_FUNCTIONS`, `SUPERSESSION_FACTS`, `CHANGE_AREA_FUNCTIONS`, `IMPACT_FUNCTIONS`, …), vai nào chưa luật nào nêu thì ghi "No decision names this role yet" (Clinical / Study Coordinator, Finance, Legal / IP, Project owner) chứ không bịa; (2) lịch sử "Who held each function" đọc từ audit `project.function_assignees_updated` (`functionAssignmentLog`). Chữ ở Owner chưa khớp chức năng nào (không đoán, hiện nguyên chữ): Claims (11) · QA (6) · PV-PMS (5) · Study owner (5) · Claims owner (3) · Scientific Review (2) · NP (2) · HOD (2) · và mỗi chữ một lần Accountable approver, Brand, Supply, Digital, Platforms, Commercial, PIF owner, Content owner, Reg, Panel, Relevant function owner, Document owner. Ma trận "company role matrix" theo nghĩa hạn chế người được chọn vẫn là R6-Q3.
+
+**Câu hỏi:** (a) từng chữ chưa khớp là chức năng nào — nhất là Claims (Technical hay Regulatory), QA (Quality?), Scientific Review (Safety / Scientific Review?), PV-PMS (vai con của Quality?); (b) Clinical / Study Coordinator, Finance, Legal / IP quyết định gì; (c) danh sách quyết định của mỗi vai có đúng không.
+
+**Nếu trả lời khác:** `OWNER_FUNCTION_ROLES` trong `config/reviewers.ts`; `utils/functionAuthority.ts` [ASSUMPTION: R6-Q44].
 
 #### R6-Q43 · Điều kiện đã chấp nhận và vấn đề phát hiện sau khi gate qua: các chỗ ta đọc câu trả lời (Vòng 5 câu 36) 🟡
 
@@ -2860,7 +2868,9 @@ Nếu cách đọc này đúng thì gộp ba sổ là sai lầm nặng, và câu
 
 **Nếu trả lời khác:** sửa `screenedSafetyDecision` trong `packages/shared/src/utils/safetyMatrixSync.ts` và tập `blankValues` của mục `sg07-conclusion` trong `packages/shared/src/config/gateReadiness.ts` [ASSUMPTION: R5-Q75].
 
-#### R5-Q74 · Chức năng ở cột Owner của hàng cố định tương ứng người nào của dự án 🟡
+#### R5-Q74 · Chức năng ở cột Owner của hàng cố định tương ứng người nào của dự án ✅
+
+**Đã trả lời 05/11/2026 (Vòng 5 câu 37) và đã xây 06/11 – 27/11/2026 — phần dưới là lịch sử.** Chức năng tường minh, Quality / Packaging không còn là Production Support / Sales Manager, chức năng nào chưa có người hiện Unassigned và không thay bằng Lead, ma trận quyết định của từng vai và lịch sử người giữ được ghi lại. → **R6-Q44** (và R6-Q3 cho việc hạn chế người được chọn).
 
 **Lộ ra 26/10/2026, khi chủ dự án muốn cột Owner của các hàng cố định (ví dụ "Project owner") ghi thêm người cụ thể ("Project owner — Chris").** Workbook ghi chức năng, không ghi người, vì một file Excel không có dự án để lấy tên. Trên một dự án, mỗi chức năng khớp với một vai trong danh sách review (13 vai); workbook không nói chức năng nào là vai nào.
 

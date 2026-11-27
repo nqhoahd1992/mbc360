@@ -319,6 +319,7 @@ import {
   toGateSignOffLog,
   toPhaseSignOffLog,
   toReadinessAckLog,
+  toFunctionAssignmentLog,
   toProjectData,
   type ProjectWithAll,
 } from './project-mapper';
@@ -739,6 +740,12 @@ export class ProjectsService {
       include: { actor: { select: { displayName: true } } },
       orderBy: { occurredAt: 'asc' },
     });
+    // Who held each function and when it changed hands (Round 5 question 37(b)), oldest first.
+    const assignmentEvents = await this.prisma.auditEvent.findMany({
+      where: { projectId: row.id, action: 'project.function_assignees_updated' },
+      include: { actor: { select: { displayName: true } } },
+      orderBy: { occurredAt: 'asc' },
+    });
     const holdLog = toGateHoldLog(holdEvents);
     const envelopeProject = toProjectData(
         row,
@@ -749,6 +756,7 @@ export class ProjectsService {
         toPhaseSignOffLog(phaseSignEvents),
       );
     envelopeProject.gateHoldLog = holdLog;
+    envelopeProject.functionAssignmentLog = toFunctionAssignmentLog(assignmentEvents);
     return {
       project: envelopeProject,
       version: row.version,

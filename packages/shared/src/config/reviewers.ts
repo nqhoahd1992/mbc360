@@ -323,7 +323,8 @@ export function ownerName(
 // R&I, Procurement (Raw Material Operations) and Marketing/Sales
 // (the nominated commercial lead) keep the area role the team accepted. "Project owner" is its own role named by the Lead
 // (project owner, 2026-11-06), not the Project Manager. [ASSUMPTION: R5-Q74]
-// "Claims" is left unmapped: it could be Technical or Regulatory Claims and nothing says which.
+// "Claims" is left unmapped: it could be Technical or Regulatory Claims and nothing says which; QA, PV-PMS, Scientific Review and the other words that match no
+// function are shown as written until the review team says which function each is. [ASSUMPTION: R6-Q44]
 const OWNER_FUNCTION_ROLES: Record<string, string> = {
   'project owner': 'project-owner',
   'r&i': 'ri',

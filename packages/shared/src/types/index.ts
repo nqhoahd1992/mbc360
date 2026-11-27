@@ -1850,6 +1850,16 @@ export type RegisterRow = Record<string, string | number | boolean | undefined>;
 // [ASSUMPTION: R5-Q6].
 // One edit of a readiness acknowledgement, read from the append-only audit trail (the row itself is edited in
 // place, so this is the only place what it said before stays readable — B4, no silent corrections). Oldest first.
+// Round 5 question 37(b): who held a function on a project, and when it changed hands — read from the audit trail, never written by a store action.
+export interface FunctionAssignmentEvent {
+  id: string;
+  roleKey: string;
+  before?: string; // absent when nobody held it before
+  after: string;
+  by: string;
+  date: string; // ISO
+}
+
 export interface ReadinessAckEvent {
   id: string;
   gateId: string;
@@ -1906,6 +1916,7 @@ export interface ProjectData {
   changes: ChangeRecord[];
   backtrackEvents: BacktrackEvent[]; // immutable backtrack audit log (rule B4)
   gateChangeLog: GateChangeLogEntry[]; // immutable log of ordinary Phase Gate Flow field edits
+  functionAssignmentLog?: FunctionAssignmentEvent[]; // who held each function and when it changed hands (Round 5 question 37(b))
   gateHoldLog?: GateHoldEntry[]; // a passed gate that a change put on hold, recorded when it happened (Round 5 question 10)
   gateSignOffLog: GateSignOffEvent[]; // immutable log of gate sign-off signatures and withdrawals
   marketTracks: MarketTrack[]; // per-market Gate 10-12 tracking (rules A1/C5)

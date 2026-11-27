@@ -1036,3 +1036,21 @@ Các bạn nói rằng hoàn tất đã được xác minh của một điều k
 **(c)** Hiện điều kiện quá hạn cùng người phụ trách và điều kiện leo thang đã đủ cho "leo thang điều kiện quá hạn", hay điều kiện quá hạn còn phải giữ lại điều gì đó, hoặc báo cho ai đó?
 
 **(d)** Với vấn đề phát hiện ở gate sớm hơn, ghi ở gate đang mở kèm nguồn gốc và liên kết Change Control đã đủ chưa, hay gate sớm phải tự mở lại khi vấn đề là Critical?
+
+## Câu 44 — Mỗi chữ ở cột Owner đại diện cho chức năng nào, và mỗi chức năng quyết định những gì?
+
+*Ở đâu trong ứng dụng:* cột **Owner** của các sổ có hàng cố định và bảng phase, và thẻ **Project team** trên trang tổng quan dự án.
+
+Các bạn nói hãy dùng phân công chức năng tường minh và đừng suy thẩm quyền từ một chức danh giống nhau; nêu tên người giữ chức năng (Safety / Scientific Review, Clinical / Study Coordinator, Technical Claims, Regulatory Claims, Quality, Manufacturing, Packaging / Artwork, Finance, Legal / IP) hoặc để Lead chỉ định; một ô Owner chung có thể cần nhiều chức năng; chức năng chưa có người hiện Unassigned và chặn các quyết định cần nó, không đặt ai thay; và ghi lại ma trận vai trò cùng các phân công có tên. Chúng tôi đã xây:
+
+- **Ô Owner** hiện từng chức năng nó nêu cùng người giữ chức năng đó trên dự án, hoặc "Unassigned" khi chưa có ai. Lead không bao giờ được đặt thay.
+- **Project team** nay hiện, với mọi vai, **vai đó quyết định những gì** — các quyết định trong ứng dụng nêu tên vai đó (những mục not-applicable nó xác nhận, những dữ kiện nó xác nhận, những thay đổi nó đánh giá, những phiên bản claim nó duyệt …). Danh sách đọc từ chính các bảng mà luật đọc, nên không thể nói điều luật không nói. Vai nào chưa có luật nào nêu thì ghi rõ như vậy.
+- **Project team** cũng hiện **lịch sử ai giữ chức năng nào** — ai gán cho ai, khi nào, và ai giữ trước đó.
+
+Một số chữ trong các ô Owner không khớp chức năng nào và được hiện đúng như đã viết. Đây là những chữ chúng tôi chưa xếp được, kèm số lần xuất hiện: **Claims** (11) · **QA** (6) · **PV-PMS** (5) · **Study owner** (5) · **Claims owner** (3) · **Scientific Review** (2) · **NP** (2) · **HOD** (2) · và mỗi chữ một lần Accountable approver, Brand, Supply, Digital, Platforms, Commercial, PIF owner, Content owner, Reg, Panel, Relevant function owner, Document owner.
+
+**(a)** Với từng chữ đó, nó đại diện cho chức năng nào? Cụ thể: **Claims** là Technical Claims hay Regulatory Claims; **QA** có phải chức năng Quality; **Scientific Review** có phải chức năng Safety / Scientific Review; và **PV-PMS** có phải một trong các vai con của Quality?
+
+**(b)** Clinical / Study Coordinator, Finance và Legal / IP chưa được nêu trong quyết định nào. Quyết định nào, nếu có, thuộc về họ?
+
+**(c)** Danh sách mỗi vai quyết định những gì có đúng không, hay thiếu một quyết định ở một vai hoặc giao nhầm vai?

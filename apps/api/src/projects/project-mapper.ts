@@ -55,6 +55,7 @@ import type {
   RequirementItem,
   SignOff,
   ReadinessAckEvent,
+  FunctionAssignmentEvent,
   SupersessionDecision,
   ProjectStopGround,
 } from '@mbc360/shared/types';
@@ -352,6 +353,29 @@ export function toPhaseSignOffLog(
       signedAt: signed ? str('signedAt') : str('previousSignedAt'),
       by: e.actor?.displayName ?? (signed ? undefined : str('previousSigner')),
       date: dateTime(e.occurredAt),
+    });
+  }
+  return out;
+}
+
+// Every change of who holds a function is audited (project.function_assignees_updated, `after.changes`); the history on the Project team card is read
+// from those rows, oldest first.
+export function toFunctionAssignmentLog(
+  events: { id: string; occurredAt: Date; after: Prisma.JsonValue; actor: { displayName: string } | null }[],
+): FunctionAssignmentEvent[] {
+  const out: FunctionAssignmentEvent[] = [];
+  for (const e of events) {
+    const changes = ((e.after ?? {}) as { changes?: { roleKey?: string; before?: string | null; after?: string | null }[] }).changes ?? [];
+    changes.forEach((c, i) => {
+      if (!c.roleKey || !c.after) return;
+      out.push({
+        id: `${e.id}:${i}`,
+        roleKey: c.roleKey,
+        ...(c.before ? { before: c.before } : {}),
+        after: c.after,
+        by: e.actor?.displayName ?? 'Unknown',
+        date: dateTime(e.occurredAt),
+      });
     });
   }
   return out;

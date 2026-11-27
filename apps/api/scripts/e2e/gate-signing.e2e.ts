@@ -2350,6 +2350,7 @@ export async function run(base: string, db: Client): Promise<number> {
   t('...it names that person and links their account', !!assignedFn && assignedFn.userId === someone.id && !!assignedFn.name, short(assignedFn));
   pj = await project();
   t('...and the project envelope carries it with the other reviewers', typeof pj.project.identity.reviewers?.['technical-claims'] === 'string' && pj.project.identity.reviewers['technical-claims'] === assignedFn?.name, short(pj.project.identity.reviewers));
+  t('...and the history of who held it names who assigned it and when (Round 5 question 37(b))', (pj.project.functionAssignmentLog ?? []).some((e: any) => e.roleKey === 'technical-claims' && e.after === assignedFn?.name && !!e.by && /^[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(e.date)), short(pj.project.functionAssignmentLog));
   r = await putFn('admin', [{ roleKey: 'technical-claims', userId: null }]);
   t('a role cannot be emptied: assigning nobody is refused (400) and the person stays', r.status === 400 && /cannot be left empty/.test(String(r.json?.message)) && (await fnRow('technical-claims'))?.userId === someone.id, `${r.status} ${short(r.json)}`);
   await db.query(`DELETE FROM project_reviewers WHERE "projectId" = $1 AND "roleKey" = 'technical-claims'`, [PROJECT]);

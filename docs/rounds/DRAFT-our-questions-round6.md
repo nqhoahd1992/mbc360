@@ -1037,3 +1037,21 @@ You told us that verified completion of an accepted condition can leave the orig
 **(c)** Is showing an overdue condition with its owner and escalation trigger enough for "escalate overdue conditions", or should an overdue condition also hold something, or notify someone?
 
 **(d)** For a problem found at an earlier gate, is recording it on the open gate with its origin and Change Control link enough, or should the earlier gate be reopened automatically when the problem is Critical?
+
+## Question 44 — Which function does each Owner word stand for, and what does each function decide?
+
+*Where in the application:* the **Owner** column of the fixed-row registers and phase tables, and the **Project team** card on the project overview.
+
+You told us to use explicit functional assignments and not derive authority from a similar job label; to name functional owners (Safety / Scientific Review, Clinical / Study Coordinator, Technical Claims, Regulatory Claims, Quality, Manufacturing, Packaging / Artwork, Finance, Legal / IP) or let the Lead nominate them; that a joint Owner cell can need more than one function; that an unfilled function shows Unassigned and blocks the decisions that need it, with nobody put in its place; and to record the role matrix and the named assignments. We built:
+
+- **The Owner cell** shows each function it names with the person who holds it on that project, or "Unassigned" when nobody does. The Lead is never put in its place.
+- **Project team** now shows, for every role, **what it decides** — the decisions in the application that name that role (the not-applicable items it acknowledges, the facts it confirms, the changes it assesses, the claim revisions it approves …). The list is read from the same tables the rules use, so it cannot say something the rules do not. A role no rule names yet says so.
+- **Project team** also shows the **history of who held each function** — who assigned whom, when, and who held it before.
+
+Some words in the Owner cells match none of the functions, and are shown exactly as written. These are the ones we could not place, with how often each appears: **Claims** (11) · **QA** (6) · **PV-PMS** (5) · **Study owner** (5) · **Claims owner** (3) · **Scientific Review** (2) · **NP** (2) · **HOD** (2) · and once each Accountable approver, Brand, Supply, Digital, Platforms, Commercial, PIF owner, Content owner, Reg, Panel, Relevant function owner, Document owner.
+
+**(a)** For each of those words, which function does it stand for? In particular: is **Claims** Technical Claims or Regulatory Claims; is **QA** the Quality function; is **Scientific Review** the Safety / Scientific Review function; and is **PV-PMS** one of the Quality sub-roles?
+
+**(b)** Clinical / Study Coordinator, Finance and Legal / IP are named in no decision yet. Which decisions, if any, belong to them?
+
+**(c)** Is the list of what each role decides right, or is a decision missing from a role or given to the wrong one?
