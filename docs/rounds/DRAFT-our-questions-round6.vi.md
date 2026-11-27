@@ -1072,3 +1072,21 @@ Các bạn nói "Artwork Change Control ref" trỏ tới bản ghi Change Contro
 **(b)** Nhãn không liên kết thay đổi nào có nên bị giữ (mọi lần phát hành đều cần một thay đổi), hay đúng là một lần phát hành không nhất thiết liên quan thay đổi?
 
 **(c)** Công ty có thay đổi bao trùm nhiều dự án hoặc sản phẩm không? Nếu có thì ghi nhận thế nào và nó liệt kê dự án nào?
+
+## Câu 46 — Batch Formula Trace: một lô trên nhiều dòng, và thế nào là trùng
+
+*Ở đâu trong ứng dụng:* **Batch Formula Trace** và ô "Batch Formula Trace ref" của **Shipment Label & Batch Verification** (cả hai trên Released Label Control).
+
+Các bạn nói hãy giữ Trace ID đã sinh; một lô lớn có thể dùng cho nhiều cỡ gói, SKU và phân bổ nên chuỗi lô không thể bắt buộc định danh một dòng; hiện lựa chọn có nghĩa, ví dụ "BT-007 | batch 24B017 | SKU/pack | formula version | date"; dùng lô, nơi sản xuất / nhà sản xuất và ngữ cảnh sản phẩm / phân bổ khi cần và gắn cờ các dòng trace trùng thật sự; và giữ các tham chiếu đã nhập ban đầu, không bao giờ lặng lẽ để trống giá trị không khớp. Chúng tôi đã xây:
+
+- **Giữ Trace ID** (BT-001, BT-002 … do ứng dụng sinh, không gõ). Lô **không** duy nhất: một lô có thể nằm trên bao nhiêu dòng tuỳ số nơi dùng.
+- **Lựa chọn hiện đúng thứ người kiểm tra nhận ra.** Trong Shipment Label & Batch Verification, lựa chọn đọc như "BT-007 | batch 24B017 | Cream 50ml | formula 2.0 | 2026-10-01" (kèm "(possible duplicate)" khi áp dụng).
+- **Cột mới "Manufacturer / site"** trên Batch Formula Trace (không có trong file Excel), để phân biệt một lô sản xuất ở hai nơi.
+- **Cờ "Possible duplicate".** Hai dòng được gắn cờ, mỗi dòng nêu dòng kia, chỉ khi chúng có **cùng lô, cùng nơi sản xuất và cùng sản phẩm**. Một lô trên hai SKU, hoặc ở hai nơi, không bị gắn cờ. Cờ chỉ hiển thị; không từ chối lưu hay giữ gate.
+- **Tham chiếu không khớp được giữ lại.** Tham chiếu không khớp Trace ID nào vẫn nằm trên dòng, hiện rõ và ghi "not in Batch Formula Trace", cho đến khi có người chọn lại — không bao giờ thành trống. (Trước đó chúng tôi nói giá trị như vậy sẽ hiện trống; điều đó sai.)
+
+**(a)** "Cùng lô, cùng nơi, cùng sản phẩm" có phải phép thử đúng cho một bản trùng thật sự, hay cỡ gói hoặc phân bổ phải là một cột riêng để so sánh thêm?
+
+**(b)** Chỉ gắn cờ là đủ, hay một dòng trace trùng phải giữ lại điều gì (ví dụ Gate 11)?
+
+**(c)** Thêm cột "Manufacturer / site" có đúng không, hay nơi sản xuất đã được ghi ở chỗ các bạn đang dùng?

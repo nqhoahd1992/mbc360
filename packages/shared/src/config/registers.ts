@@ -111,6 +111,9 @@ export interface RegisterColumn {
   // column of that register whose value identifies a row (and is what is stored).
   refRegister?: string;
   refColumn?: string;
+  // Round 5 question 39: what the picker shows for each row it offers, beyond the identifier — "BT-007 | batch 24B017 | SKU | formula 2.0 | 2026-10-01". The pieces are
+  // read from the referenced register's own columns, in this order; a piece the row leaves empty is skipped.
+  refLabelColumns?: { key: string; prefix?: string }[];
   // Which gate this COLUMN belongs to, for a register whose own gate spans
   // several (2026-08-11, user-raised: "a claim row is formed across 3/10/11, so
   // to pass Gate 3 only some columns are needed — the columns should be split by
@@ -2339,12 +2342,17 @@ const batchFormulaTrace: RegisterConfig = {
   description: 'Link production batch records, formula version and release evidence. Keep GMP records in the controlled GMP system.',
   mode: 'register',
   gate: '11',
+  // The list shows the lot and, beside it, the duplicate flag, so a repeated trace row is seen without opening it (Round 5 question 39).
+  listColumns: ['batchLot', 'possibleDuplicate', 'productSku'],
   columns: [
     // The workbook sheet has no row ID; Shipment Label & Batch Verification points at a trace row, so each one needs a name to be picked by [ASSUMPTION: R5-Q78].
     { key: 'traceId', label: 'Trace ID', type: 'text', width: 90, unique: true },
     { key: 'productSku', label: 'Product/SKU', type: 'text', width: 140 },
     { key: 'formulaVersion', label: 'Formula version', type: 'text', width: 110 },
     { key: 'batchLot', label: 'Batch / lot', type: 'text', width: 110 },
+    // One bulk lot can be filled into several pack sizes / SKUs / allocations, so it is the lot together with the site and the product that tells two rows
+    // apart (Round 5 question 39: "use lot + site/manufacturer + product/allocation context as needed"). [ASSUMPTION: R6-Q46]
+    { key: 'manufacturingSite', label: 'Manufacturer / site', type: 'text', width: 140 },
     { key: 'manufacturingDate', label: 'Manufacturing date', type: 'date', width: 130 },
     { key: 'masterBomVersion', label: 'Master Formula_BOM version', type: 'text', width: 160 },
     { key: 'actualBatchRecordLink', label: 'Actual batch record link', type: 'text', width: 160 },
@@ -2355,6 +2363,8 @@ const batchFormulaTrace: RegisterConfig = {
     { key: 'status', label: 'Status', type: 'select', width: 130, options: SHEET_STATUS_OPTIONS },
     { key: 'owner', label: 'Owner', type: 'user', width: 120 },
     { key: 'notes', label: 'Notes', type: 'textarea', width: 160 },
+    // A genuine duplicate — the same lot, site and product on more than one row — is flagged, never silently merged or refused (Round 5 question 39).
+    { key: 'possibleDuplicate', label: 'Possible duplicate', type: 'text', width: 200, editable: false, computed: true },
   ],
 };
 
@@ -3000,7 +3010,22 @@ export const labelShipmentVerification: RegisterConfig = {
     { key: 'artworkMatches', label: 'Artwork matches current released label?', type: 'select', width: 130, options: YNNA_LABEL },
     { key: 'batchMatches', label: 'Batch details match physical stock?', type: 'select', width: 130, options: YNNA_LABEL },
     { key: 'verifiedBy', label: 'Verified by', type: 'user', width: 130 },
-    { key: 'batchTraceRef', label: 'Batch Formula Trace ref', type: 'rowRef', refRegister: 'batchFormulaTrace', refColumn: 'traceId', width: 160 },
+    // The pick is the generated Trace ID, shown with the lot, product, formula version and date so the verifier can recognise it; one lot may be used across
+    // pack sizes / SKUs / allocations, so the lot alone never identifies a row (Round 5 question 39). [ASSUMPTION: R6-Q46]
+    {
+      key: 'batchTraceRef',
+      label: 'Batch Formula Trace ref',
+      type: 'rowRef',
+      refRegister: 'batchFormulaTrace',
+      refColumn: 'traceId',
+      refLabelColumns: [
+        { key: 'batchLot', prefix: 'batch ' },
+        { key: 'productSku' },
+        { key: 'formulaVersion', prefix: 'formula ' },
+        { key: 'manufacturingDate' },
+      ],
+      width: 220,
+    },
     { key: 'photoLink', label: 'Photo / evidence link', type: 'text', width: 150 },
     { key: 'owner', label: 'Owner', type: 'user', width: 120 },
     { key: 'status', label: 'Status', type: 'select', width: 130, options: LABEL_STATUS_OPTIONS },

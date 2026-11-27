@@ -119,3 +119,7 @@
 .cc-scope { display: grid; gap: 8px; }
 .cc-scope-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .cc-scope-phase { width: 64px; color: var(--c-text-2); font-size: 13px; }
+
+/* Round 5 question 39: the options of a row picker can be long; keep the list inside the screen and let each option wrap. */
+.rowref-popup { max-width: calc(100vw - 32px); }
+.rowref-popup .ant-select-item-option-content { white-space: normal; overflow-wrap: anywhere; }

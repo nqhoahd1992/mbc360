@@ -1321,6 +1321,12 @@ Hoàn tất đã xác minh của một điều kiện đã chấp nhận có th�
 
 (a) "Artwork Change Control ref" trỏ tới bản ghi CHG chính thức, không phải tên một trigger. Giữ trigger/loại thành một trường riêng. (b) Có. Các trường Change Control & Communication ID, Change register ID và Linked Change ID phải trỏ về CHG chính, số FC cũ giữ làm bí danh khi cần. Dùng lựa chọn có kiểm trong phạm vi dự án/sản phẩm liên quan; mọi thay đổi dùng chung nhiều dự án đã được phê duyệt phải liệt kê rõ các dự án bị ảnh hưởng. (c) Có. Một phiên bản artwork có thể triển khai nhiều CHG liên kết, và một CHG có thể ảnh hưởng nhiều phiên bản artwork. Hỗ trợ nhiều liên kết, hiện một bản ghi chính khi hữu ích, và kiểm tra trước phát hành rằng mọi thay đổi liên quan đã được giải quyết hoặc chấp nhận hợp lệ. Không bao giờ lặng lẽ xoá một tham chiếu gõ tay đã nhập mà không khớp; giữ lại và gắn cờ đối soát.
 
+### Câu 39 — Định danh một dòng Batch Formula Trace
+
+**Kết luận:** ✅ đã xây (27/11/2026). Các chi tiết chúng tôi đọc được hỏi lại ở Vòng 6, câu 46.
+
+Giữ Trace ID đã sinh. Ứng dụng phải hỗ trợ một lô lớn dùng cho nhiều cỡ gói/SKU/phân bổ, thay vì đòi chuỗi lô định danh một dòng trên toàn cục. Hiện một lựa chọn có nghĩa như "BT-007 | batch 24B017 | SKU/pack | formula version | date" để người kiểm tra nhận ra. Dùng lô + nơi sản xuất/nhà sản xuất + ngữ cảnh sản phẩm/phân bổ khi cần và gắn cờ các dòng trace trùng thật sự. Giữ các tham chiếu đã nhập ban đầu để đối soát; giá trị không khớp không được lặng lẽ thành trống.
+
 ## Ghi chú
 
 - Nhóm A (kiến trúc dữ liệu) nên được xác nhận **trước tiên** vì ảnh hưởng trực tiếp tới thiết kế database — trả lời sai hướng ban đầu sẽ tốn công sửa lại sau. *(Tất cả follow-up nhóm A đã trả lời tính đến 21/07/2026 — F4, F5, F6, F14 đã chốt; F12 còn là phụ thuộc bên ngoài.)*

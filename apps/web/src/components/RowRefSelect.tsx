@@ -51,10 +51,16 @@ export default function RowRefSelect({
       const id = text(r[refColumn]);
       if (!id || seen.has(id) || id === exclude) return [];
       seen.add(id);
+      // A column can say how its rows are described (Round 5 question 39): "BT-007 | batch 24B017 | SKU | formula 2.0 | 2026-10-01".
+      if (column.refLabelColumns && column.refLabelColumns.length > 0) {
+        const pieces = column.refLabelColumns.map((p) => (text(r[p.key]) ? `${p.prefix ?? ''}${text(r[p.key])}` : '')).filter(Boolean);
+        const dup = text(r.possibleDuplicate) ? ' (possible duplicate)' : '';
+        return [{ value: id, label: [id, ...pieces].join(' | ') + dup }];
+      }
       const extra = describe ? text(r[describe.key]) : '';
       return [{ value: id, label: extra ? `${id} — ${extra}` : id }];
     });
-  }, [rows, target, refColumn, exclude]);
+  }, [rows, target, refColumn, exclude, column.refLabelColumns]);
 
   // A reference already recorded stays visible even if its target is gone or
   // renamed, so it can be seen and fixed rather than silently cleared.
@@ -72,6 +78,8 @@ export default function RowRefSelect({
       disabled={disabled || !target}
       status={current && !options.some((o) => o.value === current) ? 'warning' : undefined}
       popupMatchSelectWidth={false}
+      // A long description ("BT-007 | batch 24B017 | SKU | formula 2.0 | date") wraps inside the screen instead of running off it at phone width.
+      classNames={{ popup: { root: 'rowref-popup' } }}
       placeholder={!target ? 'Misconfigured reference' : options.length === 0 ? `No ${target.title} record yet` : 'Not linked'}
       notFoundContent={target ? `No ${target.title} record matches` : undefined}
       value={current || undefined}

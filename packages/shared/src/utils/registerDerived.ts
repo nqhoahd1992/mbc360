@@ -111,11 +111,31 @@ export function screenedProductStatus(current: string, matches: number, noMatch:
 }
 
 
+// Two Batch Formula Trace rows are the same trace when they name the same lot at the same site for the same product. One lot used across several SKUs, pack sizes or
+// allocations is NOT a duplicate (different product), and neither is a lot made at two sites. A row with no lot cannot be compared, and a site left blank on both
+// counts as the same (nothing says they differ). [ASSUMPTION: R6-Q46]
+export function deriveBatchTraceRows(rows: RegisterRow[]): RegisterRow[] {
+  const key = (r: RegisterRow) => ['batchLot', 'manufacturingSite', 'productSku'].map((k) => text(r[k]).toLowerCase()).join('\u0001');
+  const groups = new Map<string, number[]>();
+  rows.forEach((r, i) => {
+    if (text(r.batchLot) === '') return;
+    const k = key(r);
+    groups.set(k, [...(groups.get(k) ?? []), i]);
+  });
+  return rows.map((r, i) => {
+    const same = text(r.batchLot) === '' ? [] : (groups.get(key(r)) ?? []).filter((j) => j !== i);
+    const others = same.map((j) => text(rows[j].traceId) || `row ${j + 1}`);
+    return { ...r, possibleDuplicate: others.length > 0 ? `Same lot, site and product as ${others.join(', ')}` : '' };
+  });
+}
+
 export function deriveRegisterRows(registerKey: string, rows: RegisterRow[], project: ProjectData): RegisterRow[] {
   // Round 5 question 30: the market's pack requirements come from Regulatory's profile, with the revision they are read at.
   if (registerKey === MARKET_PACK_REGISTER) return deriveMarketPackRows(project, rows);
   // Round 5 question 32: an iteration made under a change that is not approved is marked as an unapproved trial.
   if (registerKey === ITERATIONS_REGISTER) return deriveIterationRows(project, rows);
+  // Round 5 question 39: a trace row that repeats another's lot, site and product is flagged as a possible duplicate.
+  if (registerKey === 'batchFormulaTrace') return deriveBatchTraceRows(rows);
   // Round 5 question 34(d): the transferability conclusion is derived from the six answers, never typed.
   if (registerKey === TRANSFER_REGISTER) return deriveTransferRows(rows);
   // The Required dossier type of a market is Regulatory's, from its market profile (SW-59): derived, so the register can never disagree with it.

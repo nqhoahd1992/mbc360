@@ -1434,7 +1434,7 @@ Lọt lưới vì sweep **S4** chỉ soi item `source: 'dev-decision'` đang **c
 | ✅ R5-Q57 · R5-Q59 · R6-Q43 (✅ R5-Q58 đã quyết SW-41, SW-40) | **36** (đã trả lời 05/11, xây 27/11/2026; R6-Q43 hỏi lại các chỗ ta đọc) | Next Action sau khi gate qua: thêm mới (SW-41) · thực hiện điều kiện không ký lại · ai được xoá |
 | ✅ R5-Q74 · R6-Q44 | **37** (đã trả lời 05/11, xây 06/11 – 27/11/2026; R6-Q44 hỏi lại các chỗ ta đọc) | Chức năng ở cột Owner ứng với người nào của dự án |
 | ✅ R5-Q77 · R6-Q45 | **38** (đã trả lời 05/11, xây 11/11 – 27/11/2026; R6-Q45 hỏi lại các chỗ ta đọc) | Cột "ref" thay đổi trỏ vào đâu |
-| R5-Q78 | **39** | Trace ID của Batch Formula Trace |
+| ✅ R5-Q78 · R6-Q46 | **39** (đã trả lời 05/11, xây 27/11/2026; R6-Q46 hỏi lại các chỗ ta đọc) | Trace ID của Batch Formula Trace |
 | R5-Q79 | **40** | Artwork / Label Review Checklist: năm dòng tên PI và gate bắt buộc |
 | R5-Q80 | **41** | "Incomplete — evidence review required" hiện bằng ô trống |
 | R5-Q82 | **42** | Nhiều mẫu panel trong một dự án |
@@ -1747,6 +1747,14 @@ Cách 1 sạch hơn về mô hình (máy tìm ra, người phán định — hai
 **Câu hỏi:** (a) một lựa chọn cho cả finding là đủ, hay phải xác nhận từng action khi có nhiều; (b) "validly cancelled" chỉ cần action ở trạng thái Cancelled hay cần thêm lý do/người duyệt hủy; (c) người cho phép và người xác minh có phải hai người khác nhau không; (d) có cần giá trị "No outstanding action" không.
 
 **Nếu trả lời khác:** `SUPERSESSION_ACTION_OPTIONS` (`config/registers.ts`) và `supersessionRecordIncomplete` (`utils/safetyFindings.ts`) [ASSUMPTION: R6-Q9].
+
+#### R6-Q46 · Batch Formula Trace: một lô trên nhiều dòng, thế nào là trùng: các chỗ ta đọc câu trả lời (Vòng 5 câu 39) 🟡
+
+**Lộ ra 27/11/2026, khi xây câu 39.** SME: giữ Trace ID đã sinh; một lô lớn dùng cho nhiều cỡ gói / SKU / phân bổ nên không bắt chuỗi lô định danh một dòng; hiện lựa chọn có nghĩa "BT-007 | batch 24B017 | SKU/pack | formula version | date"; dùng lô + nơi sản xuất + ngữ cảnh sản phẩm / phân bổ khi cần và gắn cờ dòng trùng thật; giữ tham chiếu đã nhập, không để trống. Cách đọc của ta: (1) `traceId` giữ nguyên, `batchLot` không unique; (2) cột mới `manufacturingSite` ("Manufacturer / site", không có trong workbook); (3) cột tính `possibleDuplicate` (`deriveBatchTraceRows`): cùng **lô + nơi + sản phẩm** (so không phân biệt hoa thường, dòng không có lô không so, nơi trống cả hai coi như cùng) thì gắn cờ mọi dòng trong nhóm, mỗi dòng nêu các dòng kia; một lô trên hai SKU hoặc hai nơi không bị cờ; chỉ hiển thị, không từ chối lưu, không giữ gate; (4) ô `batchTraceRef` hiện nhãn "BT-007 | batch … | SKU | formula … | date" (`refLabelColumns` ở cột, đọc bởi `RowRefSelect`) kèm "(possible duplicate)"; (5) tham chiếu không khớp vẫn hiện (cảnh báo "not in Batch Formula Trace"), không thành trống — ghi chú cũ ở R5-Q78 nói hiện trống là sai.
+
+**Câu hỏi:** (a) "cùng lô, nơi, sản phẩm" có đúng là phép thử trùng, hay cỡ gói / phân bổ phải là cột riêng; (b) chỉ cờ hay phải giữ gì (Gate 11); (c) thêm cột Manufacturer / site có đúng không.
+
+**Nếu trả lời khác:** `deriveBatchTraceRows` trong `utils/registerDerived.ts`; cột `manufacturingSite`, `possibleDuplicate`, `batchTraceRef.refLabelColumns` trong `config/registers.ts` [ASSUMPTION: R6-Q46].
 
 #### R6-Q45 · Nhiều thay đổi đứng sau một nhãn: các chỗ ta đọc câu trả lời (Vòng 5 câu 38) 🟡
 
@@ -2832,7 +2840,9 @@ Nếu cách đọc này đúng thì gộp ba sổ là sai lầm nặng, và câu
 
 **Nếu trả lời khác:** sửa `artworkLabelReviewChecklist` trong `packages/shared/src/config/registers.ts` [ASSUMPTION: R5-Q79], và thêm điều kiện vào `gateReadiness.ts` nếu bảng trở thành bắt buộc.
 
-#### R5-Q78 · Batch Formula Trace: Trace ID do ứng dụng thêm để Shipment Label & Batch Verification chọn được một dòng 🟡
+#### R5-Q78 · Batch Formula Trace: Trace ID do ứng dụng thêm để Shipment Label & Batch Verification chọn được một dòng ✅
+
+**Đã trả lời 05/11/2026 (Vòng 5 câu 39) và đã xây 27/11/2026 — phần dưới là lịch sử.** Giữ Trace ID; một lô dùng nhiều dòng; lựa chọn hiện lô / SKU / công thức / ngày; dòng trùng thật gắn cờ; tham chiếu cũ không khớp được giữ. → **R6-Q46**.
 
 **Lộ ra 27/10/2026, khi chủ dự án hỏi ô "Batch Formula Trace ref" có phải là ô chọn một giá trị của Batch Formula Trace không.** Workbook để cột đó là ô gõ tự do và sheet Batch_Formula_Trace không có cột nào định danh một dòng, nên không có gì để chọn.
 

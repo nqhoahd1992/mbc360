@@ -1321,6 +1321,12 @@ Verified completion of an accepted condition can leave the original signatures v
 
 (a) "Artwork Change Control ref" points to the actual master CHG record, not the name of a trigger. Keep trigger/type as its own field. (b) Yes. The Change Control & Communication ID, Change register ID and Linked Change ID fields should resolve to the master CHG, with legacy FC IDs retained as aliases where needed. Use validated selections scoped to the relevant project/product; any authorised shared cross-project change must explicitly list its affected projects. (c) Yes. One artwork revision may implement several linked CHGs, and one CHG may affect several artwork revisions. Support multiple links, show one primary record where useful, and verify that every relevant linked change is resolved or validly accepted before release. Never silently erase an unmatched imported typed reference; retain it and flag reconciliation.
 
+### Question 39 — Batch Formula Trace row identity
+
+**Verdict:** ✅ built (2026-11-27). Our readings of the details are asked in Round 6, question 46.
+
+Retain the generated Trace ID. The application should support a bulk lot used across pack sizes/SKUs/allocations rather than require the lot string to identify one row globally. Display a meaningful selection such as "BT-007 | batch 24B017 | SKU/pack | formula version | date" so the verifier can recognise it. Use lot + site/manufacturer + product/allocation context as needed and flag genuine duplicate trace rows. Preserve original imported references for reconciliation; unmatched values must not become silently blank.
+
 ## Notes
 
 - Group A (data architecture) should be confirmed **first**, since it directly affects database design — getting the initial direction wrong is costly to fix later. *(All Group A follow-ups answered as of 2026-07-21 — F4, F5, F6, F14 confirmed; F12 remains an external dependency.)*

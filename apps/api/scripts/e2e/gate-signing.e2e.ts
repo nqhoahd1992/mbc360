@@ -3317,6 +3317,23 @@ export async function run(base: string, db: Client): Promise<number> {
     t('...and it is listed as unmatched for reconciliation', legacy.some((l: any) => l.value === 'LEGACY-9'), short(legacy));
     await db.query(`DELETE FROM register_rows WHERE "projectId" = $1 AND "registerKey" = 'releasedLabelRegister' AND data->>'productSku' = 'e2e-label'`, [PROJECT]);
 
+    // Round 5 question 39: one bulk lot on several Batch Formula Trace rows; only the same lot, site and product is flagged as a possible duplicate.
+    {
+      const putTrace = async (rows: any[]) => api('admin', 'PUT', `/projects/${PROJECT}/registers/batchFormulaTrace`, { rows, expectedVersion: await version() });
+      const traceRows = async () => ((await project()).project.registers.batchFormulaTrace ?? []) as any[];
+      const lot = { batchLot: 'E2E-24B017', manufacturingSite: 'Plant A', formulaVersion: 'F1', manufacturingDate: '2026-10-01' };
+      r = await putTrace([{ ...lot, productSku: 'Cream 50ml' }, { ...lot, productSku: 'Cream 100ml' }, { ...lot, productSku: 'Cream 50ml' }]);
+      const rows = await traceRows();
+      t('one lot can be saved on several rows, each with its own generated Trace ID', r.status < 300 && rows.length === 3 && new Set(rows.map((x: any) => x.traceId)).size === 3 && rows.every((x: any) => /^BT-\d+/.test(String(x.traceId))), `${r.status} ${short(rows)}`);
+      t('...only the rows that repeat the same lot, site and product are flagged, each naming the other', /Same lot, site and product as BT-/.test(String(rows[0]?.possibleDuplicate)) && /Same lot, site and product as BT-/.test(String(rows[2]?.possibleDuplicate)) && String(rows[1]?.possibleDuplicate ?? '') === '', short(rows.map((x: any) => x.possibleDuplicate)));
+      r = await putTrace(rows.map((x: any) => ({ ...x, possibleDuplicate: 'forged' })));
+      t('the flag cannot be typed (it is computed)', r.status < 300 && (await traceRows()).every((x: any) => x.possibleDuplicate !== 'forged'), `${r.status}`);
+      r = await putTrace((await traceRows()).filter((x: any) => x.productSku === 'Cream 100ml'));
+      t('once the repeat is removed no row is flagged', r.status < 300 && (await traceRows()).every((x: any) => String(x.possibleDuplicate ?? '') === ''), `${r.status} ${short(await traceRows())}`);
+      r = await putTrace([]);
+      t('the test trace rows are removed again', r.status < 300 && (await traceRows()).length === 0, `${r.status}`);
+    }
+
     // An approved claim revision and an Ingredient Substitution row cannot be driven through the API on this project: the claims ledger carries a
     // standing closing signature (SG03) and the substitution register's gate (04/07) has passed, and both locks answer first. Their rules are covered by
     // npm run verify:change-baseline; the server calls the same functions.

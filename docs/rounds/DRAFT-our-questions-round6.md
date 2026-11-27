@@ -1073,3 +1073,21 @@ You told us that "Artwork Change Control ref" points to the actual master Change
 **(b)** Should a label that links no change at all be held (every release needs a change), or is it right that a release need not involve a change?
 
 **(c)** Does the company run changes that span several projects or products? If so, how should one be recorded and which projects does it list?
+
+## Question 46 — Batch Formula Trace: one lot on several rows, and what counts as a duplicate
+
+*Where in the application:* **Batch Formula Trace** and the "Batch Formula Trace ref" of **Shipment Label & Batch Verification** (both on Released Label Control).
+
+You told us to keep the generated Trace ID; that one bulk lot can be used across pack sizes, SKUs and allocations, so the lot string must not have to identify one row; to show a meaningful selection such as "BT-007 | batch 24B017 | SKU/pack | formula version | date"; to use lot, site / manufacturer and product / allocation context as needed and flag genuine duplicate trace rows; and to preserve original imported references, never silently blanking an unmatched value. We built:
+
+- **Trace ID kept** (BT-001, BT-002 … generated, never typed). The lot is **not** unique: one lot can be on as many rows as it is used for.
+- **The pick shows what the verifier recognises.** In Shipment Label & Batch Verification the choice reads, for example, "BT-007 | batch 24B017 | Cream 50ml | formula 2.0 | 2026-10-01" (and "(possible duplicate)" where that applies).
+- **A new "Manufacturer / site" column** on Batch Formula Trace (not in the Excel file), so one lot made at two sites can be told apart.
+- **A "Possible duplicate" flag.** Two rows are flagged, each naming the other, only when they carry the **same lot, the same site and the same product**. One lot on two SKUs, or at two sites, is not flagged. The flag only shows; it does not refuse a save or hold a gate.
+- **Unmatched references are kept.** A reference that matches no Trace ID stays on the row, visible and marked "not in Batch Formula Trace", until someone chooses again — it never becomes blank. (We earlier told you such a value would show empty; that was wrong.)
+
+**(a)** Is "same lot, same site, same product" the right test for a genuine duplicate, or should pack size or allocation be a column of its own to compare as well?
+
+**(b)** Is a flag enough, or should a duplicate trace row hold something (for example Gate 11)?
+
+**(c)** Is adding a "Manufacturer / site" column right, or is the site recorded somewhere you already use?
