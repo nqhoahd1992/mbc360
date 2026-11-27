@@ -271,7 +271,7 @@ export interface ImpactConclusionRecord {
 }
 export interface ImpactAssessmentRecord {
   id: string;
-  dataset: 'rm-risk' | 'market-profile' | 'claims-library' | 'restricted-caution';
+  dataset: 'rm-risk' | 'market-profile' | 'claims-library' | 'restricted-caution' | 'pi-names';
   subject: string;
   summary: string;
   // A Critical change puts the release of the markets below on hold until every function has concluded — once a qualified function has
@@ -319,6 +319,32 @@ export interface RestrictedCautionEntry {
   updatedAt?: string;
 }
 
+// Round 5 question 40: the company's controlled list of proprietary-ingredient (PI) names — the name to print for an ingredient the company sells under its
+// own trade name. "R&I maintains ingredient identity and preparation mapping; Regulatory checks INCI/market labelling; the authorised brand/trademark
+// owner approves trade names. Record the effective date, approved name/spelling, trademark form, market/context and transition rule." An entry counts
+// only while it is Approved (Regulatory AND the brand owner) and effective. [ASSUMPTION: R6-Q47]
+export const PI_TRADEMARK_FORMS = ['™', '®', 'None'] as const;
+export const PI_NAME_STATUSES = ['Proposed', 'Approved', 'Withdrawn'] as const;
+export type PiNameStatus = (typeof PI_NAME_STATUSES)[number];
+export interface PiNameEntry {
+  id: string;
+  inciName: string; // the technical description of the preparation as the sheet gives it — NOT a verified INCI name until Regulatory has approved the entry
+  botanical?: string; // botanical identity / preparation (what the ingredient is)
+  tradeName: string; // the approved name and spelling to print
+  trademarkForm?: string; // one of PI_TRADEMARK_FORMS
+  context?: string; // where the name applies: claims, label copy, a market's wording
+  markets: string[]; // the markets it applies to; empty = every market
+  transitionRule?: string; // how a changed name reaches existing stock and artwork (a change record decides, never an instant rewrite)
+  effectiveFrom?: string; // YYYY-MM-DD; needed before the entry can be approved
+  effectiveTo?: string;
+  status: PiNameStatus; // derived on every write: Approved only with BOTH approvals standing
+  approvedByRegulatory?: string; // checked the INCI name and the market labelling
+  approvedByBrand?: string; // the authorised brand / trademark owner approved the trade name
+  revision: number;
+  updatedBy?: string;
+  updatedAt?: string;
+}
+
 export interface ProjectReferenceData {
   marketProfiles: MarketProfile[];
   // The overlay. An rmCode the project uses that is ABSENT here has not been
@@ -328,6 +354,8 @@ export interface ProjectReferenceData {
   claimsLibrary: ClaimLibraryEntry[];
   // The company's restricted and caution list (Round 5 question 16(a)). Absent on a snapshot taken before it existed: read it as empty.
   restrictedCaution?: RestrictedCautionEntry[];
+  // The company's controlled proprietary-ingredient name list (Round 5 question 40). Absent on a snapshot taken before it existed: read it as empty.
+  piNames?: PiNameEntry[];
 }
 
 export interface GateRecord {

@@ -1091,3 +1091,22 @@ You told us to keep the generated Trace ID; that one bulk lot can be used across
 **(b)** Is a flag enough, or should a duplicate trace row hold something (for example Gate 11)?
 
 **(c)** Is adding a "Manufacturer / site" column right, or is the site recorded somewhere you already use?
+
+## Question 47 — Proprietary-ingredient names and the label review checklist: have we read your answer correctly?
+
+*Where in the application:* **Company Reference Data → Proprietary ingredient names** (new), and the **Artwork / Label Review Checklist** on Packaging Specs & Artwork Evidence.
+
+You told us to treat the five "Correct names for PI" rows as a company-wide controlled list: R&I maintains ingredient identity and preparation mapping, Regulatory checks INCI and market labelling, the authorised brand / trademark owner approves trade names; each entry records its effective date, approved name and spelling, trademark form, market / context and transition rule; a changed trade name does not apply instantly to every existing label — new work uses the current rule and existing stock and artwork follow a documented Change Control decision; a technical extract description is not a verified INCI name without confirmation. For the checklist: identify the applicable checks at Gate 6, complete the regulatory and claims review at Gate 10, complete every applicable check before the Gate 11 final proof release; a conditional Not Applicable needs a rationale and a reviewer; keep the eight tasks, with one PI-names check that has an Owner and a Status. And the list governs the spelling of a trade name in claims and label copy, with the list revision used in the approved artwork retained. We built:
+
+- **A company list of proprietary-ingredient names.** Each entry: the ingredient as the formula names it, botanical identity, the approved trade name, trademark form, context, markets, transition rule, effective dates. R&I edits it; **Regulatory** approves (it then counts as a confirmed INCI name — until then the field is labelled a description) and the **brand owner** approves the trade name. It counts only when both have approved and it is in effect; editing it retracts both approvals; a change to an approved entry opens an impact assessment for the projects using the ingredient, so a Change Control decision says how stock and artwork move to the new name. The five workbook names are on the list as **Proposed** (the Honey name carries its transition rule and its 30 June 2026 date; no other date was given).
+- **The checklist keeps its eight checks.** The five name rows are gone from it (from every project where nobody had touched them). The row on **tags for proprietary extracts on labels** is the one PI-names check: for this project's formula it shows the names the label must print, it cannot be Not Applicable while the formula carries a listed ingredient, and when it is completed the server records the revision of the list it was checked against; if an entry changes afterwards the check shows as stale until it is looked at again.
+- **Gates.** Gate 6: every check is marked applicable or Not Applicable (not left at Not Started), and each Not Applicable has its rationale and the person who reviewed it. Gate 10: the checks owned by Regulatory, and the PI-names check, are complete. Gate 11: every check is Complete with its evidence link, or reviewed Not Applicable.
+- **Claims.** A claim whose approved wording spells a listed ingredient out by its technical description where the list says to print the trade name is flagged on the claim; nothing is blocked.
+
+**(a)** Is the "Tags for Proprietary Extracts on Labels" row the "PI names match the approved company list" check, or should that be a ninth row beside the eight?
+
+**(b)** Is "identified at Gate 6" right as "each check marked applicable or Not Applicable", and is "the regulatory and claims review" at Gate 10 right as the checks Regulatory owns plus the PI-names check?
+
+**(c)** Who is the authorised brand / trademark owner who approves a trade name? We gave the approval to the Final Approver role for now.
+
+**(d)** Are the five workbook names the right starting entries, and who sets their effective dates?

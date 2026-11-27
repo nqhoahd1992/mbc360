@@ -1327,6 +1327,12 @@ Hoàn tất đã xác minh của một điều kiện đã chấp nhận có th�
 
 Giữ Trace ID đã sinh. Ứng dụng phải hỗ trợ một lô lớn dùng cho nhiều cỡ gói/SKU/phân bổ, thay vì đòi chuỗi lô định danh một dòng trên toàn cục. Hiện một lựa chọn có nghĩa như "BT-007 | batch 24B017 | SKU/pack | formula version | date" để người kiểm tra nhận ra. Dùng lô + nơi sản xuất/nhà sản xuất + ngữ cảnh sản phẩm/phân bổ khi cần và gắn cờ các dòng trace trùng thật sự. Giữ các tham chiếu đã nhập ban đầu để đối soát; giá trị không khớp không được lặng lẽ thành trống.
 
+### Câu 40 — Tên PI và việc hoàn tất checklist artwork
+
+**Kết luận:** ✅ đã xây (27/11/2026). Các chi tiết chúng tôi đọc được hỏi lại ở Vòng 6, câu 47.
+
+(a) Coi năm dòng tên là danh sách tham chiếu có kiểm soát của cả công ty. R&I duy trì định danh nguyên liệu và ánh xạ chế phẩm; Regulatory kiểm INCI/ghi nhãn theo thị trường; chủ thương hiệu/nhãn hiệu có thẩm quyền duyệt tên thương mại. Ghi ngày hiệu lực, tên/cách viết được duyệt, dạng nhãn hiệu, thị trường/ngữ cảnh và quy tắc chuyển tiếp. Không giả định tên thương mại đổi áp dụng ngay cho mọi nhãn hiện có. Việc mới dùng quy tắc đã duyệt hiện hành; chuyển tiếp tồn kho/artwork hiện có theo một quyết định CHG có tài liệu. Ghi quy tắc chuyển tiếp đã duyệt của Honey và các PI khác vào danh sách tham chiếu có kiểm soát. Mô tả kỹ thuật của chiết xuất không được trình bày như tên INCI đã xác minh nếu chưa xác nhận. (b) Xác định các kiểm tra áp dụng ở Gate 6, hoàn tất rà soát regulatory/claims ở Gate 10, và đòi mọi kiểm tra áp dụng hoàn tất trước khi phát hành Final proof ở Gate 11. N/A có điều kiện cần lý do và người rà soát phù hợp. Giữ tám nhiệm vụ rà soát, gồm một kiểm tra "tên PI khớp danh sách công ty đã duyệt" có Owner và Status; không tính mỗi tên tham chiếu là một nhiệm vụ nữa. (c) Danh sách tên thương mại có kiểm soát chi phối cách viết/định danh được duyệt ở mọi nơi tên thương mại được dùng trong claim và nội dung nhãn. Nó không thay thế khai báo thành phần bắt buộc và không chứng minh hiệu quả. Khớp chế phẩm, định danh thực vật và ngữ cảnh gọi tên được duyệt; giữ phiên bản danh sách đã dùng cho artwork được duyệt.
+
 ## Ghi chú
 
 - Nhóm A (kiến trúc dữ liệu) nên được xác nhận **trước tiên** vì ảnh hưởng trực tiếp tới thiết kế database — trả lời sai hướng ban đầu sẽ tốn công sửa lại sau. *(Tất cả follow-up nhóm A đã trả lời tính đến 21/07/2026 — F4, F5, F6, F14 đã chốt; F12 còn là phụ thuộc bên ngoài.)*

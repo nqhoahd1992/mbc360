@@ -75,6 +75,7 @@
     "verify:function-authority": "tsx packages/shared/scripts/verify-function-authority.ts",
     "verify:artwork-change-links": "tsx packages/shared/scripts/verify-artwork-change-links.ts",
     "verify:batch-trace": "tsx packages/shared/scripts/verify-batch-trace.ts",
+    "verify:pi-names": "tsx packages/shared/scripts/verify-pi-names.ts",
     "generate:column-reads": "tsx packages/shared/scripts/generate-column-reads.ts",
     "verify:e2e": "tsx apps/api/scripts/e2e/run.ts"
   },

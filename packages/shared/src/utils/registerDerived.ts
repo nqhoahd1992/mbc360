@@ -7,6 +7,8 @@ import { MARKET_PACK_REGISTER, deriveMarketPackRows } from './marketPack';
 import { ITERATIONS_REGISTER, deriveIterationRows } from './changeOrder';
 import { TRANSFER_REGISTER, deriveTransferRows } from './evidenceStandard';
 import { applyMarketProfileInheritance } from './referenceInheritance';
+import { piNamesNotUsed, piNamesSummary } from './piNames';
+import { isPiNamesRow } from './artworkChecklist';
 
 // Columns and blocks the workbook computes with formulas, computed here the same way. Applied on the server when a register is
 // saved (so a request cannot set a computed cell) and when it is shown (so the screen is never stale).
@@ -136,6 +138,17 @@ export function deriveRegisterRows(registerKey: string, rows: RegisterRow[], pro
   if (registerKey === ITERATIONS_REGISTER) return deriveIterationRows(project, rows);
   // Round 5 question 39: a trace row that repeats another's lot, site and product is flagged as a possible duplicate.
   if (registerKey === 'batchFormulaTrace') return deriveBatchTraceRows(rows);
+  // Round 5 question 40(c): a claim that spells a listed ingredient out by its technical description instead of the approved trade name is flagged.
+  if (registerKey === 'claimEvidenceTraceability') {
+    return rows.map((r) => {
+      const unused = piNamesNotUsed(String(r.approvedWording ?? ''), project.reference?.piNames ?? []);
+      return { ...r, piNameNote: unused.length > 0 ? unused.map((e) => `Uses "${e.inciName}"; the approved name is ${e.tradeName}`).join('; ') : '' };
+    });
+  }
+  // Round 5 question 40: the names the label must print for this formula, from the company list, on the proprietary-extract tag row.
+  if (registerKey === 'artworkLabelReviewChecklist') {
+    return rows.map((r) => (isPiNamesRow(r) ? { ...r, piNames: piNamesSummary(project, String(r.piListRevision ?? '')) } : r));
+  }
   // Round 5 question 34(d): the transferability conclusion is derived from the six answers, never typed.
   if (registerKey === TRANSFER_REGISTER) return deriveTransferRows(rows);
   // The Required dossier type of a market is Regulatory's, from its market profile (SW-59): derived, so the register can never disagree with it.

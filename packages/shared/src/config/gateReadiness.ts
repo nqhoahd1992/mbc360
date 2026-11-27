@@ -409,6 +409,9 @@ export type ReadinessCheck =
   // Round 5 question 38(c): every change linked from a released-label row — `stand`: it is a change that still counts; `closed`: it is Completed with its
   // final disposition. [ASSUMPTION: R6-Q45]
   | { kind: 'releasedLabelChangeLinks'; mode: 'stand' | 'closed' }
+  // Round 5 question 40(b): the Artwork / Label Review Checklist — applicable checks identified (Gate 6), the regulatory / claims review complete (Gate 10), every
+  // applicable check complete before the final proof is released (Gate 11). [ASSUMPTION: R6-Q47]
+  | { kind: 'artworkChecklist'; stage: 'identified' | 'regulatory' | 'complete' }
   // Round 5 question 30: every market with pack requirements on its Regulatory profile has them identified and assigned in the project's checklist (Gate 6).
   // Round 5 question 31: the register has entries, or a reviewed applicability decision (reuse of an approved record / not applicable) stands in for them.
   | { kind: 'registerApplicable'; register: string }
@@ -3633,6 +3636,23 @@ GATE_READINESS['SG11'].push({
   tier: 'Mandatory',
   source: 'dev-decision',
   assumption: 'R6-Q39',
-  check: { kind: 'registerRowsComplete', register: 'artworkLabelReviewChecklist', columns: ['evidenceLink'], when: { column: 'status', notIn: ['Not Applicable'] } },
+  check: { kind: 'artworkChecklist', stage: 'complete' },
+});
+// Round 5 question 40(b): "Identify applicable checks at Gate 6, complete regulatory/claims review at Gate 10".
+GATE_READINESS['SG06'].push({
+  id: 'sg06-label-checks-identified',
+  label: 'Artwork / Label Review Checklist: applicable checks identified',
+  tier: 'Mandatory',
+  source: 'f-series',
+  assumption: 'R6-Q47',
+  check: { kind: 'artworkChecklist', stage: 'identified' },
+});
+GATE_READINESS['SG10'].push({
+  id: 'sg10-label-review-regulatory',
+  label: 'Artwork / Label Review Checklist: regulatory and claims review complete',
+  tier: 'Mandatory',
+  source: 'f-series',
+  assumption: 'R6-Q47',
+  check: { kind: 'artworkChecklist', stage: 'regulatory' },
 });
 

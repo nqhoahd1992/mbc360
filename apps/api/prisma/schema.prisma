@@ -76,6 +76,7 @@ model User {
   marketProfiles     MarketProfile[]
   rawMaterialRisks   RawMaterialRisk[]
   restrictedCautionEntries RestrictedCautionEntry[]
+  piNameEntries            PiNameEntry[]
 
   @@map("users")
 }
@@ -1761,6 +1762,34 @@ model RestrictedCautionEntry {
 
   @@index([ingredient])
   @@map("restricted_caution_entries")
+}
+
+// Round 5 question 40: the company's controlled list of proprietary-ingredient (PI) names. R&I maintains it; Regulatory (INCI name, market labelling) and the
+// authorised brand / trademark owner (the trade name) each approve an entry. Company-level, like the restricted and caution list.
+model PiNameEntry {
+  id                     String    @id @default(cuid())
+  inciName               String
+  botanical              String?
+  tradeName              String
+  trademarkForm          String? // ™ | ® | None
+  context                String?
+  markets                String[]  @default([])
+  transitionRule         String?
+  effectiveFrom          String? // YYYY-MM-DD; needed before the entry can be approved
+  effectiveTo            String?
+  status                 String    @default("Proposed") // Proposed | Approved | Withdrawn
+  approvedByRegulatory   String?
+  approvedByRegulatoryAt DateTime?
+  approvedByBrand        String?
+  approvedByBrandAt      DateTime?
+  revision               Int       @default(1)
+  updatedBy              User?     @relation(fields: [updatedById], references: [id])
+  updatedById            String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  @@index([inciName])
+  @@map("pi_name_entries")
 }
 
 model GateRequirement {

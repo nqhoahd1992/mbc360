@@ -1327,6 +1327,12 @@ Verified completion of an accepted condition can leave the original signatures v
 
 Retain the generated Trace ID. The application should support a bulk lot used across pack sizes/SKUs/allocations rather than require the lot string to identify one row globally. Display a meaningful selection such as "BT-007 | batch 24B017 | SKU/pack | formula version | date" so the verifier can recognise it. Use lot + site/manufacturer + product/allocation context as needed and flag genuine duplicate trace rows. Preserve original imported references for reconciliation; unmatched values must not become silently blank.
 
+### Question 40 — PI names and artwork checklist completion
+
+**Verdict:** ✅ built (2026-11-27). Our readings of the details are asked in Round 6, question 47.
+
+(a) Treat the five naming rows as a company-wide controlled reference list. R&I maintains ingredient identity and preparation mapping; Regulatory checks INCI/market labelling; the authorised brand/trademark owner approves trade names. Record the effective date, approved name/spelling, trademark form, market/context and transition rule. Do not assume a changed trade name applies instantly to every existing label. New work uses the current approved rule; existing stock/artwork transitions follow a documented CHG decision. Record the approved Honey and other PI transition rules in the controlled reference list. A technical extract description must not be represented as a verified INCI name without confirmation. (b) Identify applicable checks at Gate 6, complete regulatory/claims review at Gate 10, and require all applicable checks complete before Gate 11 Final proof release. Conditional N/A needs rationale and appropriate reviewer. Keep the eight review tasks, including one "PI names match the approved company list" check with an Owner and Status; do not count each reference name as another task. (c) The controlled trade-name list governs approved spelling/identity wherever the trade name is used in claims and label copy. It does not replace the required ingredient declaration or prove efficacy. Match preparation, botanical identity and approved naming context; retain the list revision used in the approved artwork.
+
 ## Notes
 
 - Group A (data architecture) should be confirmed **first**, since it directly affects database design — getting the initial direction wrong is costly to fix later. *(All Group A follow-ups answered as of 2026-07-21 — F4, F5, F6, F14 confirmed; F12 remains an external dependency.)*

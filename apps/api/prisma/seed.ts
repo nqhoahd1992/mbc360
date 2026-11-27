@@ -194,6 +194,18 @@ async function seedRbac(): Promise<void> {
       action: 'approve-safety',
       description: 'Record the Safety half of a restricted and caution list approval (Round 5, q16a)',
     },
+    // Round 5 question 40(a): R&I maintains the proprietary-ingredient name list; Regulatory checks the INCI name and market labelling, and the authorised brand /
+    // trademark owner approves the trade name — two functions that must both act, so two capabilities. Proposing and editing stay on `reference:pi-names|edit`.
+    {
+      resource: 'pi-names',
+      action: 'approve-regulatory',
+      description: 'Record the Regulatory half of a proprietary-ingredient name approval (Round 5, q40a)',
+    },
+    {
+      resource: 'pi-names',
+      action: 'approve-brand',
+      description: 'Record the brand / trademark owner half of a proprietary-ingredient name approval (Round 5, q40a)',
+    },
     // Round 4 question 30(e): the "No product claim or technical statement"
     // exemption "must be confirmed by a Technical or Regulatory reviewer before
     // release". One capability rather than two, because the answer names either
@@ -344,6 +356,18 @@ async function seedRbac(): Promise<void> {
     }
     if (role.key === 'sso-published-info-technical-reviewer') {
       grantedIds.push(permissionId('reference:claims-library', 'edit'));
+    }
+    // Round 5 question 40(a): R&I maintains the proprietary-ingredient name list (the R&I / Formulation role owns ingredient identity), Regulatory checks the INCI
+    // name and market labelling, and the authorised brand / trademark owner approves the trade name. The SME names no role for the brand owner, so the grant goes to
+    // Final Approver (the company's final commercial authority) and the Role Editor can move it. [ASSUMPTION: R6-Q47]
+    if (role.key === 'sso-formulation-contributor') {
+      grantedIds.push(permissionId('reference:pi-names', 'edit'));
+    }
+    if (role.key === 'sso-regulatory-reviewer') {
+      grantedIds.push(permissionId('pi-names', 'approve-regulatory'));
+    }
+    if (role.key === 'sso-final-approver') {
+      grantedIds.push(permissionId('pi-names', 'approve-brand'));
     }
 
     // Question 28(3)'s two-party gate. Technical is the Published Information

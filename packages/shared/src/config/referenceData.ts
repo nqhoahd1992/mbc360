@@ -21,7 +21,7 @@
 
 import type { RawMaterialRisk } from '../types';
 
-export const REFERENCE_DATASETS = ['market-profile', 'rm-risk', 'claims-library', 'restricted-caution'] as const;
+export const REFERENCE_DATASETS = ['market-profile', 'rm-risk', 'claims-library', 'restricted-caution', 'pi-names'] as const;
 export type ReferenceDataset = (typeof REFERENCE_DATASETS)[number];
 
 // Capability id per dataset, following the existing `${resource}|${action}` format
@@ -58,6 +58,10 @@ export const CLAIMS_LIBRARY_REGULATORY_APPROVAL = 'claims-library|approve-regula
 // Round 5 question 16(a): "Regulatory and Safety supply and approve" the restricted and caution list — two functions that must BOTH act, so two
 // capabilities, like the Claims Library's. Editing and proposing stay on `reference:restricted-caution|edit`.
 export const RESTRICTED_CAUTION_REGULATORY_APPROVAL = 'restricted-caution|approve-regulatory';
+// Round 5 question 40: Regulatory checks the INCI name and market labelling, and the authorised brand / trademark owner approves the trade name — two
+// functions that must BOTH act, so two capabilities. R&I maintains the list, on `reference:pi-names|edit`. [ASSUMPTION: R6-Q47]
+export const PI_NAMES_REGULATORY_APPROVAL = 'pi-names|approve-regulatory';
+export const PI_NAMES_BRAND_APPROVAL = 'pi-names|approve-brand';
 export const RESTRICTED_CAUTION_SAFETY_APPROVAL = 'restricted-caution|approve-safety';
 
 export const CLAIMS_LIBRARY_APPROVAL_CAPABILITIES: readonly string[] = [

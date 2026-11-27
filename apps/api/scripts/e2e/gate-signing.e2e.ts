@@ -3334,6 +3334,61 @@ export async function run(base: string, db: Client): Promise<number> {
       t('the test trace rows are removed again', r.status < 300 && (await traceRows()).length === 0, `${r.status}`);
     }
 
+    // Round 5 question 40: the company list of proprietary-ingredient names, and the label checklist that reads it.
+    {
+      const listPi = async () => ((await api('admin', 'GET', '/reference/pi-names')).json ?? []) as any[];
+      const seeded = await listPi();
+      t('the workbook\'s five names are on the list as Proposed, none approved on anyone\'s behalf', ['Salvotect', 'Stacregenix', 'Biofloral Honey', 'Uvalife', 'Aquadene'].every((n) => seeded.some((e: any) => e.tradeName.includes(n) && e.status === 'Proposed' && !e.approvedByRegulatory && !e.approvedByBrand)), short(seeded.map((e: any) => e.tradeName)));
+      t('...and the Honey name carries its transition rule and the date the workbook gives', seeded.some((e: any) => /Biofloral Honey/.test(e.tradeName) && e.effectiveFrom === '2026-06-30' && /Change Control/.test(String(e.transitionRule))), short(seeded.find((e: any) => /Honey/.test(e.tradeName))));
+      const body = { inciName: 'E2E Ginseng root extract', tradeName: 'E2E Ginseng™ (MBc PI)' };
+      r = await api('admin', 'PUT', '/reference/pi-names/new', { patch: { ...body, tradeName: '' } });
+      t('an entry without its trade name is refused (400)', r.status === 400 && /trade name/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+      r = await api('admin', 'PUT', '/reference/pi-names/new', { patch: { ...body, trademarkForm: 'Nonsense' } });
+      t('an unknown trademark form is refused (400)', r.status === 400, `${r.status}`);
+      r = await api('admin', 'PUT', '/reference/pi-names/new', { patch: body });
+      const created = (await listPi()).find((e: any) => e.inciName === body.inciName);
+      t('a proposed entry is saved as Proposed', r.status < 300 && created?.status === 'Proposed', `${r.status} ${short(created)}`);
+      const id = created?.id as string;
+      r = await api('admin', 'POST', `/reference/pi-names/${id}/approve/regulatory`, {});
+      t('an entry cannot be approved before it has its effective date and trademark form (400)', r.status === 400 && /takes effect/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+      r = await api('admin', 'PUT', `/reference/pi-names/${id}`, { patch: { effectiveFrom: '2026-01-01', trademarkForm: '™' } });
+      r = await api('admin', 'POST', `/reference/pi-names/${id}/approve/bogus`, {});
+      t('an unknown approval side is refused (400)', r.status === 400, `${r.status}`);
+      r = await api('admin', 'POST', `/reference/pi-names/${id}/approve/regulatory`, {});
+      t('Regulatory approves: still Proposed', r.status < 300 && (await listPi()).find((e: any) => e.id === id)?.status === 'Proposed', `${r.status} ${short(r.json)}`);
+      r = await api('admin', 'POST', `/reference/pi-names/${id}/approve/regulatory`, {});
+      t('the same side cannot approve twice (400)', r.status === 400, `${r.status}`);
+      r = await api('admin', 'POST', `/reference/pi-names/${id}/approve/brand`, {});
+      t('the brand owner approves: now Approved', r.status < 300 && (await listPi()).find((e: any) => e.id === id)?.status === 'Approved', `${r.status} ${short(r.json)}`);
+      t('a project reads the entry', (((await project()).project.reference.piNames ?? []) as any[]).some((e: any) => e.id === id && e.status === 'Approved'));
+      r = await api('admin', 'PUT', `/reference/pi-names/${id}`, { patch: { tradeName: 'E2E Ginseng® (MBc PI)' } });
+      const edited = (await listPi()).find((e: any) => e.id === id);
+      t('editing what the entry says retracts both approvals', r.status < 300 && edited?.status === 'Proposed' && !edited?.approvedByRegulatory && !edited?.approvedByBrand, `${r.status} ${short(edited)}`);
+
+      // the checklist: eight checks, the PI names row, a Not Applicable check names its reviewer, and the list revision is the server's
+      const checklist = async () => ((await project()).project.registers.artworkLabelReviewChecklist ?? []) as any[];
+      const putChecklist = async (rows: any[]) => api('admin', 'PUT', `/projects/${PROJECT}/registers/artworkLabelReviewChecklist`, { rows, expectedVersion: await version() });
+      const rowsNow = await checklist();
+      t('the checklist has its eight checks and no row for each reference name', rowsNow.length === 8 && !rowsNow.some((x: any) => x.reviewItem === 'Correct names for PI'), short(rowsNow.map((x: any) => x.reviewItem)));
+      const tagRow = rowsNow.find((x: any) => x.reviewItem === 'Tags for Proprietary Extracts on Labels');
+      t('...the proprietary-extract tag row shows the names the label must print (derived)', typeof tagRow?.piNames === 'string' && tagRow.piNames.length > 0, short(tagRow));
+      r = await putChecklist(rowsNow.map((x: any) => (x === tagRow || x.reviewItem === tagRow?.reviewItem ? { ...x, status: 'Not Applicable', naRationale: 'Unchanged product', naReviewer: 'Somebody Else' } : x)));
+      t('a Not Applicable check can only name the signed-in person as its reviewer (400)', r.status === 400, `${r.status} ${short(r.json)}`);
+      r = await putChecklist(rowsNow.map((x: any) => (x.reviewItem === tagRow?.reviewItem ? { ...x, status: 'Complete', evidenceLink: 'https://x/proof', piListRevision: 'forged@9' } : x)));
+      const stamped = (await checklist()).find((x: any) => x.reviewItem === tagRow?.reviewItem);
+      t('a forged list revision is discarded: the server writes it when the check becomes Complete', r.status < 300 && stamped?.status === 'Complete' && stamped?.piListRevision !== 'forged@9', `${r.status} ${short(stamped)}`);
+      r = await putChecklist(rowsNow);
+      t('the checklist is put back as it was', r.status < 300, `${r.status} ${short(r.json)}`);
+
+      r = await api('admin', 'POST', `/reference/pi-names/${id}/withdraw`, { reason: '  ' });
+      t('withdrawing needs its reason (400)', r.status === 400, `${r.status}`);
+      r = await api('admin', 'POST', `/reference/pi-names/${id}/withdraw`, { reason: 'e2e clean-up' });
+      t('...with a reason the entry is Withdrawn and cannot be approved again', r.status < 300 && (await listPi()).find((e: any) => e.id === id)?.status === 'Withdrawn' && (await api('admin', 'POST', `/reference/pi-names/${id}/approve/regulatory`, {})).status === 400);
+      await db.query(`DELETE FROM reference_revisions WHERE dataset = 'pi-names' AND "entryId" = $1`, [id]);
+      await db.query(`DELETE FROM reference_signals WHERE dataset = 'pi-names' AND "entryId" = $1`, [id]);
+      await db.query(`DELETE FROM pi_name_entries WHERE id = $1`, [id]);
+    }
+
     // An approved claim revision and an Ingredient Substitution row cannot be driven through the API on this project: the claims ledger carries a
     // standing closing signature (SG03) and the substitution register's gate (04/07) has passed, and both locks answer first. Their rules are covered by
     // npm run verify:change-baseline; the server calls the same functions.

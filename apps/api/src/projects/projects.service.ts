@@ -111,6 +111,8 @@ import { GATE_READINESS, type ReadinessCheck } from '@mbc360/shared/config/gateR
 import { bypassable } from './dev-flags';
 import { stampArtworkClaimRevisions } from '@mbc360/shared/utils/artworkApproval';
 import { stampMarketPackRevisions } from '@mbc360/shared/utils/marketPack';
+import { isPiNamesRow } from '@mbc360/shared/utils/artworkChecklist';
+import { piListRevision } from '@mbc360/shared/utils/piNames';
 import {
   SEARCH_REGISTER,
   TRANSFER_REGISTER,
@@ -291,6 +293,7 @@ import type {
   ProjectReferenceData,
   ClaimLibraryEntry,
   RestrictedCautionEntry,
+  PiNameEntry,
   RawMaterialRisk,
   RegisterClosureSignOff,
   RegisterRow,
@@ -802,7 +805,28 @@ export class ProjectsService {
       orderBy: [{ ingredient: 'asc' }, { effectiveFrom: 'desc' }],
       include: { updatedBy: { select: { displayName: true } } },
     });
+    // Round 5 question 40: the company's proprietary-ingredient name list, every entry (which count is decided by the rules that use it).
+    const piNames = await tx.piNameEntry.findMany({
+      orderBy: [{ inciName: 'asc' }, { createdAt: 'asc' }],
+      include: { updatedBy: { select: { displayName: true } } },
+    });
     return {
+      piNames: piNames.map((r) => ({
+        id: r.id,
+        inciName: r.inciName,
+        ...(r.botanical ? { botanical: r.botanical } : {}),
+        tradeName: r.tradeName,
+        ...(r.trademarkForm ? { trademarkForm: r.trademarkForm } : {}),
+        ...(r.context ? { context: r.context } : {}),
+        markets: r.markets,
+        ...(r.transitionRule ? { transitionRule: r.transitionRule } : {}),
+        ...(r.effectiveFrom ? { effectiveFrom: r.effectiveFrom } : {}),
+        ...(r.effectiveTo ? { effectiveTo: r.effectiveTo } : {}),
+        status: r.status as PiNameEntry['status'],
+        ...(r.approvedByRegulatory ? { approvedByRegulatory: r.approvedByRegulatory } : {}),
+        ...(r.approvedByBrand ? { approvedByBrand: r.approvedByBrand } : {}),
+        revision: r.revision,
+      })),
       restrictedCaution: restrictedCaution.map((r) => ({
         id: r.id,
         ingredient: r.ingredient,
@@ -3244,6 +3268,17 @@ export class ProjectsService {
       }
       if (registerKey === 'marketPackChecklist') {
         rows = stampMarketPackRevisions(project, project.registers[registerKey] ?? [], rows);
+      }
+      // Round 5 question 40: the revision of the company list a label check stood on is the server's, written when the proprietary-extract tag row BECOMES Complete
+      // (a check that is already Complete keeps what it was stamped with, so it shows as stale until someone looks at it again).
+      if (registerKey === 'artworkLabelReviewChecklist') {
+        const committedRows = project.registers[registerKey] ?? [];
+        rows = rows.map((r, i) => {
+          if (!isPiNamesRow(r)) return r;
+          const before = committedRows.find((c) => isPiNamesRow(c)) ?? committedRows[i];
+          const becameComplete = String(r.status ?? '') === 'Complete' && String(before?.status ?? '') !== 'Complete';
+          return { ...r, piListRevision: becameComplete ? piListRevision(project) : String(before?.piListRevision ?? '') };
+        });
       }
       if (registerKey === 'skuClaimsPifRegister') {
         const committedUse = project.registers[registerKey] ?? [];

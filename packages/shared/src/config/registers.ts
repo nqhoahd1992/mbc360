@@ -1721,21 +1721,31 @@ export const packagingSpecsArtwork: RegisterConfig = {
   ],
 };
 
-// The second table of the workbook's Packaging_Specs_Artwork sheet ("ARTWORK / LABEL REVIEW CHECKLIST"): seven review items, the
-// proprietary-extract tag text, and the five proprietary-ingredient names to print. Drawn under the component evidence on one page.
+// The second table of the workbook's Packaging_Specs_Artwork sheet ("ARTWORK / LABEL REVIEW CHECKLIST"): seven review items and the proprietary-extract tag
+// text. The workbook's five "Correct names for PI" rows are NOT rows of this checklist: they are a company-wide controlled reference list (Round 5 question 40,
+// `Proprietary Ingredient Names`), and the tag-text row is the one check that the names on the label match it. Drawn under the component evidence on one page.
 export const artworkLabelReviewChecklist: RegisterConfig = {
   key: 'artworkLabelReviewChecklist',
   title: 'Artwork / Label Review Checklist',
   sheetName: 'Packaging_Specs_Artwork',
-  description: 'Review each item of the artwork or label before the final proof is released. In the last five rows, "PI" means proprietary ingredient: an ingredient sold under its own trade name, which is the name to print instead of its INCI name.',
+  description: 'Review each item of the artwork or label before the final proof is released: mark which checks apply at Gate 6, complete the regulatory and claims review at Gate 10, and complete every check that applies before the final proof is released at Gate 11. The row on proprietary-extract tags is also the check that the proprietary-ingredient (PI) names on the label match the company list.',
   mode: 'fixed',
   gate: '06/10/11',
+  // The list shows each check's Status; who reviewed a Not Applicable one, and why, are in its drawer and only while it is Not Applicable.
+  listColumns: ['status'],
   columns: [
     { key: 'reviewItem', label: 'Review item', type: 'text', width: 190, editable: false },
     { key: 'requirement', label: 'Requirement', type: 'text', width: 380, editable: false, sheetRefs: true },
     { key: 'evidenceLink', label: 'Evidence link', type: 'text', width: 140 },
     { key: 'owner', label: 'Owner', type: 'text', width: 140, editable: false },
     { key: 'status', label: 'Status', type: 'select', width: 130, options: SHEET_STATUS_OPTIONS },
+    // A check that does not apply says why and who reviewed that (Round 5 question 40(b): "Conditional N/A needs rationale and appropriate reviewer").
+    { key: 'naRationale', label: 'Why it does not apply', type: 'textarea', width: 200, requiredWhen: { column: 'status', values: ['Not Applicable'] }, shownWhen: { column: 'status', values: ['Not Applicable'] } },
+    { key: 'naReviewer', label: 'Reviewed by (Not Applicable)', type: 'user', width: 140, selfAttest: true, requiredWhen: { column: 'status', values: ['Not Applicable'] }, shownWhen: { column: 'status', values: ['Not Applicable'] } },
+    // On the proprietary-extract tag row: what the label must print for this formula, from the company list (derived), and the revision of that list the check was
+    // completed against (written by the server when the row becomes Complete).
+    { key: 'piNames', label: 'Names the label must print (company list)', type: 'textarea', width: 280, editable: false, computed: true },
+    { key: 'piListRevision', label: 'Company list revision checked', type: 'text', width: 160, editable: false },
     { key: 'notes', label: 'Notes', type: 'textarea', width: 160 },
   ],
   fixedRows: [
@@ -1747,11 +1757,6 @@ export const artworkLabelReviewChecklist: RegisterConfig = {
     { reviewItem: "Market language / symbols", requirement: "Local language, mandatory marks and distributor/importer details checked", owner: "Regulatory" },
     { reviewItem: "Final proof release", requirement: "Approved print-ready file released and obsolete versions archived", owner: "Packaging / QA" },
     { reviewItem: "Tags for Proprietary Extracts on Labels", requirement: "* SALVOTECT™, ** STACREGENIX™, ***MBC BIOFLORAL HONEY (lovingly harvested from our resident bees). Proprietary ingredients exclusive to Max Biocare Research Parks, Gippsland ****UVALIFE ANTIOXIDANT BLEND™ Proprietary ingredient exclusive to Max Biocare Pty Ltd", owner: "Packaging / QA", notes: "Use exactly as is" },
-    { reviewItem: "Correct names for PI", requirement: "Salvia microphylla water extract → Salvotect™ (MBc Research Parks PI)" },
-    { reviewItem: "Correct names for PI", requirement: "Stachys byzantina water extract → Stacregenix™ (MBc Research Parks PI)" },
-    { reviewItem: "Correct names for PI", requirement: "Honey → MBc Biofloral Honey (MBc Research Parks PI; changed from MBc Herbal Honey since 30 June 2026)" },
-    { reviewItem: "Correct names for PI", requirement: "[VITIS VINIFERA (GRAPE) SEED EXTRACT, VITIS VINIFERA (GRAPE) FRUIT EXTRACT, WINE (RED WINE) EXTRACT], → Uvalife® Antioxidant Blend (MBc Proprietary Blend)" },
-    { reviewItem: "Correct names for PI", requirement: "Aqua (mineral water) → Aquadene®Mineral-Rich Water (MBc Research Parks PI)" },
   ],
 };
 
@@ -3624,7 +3629,7 @@ export const claimEvidenceTraceability: RegisterConfig = {
   // review, library and approval fields joined an already long list).
   drawerTabs: true,
   drawerSections: [
-    { title: 'Claim', columns: ['claimId', 'claimScope', 'scopeExclusionReason', 'approvedWording', 'claimCategory', 'claimRisk', 'claimSubjects', 'evidenceBasisRequired', 'claimsProductEffect', 'preliminaryMechanism', 'preliminaryEvidenceRequirement'] },
+    { title: 'Claim', columns: ['claimId', 'claimScope', 'scopeExclusionReason', 'approvedWording', 'piNameNote', 'claimCategory', 'claimRisk', 'claimSubjects', 'evidenceBasisRequired', 'claimsProductEffect', 'preliminaryMechanism', 'preliminaryEvidenceRequirement'] },
     { title: 'Library', columns: ['libraryEntryId', 'libraryStatus', 'libraryRevision', 'libraryFitVerification', 'libraryFitVerifiedBy'] },
     {
       title: 'Review',
@@ -3662,6 +3667,9 @@ export const claimEvidenceTraceability: RegisterConfig = {
     // Wording, category and risk come from the Claims Library entry the claim is linked to (SW-59, 2026-11-23 — `inheritFromLibrary`); a claim with no
     // link is a new claim and is typed. [ASSUMPTION: R6-Q23]
     { key: 'approvedWording', label: 'Approved claim wording', type: 'textarea', width: 240, gate: '03', inheritFromLibrary: 'wording' },
+    // Round 5 question 40(c): the company's proprietary-ingredient name list governs the spelling of a trade name in claims; a claim that spells the ingredient out by its
+    // technical description where the list says to print the trade name is flagged (derived, never typed). [ASSUMPTION: R6-Q47]
+    { key: 'piNameNote', label: 'Proprietary ingredient names', type: 'text', width: 220, editable: false, computed: true },
     { key: 'claimCategory', label: 'Claim category', type: 'select', width: 200, options: CLAIM_CATEGORY_OPTIONS, gate: '03', inheritFromLibrary: 'claimCategory' },
     { key: 'claimRisk', label: 'Claim risk', type: 'select', width: 150, options: CLAIM_RISK_OPTIONS, gate: '03', inheritFromLibrary: 'claimRisk' },
     // Question 28(2), 2026-08-30: "A project claim links to a library entry where

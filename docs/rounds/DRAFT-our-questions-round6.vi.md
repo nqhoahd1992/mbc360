@@ -1090,3 +1090,22 @@ Các bạn nói hãy giữ Trace ID đã sinh; một lô lớn có thể dùng c
 **(b)** Chỉ gắn cờ là đủ, hay một dòng trace trùng phải giữ lại điều gì (ví dụ Gate 11)?
 
 **(c)** Thêm cột "Manufacturer / site" có đúng không, hay nơi sản xuất đã được ghi ở chỗ các bạn đang dùng?
+
+## Câu 47 — Tên thành phần độc quyền và checklist rà soát nhãn: chúng tôi đọc câu trả lời có đúng không?
+
+*Ở đâu trong ứng dụng:* **Company Reference Data → Proprietary ingredient names** (mới), và **Artwork / Label Review Checklist** trên Packaging Specs & Artwork Evidence.
+
+Các bạn nói hãy coi năm dòng "Correct names for PI" là một danh sách tham chiếu có kiểm soát của cả công ty: R&I duy trì định danh nguyên liệu và ánh xạ chế phẩm, Regulatory kiểm INCI và ghi nhãn theo thị trường, chủ thương hiệu / nhãn hiệu có thẩm quyền duyệt tên thương mại; mỗi mục ghi ngày hiệu lực, tên và cách viết được duyệt, dạng nhãn hiệu, thị trường / ngữ cảnh và quy tắc chuyển tiếp; tên thương mại đổi không áp dụng ngay cho mọi nhãn hiện có — việc mới dùng quy tắc hiện hành còn tồn kho và artwork hiện có theo một quyết định Change Control có tài liệu; mô tả kỹ thuật của chiết xuất không phải tên INCI đã xác minh nếu chưa được xác nhận. Với checklist: xác định các kiểm tra áp dụng ở Gate 6, hoàn tất rà soát regulatory và claims ở Gate 10, hoàn tất mọi kiểm tra áp dụng trước khi phát hành bản proof cuối ở Gate 11; N/A có điều kiện cần lý do và người rà soát; giữ tám nhiệm vụ, với một kiểm tra tên PI có Owner và Status. Và danh sách chi phối cách viết tên thương mại trong claim và nội dung nhãn, giữ lại phiên bản danh sách đã dùng cho artwork được duyệt. Chúng tôi đã xây:
+
+- **Danh sách tên thành phần độc quyền của công ty.** Mỗi mục: nguyên liệu như công thức gọi, định danh thực vật, tên thương mại được duyệt, dạng nhãn hiệu, ngữ cảnh, thị trường, quy tắc chuyển tiếp, ngày hiệu lực. R&I sửa; **Regulatory** duyệt (khi đó nó được coi là tên INCI đã xác nhận — trước đó trường này ghi là mô tả) và **chủ thương hiệu** duyệt tên thương mại. Chỉ tính khi cả hai đã duyệt và đang hiệu lực; sửa mục sẽ rút cả hai lần duyệt; thay đổi một mục đã duyệt mở một đánh giá tác động cho các dự án dùng nguyên liệu đó, để một quyết định Change Control nói tồn kho và artwork chuyển sang tên mới thế nào. Năm tên của workbook nằm trong danh sách ở trạng thái **Proposed** (tên Honey kèm quy tắc chuyển tiếp và ngày 30/6/2026; không có ngày nào khác được nêu).
+- **Checklist giữ tám kiểm tra.** Năm dòng tên đã rời khỏi nó (khỏi mọi dự án chưa ai động tới). Dòng **tags for proprietary extracts on labels** là kiểm tra tên PI duy nhất: với công thức của dự án nó hiện các tên nhãn phải in, không thể là Not Applicable khi công thức có nguyên liệu trong danh sách, và khi hoàn tất, máy chủ ghi phiên bản danh sách đã dùng để kiểm; nếu sau đó một mục đổi, kiểm tra hiện là cũ cho đến khi được xem lại.
+- **Các gate.** Gate 6: mọi kiểm tra được đánh dấu áp dụng hoặc Not Applicable (không để Not Started), mỗi Not Applicable có lý do và người rà soát. Gate 10: các kiểm tra do Regulatory sở hữu và kiểm tra tên PI hoàn tất. Gate 11: mọi kiểm tra Complete kèm liên kết bằng chứng, hoặc Not Applicable đã được rà soát.
+- **Claim.** Claim có câu chữ được duyệt viết thẳng mô tả kỹ thuật của một nguyên liệu trong danh sách thay vì tên thương mại được duyệt sẽ bị gắn cờ trên claim; không chặn gì.
+
+**(a)** Dòng "Tags for Proprietary Extracts on Labels" có phải kiểm tra "tên PI khớp danh sách công ty đã duyệt", hay đó phải là dòng thứ chín bên cạnh tám dòng?
+
+**(b)** "Xác định ở Gate 6" có đúng là "mỗi kiểm tra được đánh dấu áp dụng hoặc Not Applicable", và "rà soát regulatory và claims" ở Gate 10 có đúng là các kiểm tra Regulatory sở hữu cộng kiểm tra tên PI?
+
+**(c)** Ai là chủ thương hiệu / nhãn hiệu có thẩm quyền duyệt tên thương mại? Hiện chúng tôi tạm giao quyền duyệt cho vai Final Approver.
+
+**(d)** Năm tên trong workbook có phải mục khởi đầu đúng, và ai đặt ngày hiệu lực cho chúng?

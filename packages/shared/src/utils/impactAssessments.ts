@@ -22,6 +22,9 @@ export const IMPACT_FUNCTIONS: Record<ImpactDataset, readonly string[]> = {
   'claims-library': ['technical-claims-reviewer', 'regulatory', 'quality'],
   // The restricted and caution list: Regulatory and Safety supply and approve it, so they judge what a change to it means for a project.
   'restricted-caution': ['regulatory', 'safety-scientific'],
+  // A change to a proprietary-ingredient name: R&I (identity), Regulatory (labelling) and Packaging / Artwork (the label that prints it) judge what it
+  // means for a project; a documented Change Control decides how existing stock and artwork transition (Round 5 question 40). [ASSUMPTION: R6-Q47]
+  'pi-names': ['ri', 'regulatory', 'packaging'],
 };
 
 // Round 5 question 6(b): "Safety contributes where a safety issue is involved", and an urgent safety issue or mandatory restriction
@@ -38,6 +41,7 @@ export const IMPACT_DATASET_LABELS: Record<ImpactDataset, string> = {
   'market-profile': 'Market profile',
   'claims-library': 'Claims Library',
   'restricted-caution': 'Restricted & Caution List',
+  'pi-names': 'Proprietary Ingredient Names',
 };
 
 // Does this assessment hold release? A Critical change, not yet concluded by every function, that is urgent (an urgent safety issue or

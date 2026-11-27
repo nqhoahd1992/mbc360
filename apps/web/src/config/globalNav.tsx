@@ -4,6 +4,7 @@ import {
   AppstoreOutlined,
   ExperimentOutlined,
   SafetyCertificateOutlined,
+  TagsOutlined,
   FileProtectOutlined,
   FolderOpenOutlined,
   GlobalOutlined,
@@ -100,6 +101,14 @@ export const GLOBAL_NAV: GlobalNavEntry[] = [
     icon: <SafetyCertificateOutlined />,
     sidebar: { submenu: REFERENCE_DATA_SUBMENU },
     keywords: 'restricted caution prohibited ingredient list regulatory safety approval source version effective date reference data',
+  },
+  // Round 5 question 40(a). The company's controlled list of proprietary-ingredient names, maintained by R&I and approved by Regulatory AND the brand owner.
+  {
+    path: '/admin/pi-names',
+    title: 'Proprietary ingredient names',
+    icon: <TagsOutlined />,
+    sidebar: { submenu: REFERENCE_DATA_SUBMENU },
+    keywords: 'proprietary ingredient pi names trade name trademark inci label artwork brand salvotect honey reference data',
   },
   // Round 4 question 28 (2026-08-30). The third and last reference dataset, and
   // the only one with a workflow: entries need BOTH a Technical and a Regulatory

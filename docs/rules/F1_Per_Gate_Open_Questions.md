@@ -1435,7 +1435,7 @@ Lọt lưới vì sweep **S4** chỉ soi item `source: 'dev-decision'` đang **c
 | ✅ R5-Q74 · R6-Q44 | **37** (đã trả lời 05/11, xây 06/11 – 27/11/2026; R6-Q44 hỏi lại các chỗ ta đọc) | Chức năng ở cột Owner ứng với người nào của dự án |
 | ✅ R5-Q77 · R6-Q45 | **38** (đã trả lời 05/11, xây 11/11 – 27/11/2026; R6-Q45 hỏi lại các chỗ ta đọc) | Cột "ref" thay đổi trỏ vào đâu |
 | ✅ R5-Q78 · R6-Q46 | **39** (đã trả lời 05/11, xây 27/11/2026; R6-Q46 hỏi lại các chỗ ta đọc) | Trace ID của Batch Formula Trace |
-| R5-Q79 | **40** | Artwork / Label Review Checklist: năm dòng tên PI và gate bắt buộc |
+| ✅ R5-Q79 · R6-Q47 | **40** (đã trả lời 05/11, xây 27/11/2026; R6-Q47 hỏi lại các chỗ ta đọc) | Artwork / Label Review Checklist: năm dòng tên PI và gate bắt buộc |
 | R5-Q80 | **41** | "Incomplete — evidence review required" hiện bằng ô trống |
 | R5-Q82 | **42** | Nhiều mẫu panel trong một dự án |
 | ✅ R5-Q13 · ✅ R5-Q14 · ✅ R5-Q17 | — | Đã quyết là quy tắc phần mềm (SW-31, SW-32, SW-30), không gửi SME |
@@ -1747,6 +1747,14 @@ Cách 1 sạch hơn về mô hình (máy tìm ra, người phán định — hai
 **Câu hỏi:** (a) một lựa chọn cho cả finding là đủ, hay phải xác nhận từng action khi có nhiều; (b) "validly cancelled" chỉ cần action ở trạng thái Cancelled hay cần thêm lý do/người duyệt hủy; (c) người cho phép và người xác minh có phải hai người khác nhau không; (d) có cần giá trị "No outstanding action" không.
 
 **Nếu trả lời khác:** `SUPERSESSION_ACTION_OPTIONS` (`config/registers.ts`) và `supersessionRecordIncomplete` (`utils/safetyFindings.ts`) [ASSUMPTION: R6-Q9].
+
+#### R6-Q47 · Tên thành phần độc quyền và checklist nhãn: các chỗ ta đọc câu trả lời (Vòng 5 câu 40) 🟡
+
+**Lộ ra 27/11/2026, khi xây câu 40.** SME: (a) năm dòng tên PI là danh sách tham chiếu có kiểm soát của công ty — R&I duy trì định danh / ánh xạ chế phẩm, Regulatory kiểm INCI / ghi nhãn thị trường, chủ thương hiệu duyệt tên thương mại; ghi ngày hiệu lực, tên / cách viết, dạng nhãn hiệu, thị trường / ngữ cảnh, quy tắc chuyển tiếp; tên đổi không áp dụng ngay, việc mới dùng quy tắc hiện hành, tồn kho / artwork theo quyết định CHG; mô tả kỹ thuật không phải INCI đã xác minh nếu chưa xác nhận; (b) xác định kiểm tra áp dụng ở Gate 6, rà soát regulatory / claims ở Gate 10, hoàn tất mọi kiểm tra trước Gate 11 Final proof; N/A có lý do + người rà soát; giữ tám nhiệm vụ gồm một kiểm tra "PI names match the approved company list" có Owner và Status; (c) danh sách chi phối cách viết tên trong claim và nội dung nhãn, giữ phiên bản danh sách đã dùng. Cách đọc của ta: (1) dataset công ty mới `pi-names` (bảng `pi_name_entries`, trang Company Reference Data, `PiNamesController`, sao chép khuôn restricted-caution): R&I sửa (`reference:pi-names|edit`), Regulatory duyệt (`pi-names|approve-regulatory`, coi là xác nhận INCI) và chủ thương hiệu duyệt (`pi-names|approve-brand`, seed cho Final Approver vì SME không nêu vai); chỉ tính khi duyệt cả hai và đang hiệu lực; sửa nội dung rút cả hai; thay đổi mục đã duyệt mở đánh giá tác động (dataset `pi-names`: R&I, Regulatory, Packaging); (2) năm tên workbook là mục **Proposed** (chỉ Honey có ngày 30/6/2026 và quy tắc chuyển tiếp); (3) năm dòng "Correct names for PI" rời checklist (migration xoá ở dự án chưa ai động tới); tám kiểm tra còn lại, dòng "Tags for Proprietary Extracts on Labels" **là** kiểm tra tên PI: hiện tên phải in cho công thức (`piNames`), không N/A khi công thức có nguyên liệu trong danh sách, máy chủ ghi `piListRevision` khi dòng chuyển sang Complete, dòng cũ đi khi mục danh sách đổi; (4) Gate 6 `sg06-label-checks-identified`: mỗi kiểm tra được chọn Status khác Not Started, N/A có `naRationale` + `naReviewer` (chính người ký); Gate 10 `sg10-label-review-regulatory`: dòng có Owner chứa Regulatory + dòng tên PI Complete (hoặc N/A đã rà soát); Gate 11 `sg11-artwork-review-complete`: mọi dòng Complete kèm liên kết bằng chứng hoặc N/A đã rà soát; (5) claim có câu chữ viết mô tả kỹ thuật thay tên thương mại được gắn cờ `piNameNote` (không chặn).
+
+**Câu hỏi:** (a) dòng Tags có phải kiểm tra tên PI hay phải thêm dòng thứ chín; (b) "xác định" ở Gate 6 và "rà soát regulatory / claims" ở Gate 10 đọc vậy có đúng; (c) ai là chủ thương hiệu / nhãn hiệu; (d) năm tên workbook có phải mục khởi đầu đúng và ai đặt ngày hiệu lực.
+
+**Nếu trả lời khác:** `utils/piNames.ts`; `utils/artworkChecklist.ts`; `registers.ts` (`artworkLabelReviewChecklist`); `pi-names.controller.ts`; `seed.ts` (grant brand) [ASSUMPTION: R6-Q47].
 
 #### R6-Q46 · Batch Formula Trace: một lô trên nhiều dòng, thế nào là trùng: các chỗ ta đọc câu trả lời (Vòng 5 câu 39) 🟡
 
@@ -2830,7 +2838,9 @@ Nếu cách đọc này đúng thì gộp ba sổ là sai lầm nặng, và câu
 
 **Nếu trả lời khác:** khôi phục giá trị vào `RM_EVIDENCE_STATUS_OPTIONS` và `defaultValue` của cột `evidenceStatus` trong `packages/shared/src/config/registers.ts` [ASSUMPTION: R5-Q80].
 
-#### R5-Q79 · Artwork / Label Review Checklist: năm dòng "Correct names for PI" và gate khoá của bảng 🟡
+#### R5-Q79 · Artwork / Label Review Checklist: năm dòng "Correct names for PI" và gate khoá của bảng ✅
+
+**Đã trả lời 05/11/2026 (Vòng 5 câu 40) và đã xây 27/11/2026 — phần dưới là lịch sử.** Năm dòng là danh sách tham chiếu công ty (R&I duy trì, Regulatory và chủ thương hiệu duyệt) rời khỏi checklist; tám kiểm tra còn lại, dòng Tags là kiểm tra tên PI; Gate 6 xác định, Gate 10 rà soát regulatory / claims, Gate 11 hoàn tất. → **R6-Q47**.
 
 **Lộ ra 27/10/2026, khi chủ dự án thấy trang Packaging Specs & Artwork Evidence thiếu bảng ARTWORK / LABEL REVIEW CHECKLIST của sheet.** Bảng có 8 dòng chuẩn (bảy mục rà soát và dòng "Tags for Proprietary Extracts on Labels") theo đúng cột của sheet, rồi 5 dòng "Correct names for PI" đặt **dưới cùng tiêu đề nhưng dùng cột khác nghĩa**: ô "Requirement" ghi tên INCI (ví dụ "Salvia microphylla water extract") và ô "Evidence link" ghi tên thương mại phải in (ví dụ "Salvotect™ (MBc Research Parks PI)"), không có Owner hay Status.
 

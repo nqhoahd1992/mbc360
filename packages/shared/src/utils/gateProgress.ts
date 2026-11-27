@@ -85,6 +85,7 @@ import { pendingPreWork } from './preWork';
 import { RELEASE_AUTHORISATION_REGISTER, marketsWithoutReleaseAuthorisation } from './releaseAuthorisation';
 import { RELEASED_LABEL_REGISTER, releasedLabelApprovalGaps } from './artworkApproval';
 import { releasedLabelChangeGaps } from './artworkChangeLinks';
+import { ARTWORK_CHECKLIST_REGISTER, artworkChecklistGaps } from './artworkChecklist';
 import { decisionSubstitutes, noClaimsVerified, registerApplicable } from './registerApplicability';
 import {
   CLAIMS_LEDGER,
@@ -1418,6 +1419,8 @@ export function evaluateReadinessCheck(
       return { evaluable: true, satisfied: releasedLabelApprovalGaps(project, market).length === 0 };
     case 'releasedLabelChangeLinks':
       return { evaluable: true, satisfied: releasedLabelChangeGaps(project, market, check.mode).length === 0 };
+    case 'artworkChecklist':
+      return { evaluable: true, satisfied: artworkChecklistGaps(project, check.stage).length === 0 };
     // Round 5 question 30: pack requirements identified and assigned (Gate 6), verified on the final artwork / dossier (Gate 10) and for release (Gate 11).
     case 'marketPackIdentified':
       return { evaluable: true, satisfied: marketPackIdentificationGaps(project, market).length === 0 };
@@ -2132,6 +2135,8 @@ function resolveCheckLink(gateId: string, check: ReadinessCheck): GateBlockerLin
     case 'releasedLabelMatchesApproval':
     case 'releasedLabelChangeLinks':
       return { href: `/registers/reg/${RELEASED_LABEL_REGISTER}` };
+    case 'artworkChecklist':
+      return { href: `/registers/reg/${ARTWORK_CHECKLIST_REGISTER}` };
     case 'marketPackIdentified':
     case 'marketPackVerified':
       return { href: `/registers/reg/${MARKET_PACK_REGISTER}` };
