@@ -128,6 +128,7 @@ export const REGISTER_APPLICABILITY: Record<string, RegisterApplicabilitySpec> =
   systemFeedback: { rule: 'Optional', note: 'Optional. System/process improvement feedback; no product gate block merely because none is submitted.', decisions: [] },
   testReportIndex: { rule: 'Conditional', note: 'Required when reports are relied on. By the gate using the reports; may be auto-generated from unique linked reports. No duplicate manual indexing.', gate: 'SG08', decisions: ['na'] },
 
+  evidenceTransferability: { rule: 'Own rules', note: 'Round 5 question 34(d): the six transferability checks of a claim and a source, confirmed by a qualified reviewer.', decisions: [], ownRecord: 'evidenceStandard' },
   // ---- Registers this application adds beyond the SME's 78: each carries its own rules (Round 5 questions 20, 22, 26, 28, 30) ----------
   registerApplicability: { rule: 'Own rules', note: 'This register: where the requirement of a register is met by reusing an approved record or recorded as not applicable.', decisions: [], ownRecord: 'self' },
   marketPackChecklist: { rule: 'Own rules', note: 'Round 5 question 30: identified and assigned at Gate 6, verified at Gates 10 and 11.', decisions: [], ownRecord: 'marketPack' },

@@ -160,7 +160,7 @@ t('Needs is closed once all three roles have signed', isRegisterFullyClosed(n1, 
 n1.registerClosures[closureKey(needsAnchor.key, nGate)] = { signOffs: [{ role: 'Review owner', ...signed }, { role: 'Co-sign', ...signed }] } as never;
 t('the default pair of roles does NOT close a page that names its own', !isRegisterFullyClosed(n1, needsAnchor));
 n1.registerClosures[closureKey(needsAnchor.key, nGate)] = { signOffs: [{ role: needsRoles[0], ...signed }] } as never;
-t('one standing signature locks the whole Needs page, members included', ['needsResearchQuestions', 'needsLiteratureSearchMethod'].every((k) => registerLocks(n1, cfg(k)).columns.size > 0));
+t('one standing signature locks the whole Needs page, members included', ['needsResearchQuestions'].every((k) => registerLocks(n1, cfg(k)).columns.size > 0));
 
 // --- Round 5 question 13: which registers are closed, by whom, and one person is one person ----------------------------------------------
 // (a) evidence used in a gate decision is closed; a register no gate reads has no close-out ceremony

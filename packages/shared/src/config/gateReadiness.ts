@@ -409,6 +409,15 @@ export type ReadinessCheck =
   // Round 5 question 30: every market with pack requirements on its Regulatory profile has them identified and assigned in the project's checklist (Gate 6).
   // Round 5 question 31: the register has entries, or a reviewed applicability decision (reuse of an approved record / not applicable) stands in for them.
   | { kind: 'registerApplicable'; register: string }
+  // Round 5 question 34: every scientific need is graded (A to E) or marked as not an efficacy / scientific assertion.
+  | { kind: 'needsGraded' }
+  // ...every claim in scope has its preliminary grade (Gate 3).
+  | { kind: 'claimsPreliminaryGraded' }
+  // ...claims carry a grade and say how their evidence applies to this product ('formula', Gate 5), the final grade from testing ('testing', Gate 8), and the final grade
+  // that authorises the claim ('label', Gate 10).
+  | { kind: 'claimsEvidenceStandard'; stage: 'formula' | 'testing' | 'label' }
+  // ...every need and claim is linked from a complete, dated search record ('coverage', Gate 5), recorded against the claim's current revision ('currency', Gate 10).
+  | { kind: 'evidenceSearchComplete'; stage: 'coverage' | 'currency' }
   | { kind: 'marketPackIdentified' }
   // ...and verified compliant on the final artwork / dossier ('final', Gate 10) and for release ('release', Gate 11); stale once the profile changes.
   | { kind: 'marketPackVerified'; stage: 'final' | 'release' }
@@ -3524,6 +3533,70 @@ for (const { register, gate } of applicabilityItemRegisters()) {
     check: { kind: 'registerApplicable', register },
   });
 }
+// Round 5 question 34: the evidence standard of Sheet 6 — a need or claim does not progress to formula or label without (a) an evidence grade, (b) a passed
+// transferability check or an explicit inference flag, and (c) a complete, dated, linked search record. Gate 2 needs the graded scientific basis of the need; Gate 3 the
+// preliminary claim grade; Gate 5 is "progress to formula"; Gate 8 updates the grade from completed testing; Gate 10 is before approval of external claims. An empty
+// claim ledger passes these (the no-claims record at Gate 3 is what says somebody looked). [ASSUMPTION: R6-Q42]
+GATE_READINESS['SG02'].push({
+  id: 'sg02-need-grades',
+  label: 'Scientific needs graded (A to E), or marked as not an efficacy / scientific assertion',
+  tier: 'Mandatory',
+  source: 'f-series',
+  assumption: 'R6-Q42',
+  check: { kind: 'needsGraded' },
+});
+GATE_READINESS['SG03'].push({
+  id: 'sg03-claim-grade',
+  label: 'Preliminary evidence grade of every claim',
+  tier: 'Mandatory',
+  source: 'f-series',
+  assumption: 'R6-Q42',
+  check: { kind: 'claimsPreliminaryGraded' },
+});
+GATE_READINESS['SG05'].push(
+  {
+    id: 'sg05-claim-grade-basis',
+    label: 'Every claim graded and its evidence shown to apply to this product (transferability checked, or an explicit inference)',
+    tier: 'Mandatory',
+    source: 'f-series',
+    assumption: 'R6-Q42',
+    check: { kind: 'claimsEvidenceStandard', stage: 'formula' },
+  },
+  {
+    id: 'sg05-search-record',
+    label: 'Every scientific need and claim linked to a complete, dated search record',
+    tier: 'Mandatory',
+    source: 'f-series',
+    assumption: 'R6-Q42',
+    check: { kind: 'evidenceSearchComplete', stage: 'coverage' },
+  },
+);
+GATE_READINESS['SG08'].push({
+  id: 'sg08-final-grade',
+  label: 'Final evidence grade updated from the completed testing',
+  tier: 'Mandatory',
+  source: 'f-series',
+  assumption: 'R6-Q42',
+  check: { kind: 'claimsEvidenceStandard', stage: 'testing' },
+});
+GATE_READINESS['SG10'].push(
+  {
+    id: 'sg10-grade-authorises',
+    label: 'Final evidence grade of every claim, and no claim authorised on hypothesis-grade evidence',
+    tier: 'Mandatory',
+    source: 'f-series',
+    assumption: 'R6-Q42',
+    check: { kind: 'claimsEvidenceStandard', stage: 'label' },
+  },
+  {
+    id: 'sg10-search-current',
+    label: 'Search record up to date for the revision of every claim',
+    tier: 'Mandatory',
+    source: 'f-series',
+    assumption: 'R6-Q42',
+    check: { kind: 'evidenceSearchComplete', stage: 'currency' },
+  },
+);
 // The Artwork / Label Review Checklist is "complete before Gate 11 Final proof release": every row that applies has its evidence link.
 GATE_READINESS['SG11'].push({
   id: 'sg11-artwork-review-complete',

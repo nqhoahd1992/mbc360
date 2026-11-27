@@ -7,6 +7,7 @@ import { DEVIATION_DISPOSITIONS, DEVIATION_ISSUE_TYPES, DEVIATION_SEVERITIES, DE
 import { CLAIM_LIBRARY_LINK_OPTIONS } from './referenceData';
 import { REVIEW_SPECS, type ReviewOwnerSpec } from './reviewers';
 import { registersWithDecisions } from './registerApplicability';
+import { BASIS_CHECKED, BASIS_DIRECT, BASIS_INFERENCE, EVIDENCE_GRADES, NEED_ASSERTION_KINDS, SEARCH_SOURCES, SEARCH_STATUSES, TRANSFER_CHECKS, TRANSFER_CONCLUSIONS, TRANSFER_RESULTS } from './evidenceStandard';
 
 // `user` = a person, picked from the app's active users (UserSelect); the
 // stored value is their displayName, exactly what these columns held as free
@@ -3191,30 +3192,59 @@ export const needsResearchQuestions: RegisterConfig = {
   ],
 };
 
+// Round 5 question 34(e): ONE project search register with several entries (topics), each linked to the need, ingredient, claim and evidence revision it supports;
+// reused across pages when it truly covers them. A topic is searched across the standard sources, each recorded as Searched or Not applicable with its reason,
+// never a blank row. A complete entry carries the question, source and coverage, the exact search string, date and person, the inclusion / exclusion criteria,
+// the screened and included counts (zero included), the results or export, the key included and contradictory evidence, the reviewer and conclusion, and the
+// identifiers of what was found (DOI, PMID, stable URL or controlled report ID). Counts alone are insufficient. The key stays 'needsLiteratureSearchMethod': it was
+// the fixed five-row Literature-Search Method of the Needs page, and the earlier rows keep their values. [ASSUMPTION: R6-Q42]
 export const needsLiteratureSearchMethod: RegisterConfig = {
   key: 'needsLiteratureSearchMethod',
-  closedWith: 'needsExecutiveBrief',
-  title: 'Literature-Search Method',
+  // Searches are added and re-confirmed up to Gate 10 (a claim's revision moves on), so the Needs page's closing signature must not lock them: each entry carries its own
+  // reviewer and conclusion instead.
+  approvalRoute: "Each entry's own reviewer and conclusion",
+  title: 'Evidence Search Register',
   sheetName: '1. Needs & Scientific Basis',
-  description: 'Record the search so it is reproducible.',
-  mode: 'fixed',
-  gate: '02',
+  description:
+    'Record each search so it is reproducible. One entry per topic and source: Searched, or Not applicable with a reason. A complete entry names the question, the exact search string, who ran it and when, what was included and excluded, the counts, the key and contradictory evidence found, and links the need or claim it supports and the sources by DOI, PMID, stable URL or report ID. Counts alone are not enough. Reuse an entry on other pages only where it truly covers them; a different question or a change of scope needs a new or updated search.',
+  listColumns: ['topic', 'database', 'sourceStatus'],
+  drawerTabs: true,
+  drawerSections: [
+    { title: 'Entry', hint: 'The question, the source, and what the search supports.', columns: ['searchId', 'topic', 'database', 'sourceStatus', 'naReason', 'ingredient', 'supports', 'supportsRevisions'] },
+    { title: 'Search', hint: 'Enough for someone else to repeat it.', columns: ['coverage', 'searchString', 'searchDate', 'searcher', 'inclusionCriteria', 'exclusionCriteria'] },
+    { title: 'Results', hint: 'Counts alone are not enough: name what was found.', columns: ['screenedCount', 'includedCount', 'resultsLink', 'keyIncluded', 'contradictory', 'sourceIds', 'qualityAssessment'] },
+    { title: 'Review', columns: ['reviewer', 'conclusion', 'recordsScreenedIncluded', 'notes'] },
+  ],
+  mode: 'register',
+  gate: '02/05/10',
   reviewOwner: REVIEW_SPECS.ri,
   columns: [
-    { key: 'database', label: 'Database', type: 'text', width: 200, editable: false },
-    { key: 'searchString', label: 'Search string', type: 'textarea', width: 240 },
+    { key: 'searchId', label: 'Search ID', type: 'text', width: 90 },
+    { key: 'topic', label: 'Question / topic', type: 'textarea', width: 220 },
+    { key: 'database', label: 'Source', type: 'select', width: 210, options: [...SEARCH_SOURCES] },
+    { key: 'sourceStatus', label: 'Searched / not applicable', type: 'select', width: 160, options: [...SEARCH_STATUSES] },
+    { key: 'naReason', label: 'Reason not applicable', type: 'textarea', width: 220 },
+    { key: 'coverage', label: 'Coverage (database, years, scope)', type: 'textarea', width: 200 },
+    { key: 'searchString', label: 'Exact search string / filters', type: 'textarea', width: 240 },
     { key: 'searchDate', label: 'Search date', type: 'date', width: 130 },
+    { key: 'searcher', label: 'Searched by', type: 'user', width: 150, selfAttest: true },
     { key: 'inclusionCriteria', label: 'Inclusion criteria', type: 'textarea', width: 200 },
     { key: 'exclusionCriteria', label: 'Exclusion criteria', type: 'textarea', width: 200 },
-    { key: 'recordsScreenedIncluded', label: 'Records screened / included', type: 'text', width: 160 },
+    { key: 'screenedCount', label: 'Records screened', type: 'number', width: 110 },
+    { key: 'includedCount', label: 'Records included (0 is a result)', type: 'number', width: 130 },
+    { key: 'resultsLink', label: 'Results / export or record link', type: 'text', width: 200 },
+    { key: 'keyIncluded', label: 'Key included evidence', type: 'textarea', width: 220 },
+    { key: 'contradictory', label: 'Contradictory or null evidence (or "none found")', type: 'textarea', width: 220 },
+    { key: 'sourceIds', label: 'Sources found: DOI, PMID, URL or report ID', type: 'textarea', width: 240 },
+    { key: 'qualityAssessment', label: 'Quality assessment (supplier / grey literature)', type: 'textarea', width: 220 },
+    { key: 'supports', label: 'Supports: Need ID(s) and Claim ID(s)', type: 'text', width: 200 },
+    { key: 'supportsRevisions', label: 'Claim revisions it was recorded against', type: 'text', width: 180, editable: false },
+    { key: 'ingredient', label: 'Ingredient (if the search is about one)', type: 'text', width: 180 },
+    { key: 'reviewer', label: 'Reviewer', type: 'user', width: 150, selfAttest: true },
+    { key: 'conclusion', label: 'Reviewer conclusion', type: 'textarea', width: 220 },
+    // Kept from the earlier fixed table (a single "x / y" text); the two counts above replace it.
+    { key: 'recordsScreenedIncluded', label: 'Records screened / included (earlier entry)', type: 'text', width: 160 },
     { key: 'notes', label: 'Notes', type: 'textarea', width: 180 },
-  ],
-  fixedRows: [
-    { database: 'PubMed' },
-    { database: 'Cochrane' },
-    { database: 'ClinicalTrials.gov' },
-    { database: 'Patent (Espacenet / Google Patents)' },
-    { database: 'Supplier / grey literature' },
   ],
 };
 
@@ -3258,6 +3288,11 @@ export const needsTechnologyTraceability: RegisterConfig = {
     { key: 'criticalAttribute', label: 'Critical attribute + target', type: 'textarea', width: 200 },
     { key: 'evidenceStatus', label: 'Evidence status', type: 'select', width: 150, options: ['Demonstrated', 'Ingredient-only', 'Gap'] },
     { key: 'reference', label: 'Reference', type: 'text', width: 150 },
+    // Round 5 question 34(b)(c): "A need's scientific premise needs a grade; a purely commercial preference can be marked 'not an efficacy / scientific assertion' with
+    // rationale." The grade is the controlled A-E one, needed at Gate 2 (and so before Gate 5, where the formula is decided). [ASSUMPTION: R6-Q42]
+    { key: 'assertionKind', label: 'Kind of statement', type: 'select', width: 230, options: [...NEED_ASSERTION_KINDS], gate: '02' },
+    { key: 'needEvidenceGrade', label: 'Evidence grade of the premise', type: 'select', width: 150, options: [...EVIDENCE_GRADES], gate: '02' },
+    { key: 'assertionRationale', label: 'Rationale (not an efficacy / scientific assertion)', type: 'textarea', width: 240, gate: '02' },
   ],
 };
 
@@ -3571,7 +3606,7 @@ export const claimEvidenceTraceability: RegisterConfig = {
       ],
     },
     { title: 'Revision', columns: ['revision', 'revisionRoute', 'revisionApprovedBy', 'revisionApprovedDate', 'revisionTechnicalApprovedBy', 'revisionTechnicalApprovedDate'] },
-    { title: 'Evidence and release', columns: ['mechanism', 'evidencePlanConfirmedBy', 'evidencePlanConfirmedDate', 'evidenceGrade', 'supportingEvidence', 'evidenceDemonstrated', 'basisSupportsWording', 'basisConfirmedBy', 'status', 'approvedByDate'] },
+    { title: 'Evidence and release', columns: ['mechanism', 'evidencePlanConfirmedBy', 'evidencePlanConfirmedDate', 'preliminaryEvidenceGrade', 'evidenceTransferBasis', 'evidenceGrade', 'supportingEvidence', 'evidenceDemonstrated', 'basisSupportsWording', 'basisConfirmedBy', 'status', 'approvedByDate'] },
   ],
   columns: [
     // Per-column gates (2026-08-11). A claim row is filled in over three gates, so
@@ -3665,7 +3700,12 @@ export const claimEvidenceTraceability: RegisterConfig = {
     { key: 'evidencePlanConfirmedDate', label: 'Evidence plan confirmed on', type: 'date', width: 150, gate: '05' },
     // Gate 08 — the evidence itself exists: a grade can be assigned and a report
     // linked only once testing has produced one.
-    { key: 'evidenceGrade', label: 'Evidence grade', type: 'select', width: 110, options: ['A', 'B', 'C', 'D', 'E'], gate: '08' },
+    // Round 5 question 34(c): the PRELIMINARY grade is recorded at Gate 3 and the final / current one at Gate 8, separately; Gate 8 cannot be the first grade if the
+    // evidence was already used at Gate 5. A claim whose grade is D or E, or that has none, is a hypothesis and cannot authorise an efficacy claim. [ASSUMPTION: R6-Q42]
+    { key: 'preliminaryEvidenceGrade', label: 'Preliminary evidence grade', type: 'select', width: 130, options: [...EVIDENCE_GRADES], gate: '03' },
+    // How the evidence applies to THIS product: a passed transferability check, or an explicit inference flag. Decided before Gate 5.
+    { key: 'evidenceTransferBasis', label: 'How the evidence applies to this product', type: 'select', width: 260, options: [BASIS_DIRECT, BASIS_CHECKED, BASIS_INFERENCE], gate: '05' },
+    { key: 'evidenceGrade', label: 'Final / current evidence grade', type: 'select', width: 130, options: [...EVIDENCE_GRADES], gate: '08' },
     { key: 'supportingEvidence', label: 'Supporting evidence / report', type: 'text', width: 200, gate: '08' },
     // Round 5 question 28(a): Gate 8 records what was ACTUALLY demonstrated, which may differ from the plan.
     { key: 'evidenceDemonstrated', label: 'What was actually demonstrated', type: 'textarea', width: 240, gate: '08' },
@@ -3951,6 +3991,43 @@ export const marketPackChecklist: RegisterConfig = {
   ],
 };
 
+// Round 5 question 34(d): the transferability of evidence to THIS product, recorded as six structured checks (same active / material identity, dose, vehicle,
+// exposure / use, endpoint, combination effects), each Pass, Fail or Unknown — or a justified N/A where a test genuinely does not apply — with its rationale and
+// evidence. The overall conclusion (Transferable, or Inference only / insufficient) is DERIVED, and a qualified reviewer confirms it. One row per claim and source.
+// [ASSUMPTION: R6-Q42]
+export const evidenceTransferability: RegisterConfig = {
+  key: 'evidenceTransferability',
+  title: 'Transferability Checks',
+  sheetName: '4. Evidence & Claim Support',
+  description:
+    'Does the evidence actually apply to THIS product? Answer the six tests for a source and a claim: Pass, Fail or Unknown, or N/A with a justification, each with its rationale and evidence. The conclusion is derived — any Fail, Unknown or missing answer makes it "Inference only / insufficient" — and a qualified reviewer confirms it. An inference is capped at Grade C and uses the controlled "designed to" wording, subject to Regulatory approval; it cannot rescue a prohibited or unsupported claim.',
+  mode: 'register',
+  gate: '05/10',
+  reviewOwner: REVIEW_SPECS.ri,
+  approvalRoute: 'The reviewer confirms each assessment in their own name',
+  drawerTabs: true,
+  drawerSections: [
+    { title: 'Source', hint: 'The claim and the source whose evidence is being tested.', columns: ['transferId', 'claimId', 'sourceRef', 'ingredient'] },
+    { title: 'Identity · dose · vehicle', columns: TRANSFER_CHECKS.slice(0, 3).flatMap((c) => [c.key + 'Result', c.key + 'Rationale', c.key + 'Evidence']) },
+    { title: 'Exposure · endpoint · combination', columns: TRANSFER_CHECKS.slice(3).flatMap((c) => [c.key + 'Result', c.key + 'Rationale', c.key + 'Evidence']) },
+    { title: 'Conclusion', hint: 'Derived from the six answers; the reviewer confirms it.', columns: ['conclusion', 'confirmedBy', 'confirmedDate'] },
+  ],
+  columns: [
+    { key: 'transferId', label: 'Check ID', type: 'text', width: 90 },
+    { key: 'claimId', label: 'Claim ID', type: 'claimRef', width: 200 },
+    { key: 'sourceRef', label: 'Source: DOI, PMID, URL or report ID', type: 'text', width: 240 },
+    { key: 'ingredient', label: 'Ingredient / material', type: 'text', width: 180 },
+    ...TRANSFER_CHECKS.flatMap((c) => [
+      { key: c.key + 'Result', label: c.label, type: 'select' as const, width: 120, options: [...TRANSFER_RESULTS] },
+      { key: c.key + 'Rationale', label: c.label + ' — rationale', type: 'textarea' as const, width: 220 },
+      { key: c.key + 'Evidence', label: c.label + ' — evidence', type: 'text' as const, width: 200 },
+    ]),
+    { key: 'conclusion', label: 'Conclusion (derived)', type: 'select', width: 200, options: [...TRANSFER_CONCLUSIONS], editable: false, computed: true },
+    { key: 'confirmedBy', label: 'Confirmed by (qualified reviewer)', type: 'user', width: 190, selfAttest: true, sensitive: true },
+    { key: 'confirmedDate', label: 'Confirmed on', type: 'date', width: 130, editable: false },
+  ],
+};
+
 // Round 5 question 31: where a person records that a register's requirement is met by an approved record they are reusing, or does not apply to this project.
 // One row per register; entries in the register itself need no decision. The rules per register are config/registerApplicability.ts. [ASSUMPTION: R6-Q39]
 const registerApplicability: RegisterConfig = {
@@ -3977,6 +4054,7 @@ const registerApplicability: RegisterConfig = {
 };
 
 export const REGISTER_CONFIGS: RegisterConfig[] = [
+  evidenceTransferability,
   registerApplicability,
   marketPackChecklist,
   deviationRecords,
@@ -4083,6 +4161,8 @@ const AUTO_ROW_IDS: Record<string, { column: string; prefix: string }> = {
   criticalSafetyFindings: { column: 'findingId', prefix: 'SF' },
   regulatoryChecklistStatus: { column: 'componentId', prefix: 'RC' },
   postMarketTrends: { column: 'trendId', prefix: 'MT' },
+  evidenceTransferability: { column: 'transferId', prefix: 'TF' },
+  needsLiteratureSearchMethod: { column: 'searchId', prefix: 'SR' },
   deviationRecords: { column: 'deviationId', prefix: 'DEV' },
   releaseAuthorisation: { column: 'authorisationId', prefix: 'RA' },
   packagingSpecsArtwork: { column: 'artworkId', prefix: 'ART' },
@@ -4649,7 +4729,7 @@ const DEPARTMENTS: RawDept[] = [
       { title: 'Needs & Scientific Basis', sheetName: '1. Needs & Scientific Basis', page: 'needs-scientific-basis', gate: '02', contains: ['needsExecutiveBrief', 'needsResearchQuestions', 'needsLiteratureSearchMethod', 'needsAnatomyExposureNotes', 'needsTechnologyTraceability'] },
       { title: 'Competitor Landscape', sheetName: '2. Competitor Landscape', page: 'competitor-landscape', gate: '03', contains: ['currentSolutionsStandardOfCare', 'competitorLandscape', 'competitorLandscapeSummary', 'competitorTestingProtocol'] },
       { title: 'Target Product & Tech Platform', sheetName: '3. Target Product & Tech', page: 'target-product-tech', gate: '05', contains: ['targetProductProfile', 'backbonePlatformTechnology'] },
-      { title: 'Evidence Plan & Claim Support', sheetName: '4. Evidence & Claim Support', page: 'evidence-claim-support', gate: '05/08', contains: ['evidencePlanProspective', 'evidenceTestProtocol', 'claimEvidenceTraceability'] },
+      { title: 'Evidence Plan & Claim Support', sheetName: '4. Evidence & Claim Support', page: 'evidence-claim-support', gate: '05/08', contains: ['evidencePlanProspective', 'evidenceTestProtocol', 'claimEvidenceTraceability', 'evidenceTransferability'] },
       'ingredientMonograph',
       { title: 'Evidence Hierarchy & Search Rules', sheetName: '6. Evidence & Search Rules', page: 'evidence-search-rules', hidden: true, contains: ['evidenceHierarchyGrades', 'evidenceSearchStandard', 'evidenceTransferabilityRules'] },
       'developmentBrief',

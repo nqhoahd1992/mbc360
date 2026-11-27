@@ -1,7 +1,7 @@
 import { Empty } from 'antd';
 import { useParams } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
-import { claimEvidenceTraceability, evidencePlanProspective, evidenceTestProtocol } from '@mbc360/shared/config/registers';
+import { claimEvidenceTraceability, evidencePlanProspective, evidenceTestProtocol, evidenceTransferability } from '@mbc360/shared/config/registers';
 import { composeReviewOwner } from '@mbc360/shared/config/reviewers';
 import { isGateRefLocked } from '@mbc360/shared/utils/gateProgress';
 import { registerClosureGateIds, registerReviewSpec } from '@mbc360/shared/utils/registerClosures';
@@ -32,6 +32,7 @@ export default function EvidenceClaimSupport() {
   const lockedPlan = isGateRefLocked(project, evidencePlanProspective.gate);
   const lockedProtocol = isGateRefLocked(project, evidenceTestProtocol.gate);
   const lockedClaims = isGateRefLocked(project, claimEvidenceTraceability.gate);
+  const lockedTransfer = isGateRefLocked(project, evidenceTransferability.gate);
 
   return (
     <div className="concept">
@@ -63,6 +64,7 @@ export default function EvidenceClaimSupport() {
         { config: evidencePlanProspective, readOnly: lockedPlan },
         { config: evidenceTestProtocol, readOnly: lockedProtocol },
         { config: claimEvidenceTraceability, readOnly: lockedClaims },
+        { config: evidenceTransferability, readOnly: lockedTransfer },
       ].map(({ config, readOnly }) => {
         const spec = registerReviewSpec(config);
         return (

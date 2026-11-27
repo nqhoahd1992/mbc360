@@ -993,3 +993,25 @@ Các bạn nói rằng Gate 4 sàng lọc mọi ứng viên nguyên liệu / th�
 **(b)** Với dòng liên quan bao bì, Gate 4 có nên yêu cầu một quyết định áp dụng ("chất này có thể đến từ bao bì — có / không / chưa biết") thay vì chỉ cho phép ghi?
 
 **(c)** Dự án đã ghi nhận không có sử dụng hay tiếp xúc ở phụ nữ có thai có được bỏ qua cả danh sách thận trọng thai kỳ ở Gate 4 như đã xây không, hay danh sách vẫn nên được xem với các thành phần như tinh dầu mà sản phẩm dùng chung có thể chứa?
+
+## Câu 42 — Chuẩn bằng chứng (thang, tính chuyển giao, nhật ký tìm kiếm): chúng tôi đọc câu trả lời có đúng không?
+
+*Ở đâu trong ứng dụng:* **Needs → Technology Traceability Matrix** (các cột mới), **Evidence Search Register** (trước là Literature-Search Method) trên trang Needs & Scientific Basis, sổ claim ở **Evidence Plan & Claim Support** (thang sơ bộ, bằng chứng áp dụng thế nào, thang cuối), sổ mới **Transferability Checks** trên trang đó, và năm mục gate mới.
+
+Các bạn nói Gate 2 cần cơ sở khoa học đã chấm thang của nhu cầu, Gate 3 cần thang claim sơ bộ và kế hoạch bằng chứng, Gate 5 là "tiến sang công thức", Gate 8 cập nhật thang từ kết quả thử nghiệm, Gate 10 là trước khi duyệt claim ra ngoài và Gate 11 xác minh bản sửa đổi cuối đã được cho phép; chuẩn áp dụng cho nhu cầu khoa học và claim (một ưu tiên thuần thương mại ghi "không phải khẳng định hiệu quả / khoa học" kèm lý do); thang sơ bộ và thang cuối ghi riêng và bằng chứng chưa đủ không thể cho phép một claim hiệu quả; tính chuyển giao là sáu kiểm tra có cấu trúc, kết luận được suy ra và do người review đủ thẩm quyền xác nhận, suy luận bị chặn ở C; và có một sổ tìm kiếm của dự án với các mục đầy đủ, có liên kết. Chúng tôi đã xây như sau:
+
+- **Nhu cầu (Gate 2).** Mỗi dòng của ma trận Needs → Technology nói đó là tiền đề khoa học / hiệu quả (khi đó cần thang A–E) hay không phải khẳng định hiệu quả / khoa học (khi đó cần lý do).
+- **Claim.** Gate 3: **thang sơ bộ** cho mọi claim trong phạm vi. Gate 5: mọi claim có thang và nêu **bằng chứng áp dụng cho sản phẩm này thế nào** — bằng chứng trực tiếp trên thành phẩm, **kiểm tra chuyển giao đã được xác nhận**, hoặc **suy luận tường minh** (suy luận không được mang thang A hay B). Gate 8: claim dựa trên một thử nghiệm hiệu năng được cập nhật **thang cuối / hiện hành** từ kết quả thử. Gate 10: mọi claim có thang cuối, và claim đánh dấu **Supported trên bằng chứng thang D hoặc E, hoặc không có thang, bị từ chối** (giả thuyết không thể cho phép một claim hiệu quả). Giả thuyết còn ở mức khám phá thì không bị chặn.
+- **Kiểm tra chuyển giao.** Một dòng cho mỗi claim và nguồn: sáu kiểm tra (cùng hoạt chất / nguyên liệu, liều, vehicle, phơi nhiễm / sử dụng, endpoint, tác động phối hợp), mỗi cái Pass, Fail, Unknown hoặc N/A có lý giải, kèm rationale và bằng chứng. Kết luận được **suy ra** — chỉ tất cả Pass hoặc N/A có lý giải mới là "Transferable", còn lại là "Inference only / insufficient" — và người giữ Technical Claims (hoặc Technical claims reviewer) xác nhận dưới tên mình; đổi nội dung đã đánh giá thì rút lại xác nhận. Claim có cơ sở "đã kiểm tra chuyển giao" cần mọi kiểm tra liên kết đã được xác nhận và chuyển giao được; nếu không, kết luận thành phẩm thang A hoặc B không thể dựa vào đó.
+- **Sổ tìm kiếm.** Một sổ cho dự án. Mỗi mục một chủ đề và một nguồn; mọi nguồn chuẩn (PubMed, Cochrane, ClinicalTrials.gov, sáng chế, nhà cung cấp / tài liệu xám) là **Searched, hoặc Not applicable kèm lý do** — không bao giờ để trống. Một mục Searched chỉ đầy đủ khi có câu hỏi, phạm vi, chuỗi tìm chính xác, ngày, người chạy, tiêu chí đưa vào / loại ra, số đếm (đưa vào bằng 0 là một kết quả), liên kết kết quả, bằng chứng chính và bằng chứng trái chiều, người review và kết luận, **các nguồn tìm thấy theo DOI, PMID, URL hoặc mã báo cáo** (chỉ số đếm là không đủ), và **Need ID / Claim ID nó hỗ trợ**; bằng chứng của nhà cung cấp / tài liệu xám còn cần đánh giá chất lượng. Gate 5: mọi nhu cầu khoa học và claim được liên kết từ một **chủ đề đầy đủ**. Gate 10: máy chủ ghi revision claim mà mỗi mục dựa vào, và tìm kiếm ghi theo revision cũ hơn phải được cập nhật hoặc xác nhận lại.
+- Các dòng cũ của Literature-Search Method giữ giá trị; chúng phải được hoàn thiện theo chuẩn mới.
+
+**(a)** Thang của claim giữ trên sổ claim (các sheet hiệu quả khác tham chiếu claim), và thang của nhu cầu trên ma trận Needs, có đúng chỗ không, hay mỗi sheet hiệu quả phải mang thang riêng?
+
+**(b)** Với nhu cầu, thang và nhật ký tìm kiếm là đủ, hay nhu cầu cũng cần kiểm tra chuyển giao?
+
+**(c)** Người giữ Technical Claims (hoặc Technical claims reviewer) có phải "người review đủ thẩm quyền" đúng cho kết luận chuyển giao không?
+
+**(d)** Claim không được đánh dấu Supported có vẫn cần thang cuối ở Gate 10 như đã xây, hay chỉ các claim thật sự đi vào tài liệu bên ngoài?
+
+**(e)** "Chủ đề là nội dung câu hỏi, và chủ đề đầy đủ khi cả năm nguồn đều có mục" có phải cách đúng để định nghĩa một bản ghi tìm kiếm, hay một chủ đề nên có thể bao phủ ít nguồn hơn theo mặc định?

@@ -663,6 +663,14 @@ function sourcesOf(check: ReadinessCheck): EvidenceSource[] {
       return [registerSource('releaseAuthorisation')];
     case 'registerApplicable':
       return [registerSource(check.register), registerSource('registerApplicability')];
+    case 'needsGraded':
+      return [registerSource('needsTechnologyTraceability')];
+    case 'claimsPreliminaryGraded':
+      return [registerSource('claimEvidenceTraceability')];
+    case 'claimsEvidenceStandard':
+      return [registerSource('claimEvidenceTraceability'), registerSource('evidenceTransferability')];
+    case 'evidenceSearchComplete':
+      return [registerSource('needsLiteratureSearchMethod'), registerSource('claimEvidenceTraceability'), registerSource('needsTechnologyTraceability')];
     case 'marketPackIdentified':
     case 'marketPackVerified':
       return [registerSource('marketPackChecklist')];

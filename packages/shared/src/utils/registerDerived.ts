@@ -5,6 +5,7 @@ import { WATCH_LIST_VERSION, matchIngredientWatchLists, watchlistMatchLines } fr
 import { REGISTER_CONFIGS } from '../config/registers';
 import { MARKET_PACK_REGISTER, deriveMarketPackRows } from './marketPack';
 import { ITERATIONS_REGISTER, deriveIterationRows } from './changeOrder';
+import { TRANSFER_REGISTER, deriveTransferRows } from './evidenceStandard';
 import { applyMarketProfileInheritance } from './referenceInheritance';
 
 // Columns and blocks the workbook computes with formulas, computed here the same way. Applied on the server when a register is
@@ -114,6 +115,8 @@ export function deriveRegisterRows(registerKey: string, rows: RegisterRow[], pro
   if (registerKey === MARKET_PACK_REGISTER) return deriveMarketPackRows(project, rows);
   // Round 5 question 32: an iteration made under a change that is not approved is marked as an unapproved trial.
   if (registerKey === ITERATIONS_REGISTER) return deriveIterationRows(project, rows);
+  // Round 5 question 34(d): the transferability conclusion is derived from the six answers, never typed.
+  if (registerKey === TRANSFER_REGISTER) return deriveTransferRows(rows);
   // The Required dossier type of a market is Regulatory's, from its market profile (SW-59): derived, so the register can never disagree with it.
   if (registerKey === 'regulatoryChecklistStatus') {
     const cfg = REGISTER_CONFIGS.find((c) => c.key === registerKey);

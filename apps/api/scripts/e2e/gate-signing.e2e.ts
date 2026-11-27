@@ -2261,6 +2261,64 @@ export async function run(base: string, db: Client): Promise<number> {
   pj = await project();
   t('...and the project carries it with the other roles', pj.project.identity.reviewers?.['project-owner'] === (await fnRow('project-owner'))?.name && !!(await fnRow('project-owner'))?.userId, short(pj.project.identity.reviewers));
 
+  // ---- Round 5 question 34: the evidence standard — search entries and transferability checks
+  console.log('\n--- Evidence standard: search register and transferability checks (Round 5 question 34)');
+  {
+    const meName = (await api('admin', 'GET', '/auth/me')).json?.displayName as string;
+    const adminId = sessions['admin'].id as string;
+    const putSearch = async (rows: any[]) => api('admin', 'PUT', `/projects/${PROJECT}/registers/needsLiteratureSearchMethod`, { rows, expectedVersion: await version() });
+    const putTransfer = async (rows: any[]) => api('admin', 'PUT', `/projects/${PROJECT}/registers/evidenceTransferability`, { rows, expectedVersion: await version() });
+    const regRows = async (key: string) => ((await project()).project.registers[key] ?? []) as any[];
+    const origSearchDb = (await db.query(`SELECT id, "rowOrder", data FROM register_rows WHERE "projectId" = $1 AND "registerKey" = 'needsLiteratureSearchMethod' ORDER BY "rowOrder"`, [PROJECT])).rows;
+    const entry = { topic: 'Nipple soothing', database: 'PubMed', sourceStatus: 'Not applicable', naReason: 'e2e: no clinical question' };
+    r = await putSearch([{ ...entry, supports: 'CLM-NOPE' }]);
+    t('a search entry that names an id the project does not have is refused (400)', r.status === 400 && /not a Need ID or Claim ID/.test(JSON.stringify(r.json)), `${r.status} ${short(r.json)}`);
+    r = await putSearch([{ ...entry, supportsRevisions: 'forged r9' }]);
+
+    const saved = (await regRows('needsLiteratureSearchMethod'))[0];
+    t('an entry is saved with a generated Search ID, and a forged claim-revision stamp is discarded', r.status < 300 && /^SR-\d+/.test(String(saved?.searchId)) && saved?.supportsRevisions === '', `${r.status} ${short(saved)}`);
+    r = await putSearch([]);
+    // Put the seeded rows back exactly as they were (a save would stamp Search IDs on them and make the Gate 5 signature stale).
+    await db.query(`DELETE FROM register_rows WHERE "projectId" = $1 AND "registerKey" = 'needsLiteratureSearchMethod'`, [PROJECT]);
+    for (const o of origSearchDb) await db.query(`INSERT INTO register_rows (id, "projectId", "registerKey", "rowOrder", data, "updatedAt") VALUES ($1, $2, 'needsLiteratureSearchMethod', $3, $4, now())`, [o.id, PROJECT, o.rowOrder, JSON.stringify(o.data)]);
+    t('the test search entry is removed again and the seeded rows are back', r.status < 300, `${r.status} ${short(r.json)}`);
+
+    const checks = ['identity', 'dose', 'vehicle', 'exposure', 'endpoint', 'combination'];
+    const passes = Object.fromEntries(checks.flatMap((k) => [[k + 'Result', 'Pass'], [k + 'Rationale', 'same material'], [k + 'Evidence', 'CoA 12']]));
+    r = await putTransfer([{ sourceRef: 'doi:10.1/e2e', ...passes, doseResult: 'Fail' }]);
+    let row = (await regRows('evidenceTransferability'))[0];
+    t('a transferability check is saved and its conclusion is derived: a failed test makes it inference only', r.status < 300 && /^TF-\d+/.test(String(row?.transferId)) && row?.conclusion === 'Inference only / insufficient', `${r.status} ${short(row)}`);
+    r = await putTransfer([{ transferId: row.transferId, sourceRef: 'doi:10.1/e2e', ...passes, conclusion: 'Transferable' }]);
+    row = (await regRows('evidenceTransferability'))[0];
+    t('...all six passing makes it Transferable, whatever the request said', r.status < 300 && row?.conclusion === 'Transferable', short(row));
+
+    const holder = (await db.query(`SELECT name, "userId" FROM project_reviewers WHERE "projectId" = $1 AND "roleKey" = 'technical-claims'`, [PROJECT])).rows[0];
+    const holder2 = (await db.query(`SELECT name, "userId" FROM project_reviewers WHERE "projectId" = $1 AND "roleKey" = 'technical-claims-reviewer'`, [PROJECT])).rows[0];
+    const confirmRow = { transferId: row.transferId, sourceRef: 'doi:10.1/e2e', ...passes, confirmedBy: meName };
+    const adminHolds = holder?.userId === adminId || holder2?.userId === adminId;
+    if (!adminHolds) {
+      r = await putTransfer([confirmRow]);
+      t('somebody who does not hold Technical Claims cannot confirm a transferability check (403)', r.status === 403, `${r.status} ${short(r.json)}`);
+      r = await api('admin', 'PUT', `/projects/${PROJECT}/function-assignees`, { assignments: [{ roleKey: 'technical-claims', userId: adminId }], expectedVersion: await version() });
+      t('the Lead assigns Technical Claims to the account', r.status < 300, `${r.status} ${short(r.json)}`);
+    }
+    r = await putTransfer([confirmRow]);
+    row = (await regRows('evidenceTransferability'))[0];
+    t('the holder confirms it in their own name, and the date is the server\'s', r.status < 300 && row?.confirmedBy === meName && /^\d{4}-\d{2}-\d{2}$/.test(String(row?.confirmedDate)), `${r.status} ${short(row)}`);
+    r = await putTransfer([{ ...confirmRow, transferId: row.transferId, doseResult: 'Fail', confirmedDate: row.confirmedDate }]);
+    row = (await regRows('evidenceTransferability'))[0];
+    t('changing what was assessed withdraws the confirmation', r.status < 300 && (row?.confirmedBy ?? '') === '', `${r.status} ${short(row)}`);
+    r = await putTransfer([]);
+    t('the test checks are removed again', r.status < 300, `${r.status} ${short(r.json)}`);
+    if (!adminHolds) {
+      if (holder) await db.query(`UPDATE project_reviewers SET name = $2, "userId" = $3 WHERE "projectId" = $1 AND "roleKey" = 'technical-claims'`, [PROJECT, holder.name, holder.userId]);
+      else await db.query(`DELETE FROM project_reviewers WHERE "projectId" = $1 AND "roleKey" = 'technical-claims'`, [PROJECT]);
+    }
+  }
+
+  // Saving these two registers while the project stands at Gate 7 briefly made Gate 2 and Gate 5 stale and marked the saves as pre-work of Phase 2; put the run back as it was.
+  await db.query(`DELETE FROM pre_work_entries WHERE "projectId" = $1 AND phase = 2 AND key IN ('needsLiteratureSearchMethod', 'evidenceTransferability')`, [PROJECT]);
+
   // ---- Round 5 question 31: register applicability decisions (run while the project is still open: the register locks once every gate has passed)
   console.log('\n--- Register applicability decisions (Round 5 question 31)');
   {

@@ -85,6 +85,18 @@ import { pendingPreWork } from './preWork';
 import { RELEASE_AUTHORISATION_REGISTER, marketsWithoutReleaseAuthorisation } from './releaseAuthorisation';
 import { RELEASED_LABEL_REGISTER, releasedLabelApprovalGaps } from './artworkApproval';
 import { decisionSubstitutes, noClaimsVerified, registerApplicable } from './registerApplicability';
+import {
+  CLAIMS_LEDGER,
+  NEEDS_REGISTER,
+  SEARCH_REGISTER,
+  claimFinalGradeGapsAtTesting,
+  claimFormulaGaps,
+  claimLabelGaps,
+  claimPreliminaryGradeGaps,
+  needGradeGaps,
+  searchCoverageGaps,
+  searchRevisionGaps,
+} from './evidenceStandard';
 import { MARKET_PACK_REGISTER, marketPackComplianceGaps, marketPackIdentificationGaps, marketPackTrigger } from './marketPack';
 import { DEVIATION_REGISTER, deviationsAwaitingReview, unresolvedBlockingDeviations, unresolvedCriticalDeviations } from './deviations';
 import { PHASE_CONFIGS, PRODUCT_FORM_UNDER_EVALUATION } from '../config/phases';
@@ -1523,6 +1535,17 @@ export function evaluateReadinessCheck(
     }
     case 'registerApplicable':
       return { evaluable: true, satisfied: registerApplicable(project, check.register) };
+    // Round 5 question 34: the evidence standard. The failures are listed by the same functions the server and the screen use.
+    case 'needsGraded':
+      return { evaluable: true, satisfied: needGradeGaps(project).length === 0 };
+    case 'claimsPreliminaryGraded':
+      return { evaluable: true, satisfied: claimPreliminaryGradeGaps(project).length === 0 };
+    case 'claimsEvidenceStandard': {
+      const gaps = check.stage === 'formula' ? claimFormulaGaps(project) : check.stage === 'testing' ? claimFinalGradeGapsAtTesting(project) : claimLabelGaps(project);
+      return { evaluable: true, satisfied: gaps.length === 0 };
+    }
+    case 'evidenceSearchComplete':
+      return { evaluable: true, satisfied: (check.stage === 'coverage' ? searchCoverageGaps(project) : searchRevisionGaps(project)).length === 0 };
     case 'bomHasLines':
       return { evaluable: true, satisfied: project.bom.length > 0 };
     case 'bomIdentityComplete':
@@ -2108,6 +2131,13 @@ function resolveCheckLink(gateId: string, check: ReadinessCheck): GateBlockerLin
     case 'marketPackIdentified':
     case 'marketPackVerified':
       return { href: `/registers/reg/${MARKET_PACK_REGISTER}` };
+    case 'needsGraded':
+      return { href: `/registers/reg/${NEEDS_REGISTER}` };
+    case 'claimsPreliminaryGraded':
+    case 'claimsEvidenceStandard':
+      return { href: `/registers/reg/${CLAIMS_LEDGER}` };
+    case 'evidenceSearchComplete':
+      return { href: `/registers/reg/${SEARCH_REGISTER}` };
     case 'noUnresolvedDeviation':
     case 'deviationsReviewed':
     case 'noCriticalDeviation':
@@ -2233,6 +2263,20 @@ function describeReadinessCheck(check: ReadinessCheck): string | undefined {
       return `Complete or mark N/A every row in "${requirementSectionTitle(check.section)}"`;
     case 'registerHasRows':
       return `Add at least one row to "${registerTitle(check.register)}"`;
+    case 'needsGraded':
+      return 'Grade every scientific need (A to E), or mark it as not an efficacy / scientific assertion with its rationale';
+    case 'claimsPreliminaryGraded':
+      return 'Give every claim its preliminary evidence grade (A to E)';
+    case 'claimsEvidenceStandard':
+      return check.stage === 'formula'
+        ? 'Grade every claim and show how its evidence applies to this product (a confirmed transferability check, or an explicit inference capped at Grade C)'
+        : check.stage === 'testing'
+          ? 'Update the evidence grade of each claim that rests on a performance test from the completed testing'
+          : 'Give every claim its final evidence grade; a claim on Grade D or E evidence, or with none, cannot be Supported';
+    case 'evidenceSearchComplete':
+      return check.stage === 'coverage'
+        ? 'Link every scientific need and claim to a complete, dated search record (every standard source Searched, or Not applicable with a reason)'
+        : 'Update or re-confirm the search record of each claim whose revision has moved on';
     case 'registerApplicable':
       return `Add entries to "${registerTitle(check.register)}", or record a reviewed decision on that page: the approved record being reused, or why it does not apply`;
     case 'registerColumnFilled': {

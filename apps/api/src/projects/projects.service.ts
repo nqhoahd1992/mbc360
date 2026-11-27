@@ -111,6 +111,16 @@ import { GATE_READINESS, type ReadinessCheck } from '@mbc360/shared/config/gateR
 import { bypassable } from './dev-flags';
 import { stampArtworkClaimRevisions } from '@mbc360/shared/utils/artworkApproval';
 import { stampMarketPackRevisions } from '@mbc360/shared/utils/marketPack';
+import {
+  SEARCH_REGISTER,
+  TRANSFER_REGISTER,
+  TRANSFER_REVIEW_FUNCTION_KEYS,
+  clearStaleTransferConfirmations,
+  newlyConfirmedTransfers,
+  searchSupportProblems,
+  stampSearchRevisions,
+  stampTransferConfirmations,
+} from '@mbc360/shared/utils/evidenceStandard';
 import { iterationTrialProblems, retrospectiveProblems, retrospectiveReviewProblems, versionChangeProblems, formulaIsControlled, RETROSPECTIVE_PRESERVED_FIELDS } from '@mbc360/shared/utils/changeOrder';
 import { applicabilityRegisterProblems, stampApplicabilityDecisions } from '@mbc360/shared/utils/registerApplicability';
 import {
@@ -3190,6 +3200,29 @@ export class ProjectsService {
       if (registerKey === 'productDevelopmentIterations') {
         const trialProblems = iterationTrialProblems(project, rows);
         if (trialProblems.length > 0) throw new BadRequestException(listMessage('These iterations cannot be saved:', trialProblems));
+      }
+      // Round 5 question 34(e): a search entry names Need IDs and Claim IDs that exist, and the claim revisions it stood on are written here, never typed. [ASSUMPTION: R6-Q42]
+      if (registerKey === SEARCH_REGISTER) {
+        const unknown = searchSupportProblems(project, rows);
+        if (unknown.length > 0) throw new BadRequestException(listMessage('These search entries link to something this project does not have:', unknown));
+        rows = stampSearchRevisions(project, project.registers[registerKey] ?? [], rows);
+      }
+      // Round 5 question 34(d): a transferability assessment is confirmed by a qualified reviewer — the holder of Technical Claims, or the Technical claims reviewer — in
+      // their own name; changing what was assessed withdraws that confirmation; the date is the server's. [ASSUMPTION: R6-Q42]
+      if (registerKey === TRANSFER_REGISTER) {
+        const committedRows = project.registers[registerKey] ?? [];
+        rows = clearStaleTransferConfirmations(committedRows, rows);
+        const holders = TRANSFER_REVIEW_FUNCTION_KEYS.map((k) => (project.identity.reviewers[k] ?? '').trim().toLowerCase()).filter(Boolean);
+        const mine = user.displayName.trim().toLowerCase();
+        const notQualified = newlyConfirmedTransfers(committedRows, rows).filter(() => !holders.includes(mine));
+        if (notQualified.length > 0) {
+          throw new ForbiddenException(
+            holders.length === 0
+              ? 'Nobody holds Technical Claims or Technical claims reviewer on this project yet, so no transferability check can be confirmed (the project Lead assigns one in Project team)'
+              : 'A transferability check is confirmed by the person who holds Technical Claims or Technical claims reviewer on this project',
+          );
+        }
+        rows = stampTransferConfirmations(committedRows, rows, new Date().toISOString().slice(0, 10));
       }
       if (registerKey === 'marketPackChecklist') {
         rows = stampMarketPackRevisions(project, project.registers[registerKey] ?? [], rows);

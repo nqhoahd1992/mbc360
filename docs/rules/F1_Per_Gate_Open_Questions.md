@@ -1428,7 +1428,7 @@ Lọt lưới vì sweep **S4** chỉ soi item `source: 'dev-decision'` đang **c
 | ✅ R5-Q65 · R6-Q39 | **31** (đã trả lời 05/11, xây 26/11/2026; R6-Q39 hỏi lại các chỗ ta đọc) | Sổ nào được để trống / phải có dòng (bảng 78 sổ) |
 | ✅ R5-Q66 · R6-Q40 | **32** (đã trả lời 05/11, xây 26/11/2026; R6-Q40 hỏi lại các chỗ ta đọc) | Change Control mở trước hay sau khi thay đổi xảy ra |
 | ✅ R5-Q68 · R6-Q41 | **33** (đã trả lời 05/11, xây 27/11/2026; R6-Q41 hỏi lại các chỗ ta đọc) | Dòng watch-list thuộc phạm vi gate nào theo Linked gate |
-| R5-Q71 · R5-Q72 · R5-Q73 | **34(a) · (b)(c)(d) · (e)** | Chuẩn bằng chứng Sheet 6: gate "đi tiếp" · Grade và transferability · hồ sơ tìm tài liệu |
+| ✅ R5-Q71 · R5-Q72 · R5-Q73 · R6-Q42 | **34** (đã trả lời 05/11, xây 27/11/2026; R6-Q42 hỏi lại các chỗ ta đọc) | Chuẩn bằng chứng Sheet 6: gate "đi tiếp" · Grade và transferability · hồ sơ tìm tài liệu |
 | ✅ R5-Q33 | — (SW-39) | Đóng gap Critical/High đã giải quyết — đã quyết: trạng thái Resolved |
 | R5-Q55 | **35** | Stage status phải Complete trước chữ ký Proceed |
 | R5-Q59 (R5-Q57 và ✅ R5-Q58 đã quyết SW-41, SW-40) | **36** | Next Action sau khi gate qua: thêm mới (SW-41) · thực hiện điều kiện không ký lại · ai được xoá |
@@ -1747,6 +1747,14 @@ Cách 1 sạch hơn về mô hình (máy tìm ra, người phán định — hai
 **Câu hỏi:** (a) một lựa chọn cho cả finding là đủ, hay phải xác nhận từng action khi có nhiều; (b) "validly cancelled" chỉ cần action ở trạng thái Cancelled hay cần thêm lý do/người duyệt hủy; (c) người cho phép và người xác minh có phải hai người khác nhau không; (d) có cần giá trị "No outstanding action" không.
 
 **Nếu trả lời khác:** `SUPERSESSION_ACTION_OPTIONS` (`config/registers.ts`) và `supersessionRecordIncomplete` (`utils/safetyFindings.ts`) [ASSUMPTION: R6-Q9].
+
+#### R6-Q42 · Chuẩn bằng chứng (thang, tính chuyển giao, nhật ký tìm kiếm): các chỗ ta đọc câu trả lời (Vòng 5 câu 34) 🟡
+
+**Lộ ra 27/11/2026, khi xây câu 34.** SME: (a) Gate 2 cơ sở khoa học đã chấm thang của nhu cầu; Gate 3 thang sơ bộ + kế hoạch bằng chứng; Gate 5 "tiến sang công thức"; Gate 8 cập nhật thang; Gate 10 trước khi duyệt claim ngoài; Gate 11 xác minh bản cuối; giả thuyết có thể còn khám phá nhưng không hiện như hiệu quả đã chứng minh; (b) áp dụng cho nhu cầu khoa học và claim trên Sheet 1–5, Mechanism & Claims Map, Efficacy Assurance/Study Plan, Functional Efficacy, Clinical/Human, Claim→Evidence, SKU Claims/PIF, Twinkle 5, HCP answer; ưu tiên thuần thương mại ghi "không phải khẳng định hiệu quả/khoa học" + lý do; hồ sơ hành chính (chứng nhận, stock log) chỉ kiểm hiệu lực; (c) thang A–E tại gate dựa vào khẳng định; sơ bộ và cuối ghi riêng; Gate 8 không được là lần đầu nếu đã dùng ở Gate 5; không đủ = giả thuyết, không cho phép claim hiệu quả; (d) sáu kiểm tra Pass/Fail/Unknown hoặc N/A có lý giải + rationale + bằng chứng, kết luận suy ra, người review đủ thẩm quyền xác nhận, mismatch/unknown chặn kết luận thành phẩm A/B và chặn ở C; "designed to" subject to Regulatory; (e1) một sổ tìm kiếm cho dự án, liên kết nhu cầu/thành phần/claim/revision; (e2) bản ghi đầy đủ gồm 10 mục + liên kết Need/Claim ID và nguồn (DOI/PMID/URL/mã báo cáo); (e3) mỗi nguồn chuẩn Searched hoặc N/A kèm lý do, không để trống dòng; supplier-only cần cơ sở và đánh giá chất lượng; không tìm thấy là một kết quả. Cách đọc của ta (`utils/evidenceStandard.ts`, `config/evidenceStandard.ts`): (1) thang của NHU CẦU ở ma trận Needs → Technology (`assertionKind`, `needEvidenceGrade`, `assertionRationale`, gate 02), thang của CLAIM ở sổ claim (`preliminaryEvidenceGrade` gate 03, `evidenceTransferBasis` gate 05, `evidenceGrade` = cuối/hiện hành, gate 08); các sheet hiệu quả khác tham chiếu claim nên thừa hưởng, không mang thang riêng; (2) tính chuyển giao áp dụng cho claim, không cho nhu cầu (nhu cầu chỉ cần thang + bản ghi tìm kiếm); (3) "người review đủ thẩm quyền" = người giữ `technical-claims` hoặc `technical-claims-reviewer` trên dự án, xác nhận dưới tên mình (`confirmedBy` selfAttest, ngày do server ghi, đổi nội dung đã đánh giá thì rút xác nhận); (4) kết luận chuyển giao suy ra (`deriveTransferConclusion`): tất cả Pass hoặc N/A có lý giải = Transferable, còn lại Inference only / insufficient; (5) cơ sở của claim: trực tiếp trên thành phẩm / đã kiểm tra chuyển giao (cần ≥1 kiểm tra đã xác nhận và mọi kiểm tra liên kết đều Transferable) / suy luận tường minh (không được A hoặc B); (6) claim đánh dấu Supported trên D, E hoặc không có thang bị từ chối ở mọi gate dùng nó; claim còn khám phá không bị chặn; (7) sổ tìm kiếm = `needsLiteratureSearchMethod` chuyển từ fixed 5 dòng sang sổ tự do (dòng cũ giữ giá trị, phải bổ sung cho đủ theo chuẩn mới); một chủ đề = các dòng cùng nội dung câu hỏi và hoàn tất khi đủ 5 nguồn chuẩn, mỗi dòng đầy đủ; Gate 5 mọi nhu cầu khoa học và claim phải được liên kết từ chủ đề hoàn tất; `supports` chỉ nhận Need ID / Claim ID có thật (server từ chối); server ghi `supportsRevisions`, Gate 10 đòi revision hiện hành của claim có trong bản ghi tìm kiếm; sổ này không có nghi thức ký đóng (`approvalRoute`), vì đã có reviewer và kết luận từng dòng và không được khoá bởi chữ ký đóng trang Needs. Các mục gate: `sg02-need-grades`, `sg03-claim-grade`, `sg05-claim-grade-basis`, `sg05-search-record`, `sg08-final-grade`, `sg10-grade-authorises`, `sg10-search-current` (nguồn `f-series`). Dự án có sẵn: dòng cũ của Literature-Search Method (5 dòng seed) nay tính là "đã nhập" ở mục áp dụng sổ của câu 31 vì cột `database` sửa được; chưa xử lý (chỉ ảnh hưởng dự án tạo trước).
+
+**Câu hỏi:** (a) thang claim trên sổ claim, thang nhu cầu trên ma trận Needs, các sheet khác tham chiếu; (b) nhu cầu có cần chuyển giao không; (c) "người review đủ thẩm quyền" là Technical Claims; (d) claim không Supported có vẫn cần thang cuối ở Gate 10; (e) định nghĩa chủ đề và đủ 5 nguồn.
+
+**Nếu trả lời khác:** `utils/evidenceStandard.ts`; `config/registers.ts` (`needsTechnologyTraceability`, `claimEvidenceTraceability`, `needsLiteratureSearchMethod`, `evidenceTransferability`); `config/gateReadiness.ts` (khối cuối file); `gateProgress.ts` (`needsGraded`, `claimsPreliminaryGraded`, `claimsEvidenceStandard`, `evidenceSearchComplete`); `projects.service.ts` (`setRegisterRows`) [ASSUMPTION: R6-Q42].
 
 #### R6-Q41 · Sàng lọc watch-list ở Gate 4: các chỗ ta đọc câu trả lời (Vòng 5 câu 33) 🟡
 
@@ -2858,7 +2866,9 @@ Nếu cách đọc này đúng thì gộp ba sổ là sai lầm nặng, và câu
 
 **Nếu trả lời khác:** sửa bảng `OWNER_FUNCTION_ROLES` trong `packages/shared/src/config/reviewers.ts` [ASSUMPTION: R5-Q74].
 
-#### R5-Q73 · Điều kiện (c) của chuẩn bằng chứng — hồ sơ tìm tài liệu "đầy đủ, có ngày, có link": nằm ở trang nào, và thế nào là đầy đủ 🔴
+#### R5-Q73 · Điều kiện (c) của chuẩn bằng chứng — hồ sơ tìm tài liệu "đầy đủ, có ngày, có link": nằm ở trang nào, và thế nào là đầy đủ ✅
+
+**Đã trả lời 05/11/2026 (Vòng 5 câu 34) và đã xây 27/11/2026 — phần dưới là lịch sử.** → **R6-Q42**.
 
 **Lộ ra 19/10/2026, khi chuyển Sheet 6 thành trang tham chiếu và hỏi câu quy tắc của nó đang được thực thi bằng cách nào** (xem R5-Q71). Hiện chỉ trang Needs & Scientific Basis có bảng Literature-Search Method (5 hàng cố định: PubMed, Cochrane, ClinicalTrials.gov, Patent, Supplier / grey literature; các cột chuỗi tìm, ngày tìm, tiêu chí gồm/loại, số bản ghi, ghi chú). Competitor Landscape, Target Product & Tech, Evidence Plan & Claim Support và Ingredient Monograph **không có** bảng tìm tài liệu nào. Không mục readiness nào đọc bảng của Needs, nên điều kiện (c) **chưa bị kiểm tra ở đâu**.
 
@@ -2868,7 +2878,9 @@ Nếu cách đọc này đúng thì gộp ba sổ là sai lầm nặng, và câu
 
 **Nếu trả lời khác:** thêm (hoặc nối) bảng tìm tài liệu vào các trang chưa có và một mục readiness đọc nó ở `packages/shared/src/config/gateReadiness.ts`; bảng hiện có là `needsLiteratureSearchMethod` trong `packages/shared/src/config/registers.ts` [ASSUMPTION: R5-Q73].
 
-#### R5-Q72 · Điều kiện (a) và (b) của chuẩn bằng chứng — Grade và kiểm tra transferability: ghi ở đâu, và "suy luận thì tối đa Grade C" có do phần mềm chặn không 🔴
+#### R5-Q72 · Điều kiện (a) và (b) của chuẩn bằng chứng — Grade và kiểm tra transferability: ghi ở đâu, và "suy luận thì tối đa Grade C" có do phần mềm chặn không ✅
+
+**Đã trả lời 05/11/2026 (Vòng 5 câu 34) và đã xây 27/11/2026 — phần dưới là lịch sử.** → **R6-Q42**.
 
 **Lộ ra 19/10/2026** (cùng lượt với R5-Q71, Q73). (a) Sổ claim có cột Evidence grade (chọn A–E) ở Gate 08, nhưng **không có mục readiness nào đọc nó**; các bảng claim khác chỉ có cột Evidence level là ô chữ tự do. (b) **Không có trường nào** ghi kết quả 6 phép thử transferability hay cờ "suy luận"; gần nhất là ô chữ tự do "Inference vs proof" ở Ingredient Monograph. Câu quy tắc của workbook còn nói: nếu BẤT KỲ phép thử nào trượt, claim là suy luận, **tối đa Grade C**, và chỉ được dùng cách nói "designed to".
 
@@ -2878,7 +2890,9 @@ Nếu cách đọc này đúng thì gộp ba sổ là sai lầm nặng, và câu
 
 **Nếu trả lời khác:** thêm cột transferability vào sổ claim và mục readiness đọc `evidenceGrade` trong `packages/shared/src/config/registers.ts` (`claimEvidenceTraceability`) và `packages/shared/src/config/gateReadiness.ts`; kiểm tra "suy luận ⇒ tối đa C" thuộc `packages/shared/src/utils/claimEvidence.ts` [ASSUMPTION: R5-Q72].
 
-#### R5-Q71 · Câu quy tắc của Sheet 6 "No need or claim may progress to formula or label without (a) Grade, (b) transferability, (c) search record" — điểm "đi tiếp" là gate nào, áp cho sheet nào 🔴
+#### R5-Q71 · Câu quy tắc của Sheet 6 "No need or claim may progress to formula or label without (a) Grade, (b) transferability, (c) search record" — điểm "đi tiếp" là gate nào, áp cho sheet nào ✅
+
+**Đã trả lời 05/11/2026 (Vòng 5 câu 34) và đã xây 27/11/2026 — phần dưới là lịch sử.** → **R6-Q42**.
 
 **Lộ ra 19/10/2026, khi chủ dự án hỏi câu quy tắc đó được thực thi thủ công hay bằng phần mềm** (ô A36 của sheet "6. Evidence & Search Rules"). Câu do chuyên gia soạn nên quy tắc là đã xác nhận; cách thực thi thì chưa. Hiện **hoàn toàn thủ công**: ba bảng của Sheet 6 là trang tham chiếu ẩn khỏi menu (liên kết từ Sheets 1–5), và không có mục readiness nào đọc Grade, transferability hay hồ sơ tìm tài liệu (R5-Q72, Q73).
 
