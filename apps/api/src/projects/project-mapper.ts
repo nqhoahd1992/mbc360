@@ -223,6 +223,8 @@ function toGateRecord(g: ProjectWithAll['gates'][number]): GateRecord {
   };
 }
 
+const PHASE_SIGN_OFF_ORDER: string[] = ['Prepared by', 'Reviewed by', 'Approved by'];
+
 function toSignOff(s: ProjectWithAll['phaseClosures'][number]['signOffs'][number]): SignOff {
   return {
     role: s.role as SignOff['role'],
@@ -589,7 +591,9 @@ function toProjectDataRaw(
     phaseClosures[closure.phase] = {
       evidenceSummary: opt(closure.evidenceSummary),
       keyLinks: Object.fromEntries(closure.keyLinks.map((l) => [l.label, l.url])),
-      signOffs: closure.signOffs.map(toSignOff),
+      // Prepared, Reviewed, Approved — the order the signatures must be given in. The rows come back in whatever order the database stores them,
+      // which changes once a row has been updated (a phase showed Reviewed first, then "waiting for Reviewed to be signed first" under Prepared).
+      signOffs: [...closure.signOffs].sort((a, b) => PHASE_SIGN_OFF_ORDER.indexOf(a.role) - PHASE_SIGN_OFF_ORDER.indexOf(b.role)).map(toSignOff),
       angles: closure.angles.map((a) => ({
         angle: a.angle,
         ynna: a.ynna as 'Y' | 'N' | 'NA',
