@@ -12,6 +12,19 @@ export interface CosmetriStatus {
   connectedAt?: string;
   lastRefreshedAt?: string | null;
   lastRefreshError?: string | null;
+  // `connected` only says a token pair was once saved. `usable` is false once the access token has expired and the last refresh failed: every
+  // picker then returns nothing, which looks like an empty catalogue. `problem` says so in words, for the pickers' notices.
+  usable?: boolean;
+  problem?: string;
+}
+
+function withHealth(s: CosmetriStatus): CosmetriStatus {
+  if (!s.connected) return { ...s, usable: false, problem: 'Cosmetri is not connected — connect it on the Integrations page.' };
+  const expired = !!s.accessTokenExpiresAt && Date.parse(s.accessTokenExpiresAt) < Date.now();
+  if (s.lastRefreshError && expired) {
+    return { ...s, usable: false, problem: 'The Cosmetri token has expired and could not be renewed — an administrator reconnects it on the Integrations page.' };
+  }
+  return { ...s, usable: true };
 }
 
 export function useCosmetriStatus() {
@@ -22,7 +35,7 @@ export function useCosmetriStatus() {
     setLoading(true);
     try {
       const res = await fetch('/api/integrations/cosmetri/status');
-      setStatus(res.ok ? await res.json() : { connected: false });
+      setStatus(withHealth(res.ok ? await res.json() : { connected: false }));
     } finally {
       setLoading(false);
     }

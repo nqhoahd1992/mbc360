@@ -66,7 +66,8 @@ export default function AdminRmRisk() {
   const overlay = useAppStore((s) => s.rmRisk);
   const loadRmRisk = useAppStore((s) => s.loadRmRisk);
   const grants = useAppStore((s) => s.permissionGrid?.grants ?? EMPTY_GRANTS);
-  const connected = useCosmetriStatus().status.connected;
+  const cosmetriStatus = useCosmetriStatus().status;
+  const connected = !!cosmetriStatus.usable;
   const [saving, setSaving] = useState(false);
   const [signal, setSignal] = useState<ChangeSignal>(emptySignal);
   const [catalogue, setCatalogue] = useState<CosmetriRawMaterialSummary[]>([]);
@@ -143,7 +144,10 @@ export default function AdminRmRisk() {
   };
 
   const byCode = useMemo(() => new Map(committed.map((r) => [r.rmCode, r])), [committed]);
+  // A first classification that carries no risk flag changes nothing for any project (it can only unblock Gate 4's screening), so it is not asked to say how
+  // critical it is or when projects must review it. A classification with flags, or a change to an existing one, is. [ASSUMPTION: R6-Q52]
   const changedRows = draft.filter((d) => JSON.stringify({ ...d, isNew: undefined }) !== JSON.stringify(byCode.get(d.rmCode)));
+  const needsSignal = changedRows.some((r) => !(r.isNew && r.flags.length === 0));
 
   // One request per changed row: the endpoint is an upsert keyed by rmCode and each
   // write gets its own revision, so batching would collapse several distinct
@@ -249,8 +253,8 @@ export default function AdminRmRisk() {
       </header>
 
       {canEdit && !connected && (
-        <Notice tone="warn" title="Cosmetri is not connected" action={<Link to="/integrations">Open Integrations</Link>}>
-          You can edit the materials already here, but adding one needs the Cosmetri raw-material catalogue.
+        <Notice tone="warn" title={cosmetriStatus.connected ? 'Cosmetri is not working' : 'Cosmetri is not connected'} action={<Link to="/integrations">Open Integrations</Link>}>
+          {cosmetriStatus.problem} You can edit the materials already here, but adding one needs the Cosmetri raw-material catalogue.
         </Notice>
       )}
 
@@ -352,7 +356,7 @@ export default function AdminRmRisk() {
         )}
       </div>
 
-      {canEdit && dirty && <ListChangeSignal value={signal} onChange={setSignal} />}
+      {canEdit && dirty && needsSignal && <ListChangeSignal value={signal} onChange={setSignal} />}
 
       {canEdit && dirty && (
         <div className="c-card mp-savebar" role="status">
@@ -367,7 +371,7 @@ export default function AdminRmRisk() {
             <Button onClick={discard} disabled={saving}>
               Discard
             </Button>
-            <Button type="primary" loading={saving} disabled={!!signalProblem(signal)} onClick={() => void save()}>
+            <Button type="primary" loading={saving} disabled={needsSignal && !!signalProblem(signal)} onClick={() => void save()}>
               Save
             </Button>
           </span>
@@ -392,15 +396,15 @@ export default function AdminRmRisk() {
         footer={
           canEdit ? (
             <>
-              {dirty && <ListChangeSignal value={signal} onChange={setSignal} />}
+              {dirty && needsSignal && <ListChangeSignal value={signal} onChange={setSignal} />}
             <div className="rt-drawer-foot">
               <DrawerSaveFooter
                 dirty={dirty}
                 onSave={save}
                 saving={saving}
                 onClose={() => setOpenCode(null)}
-                disabled={!!signalProblem(signal)}
-                disabledReason={signalProblem(signal) ?? undefined}
+                disabled={needsSignal && !!signalProblem(signal)}
+                disabledReason={(needsSignal ? signalProblem(signal) : null) ?? undefined}
               />
               {open?.isNew && (
                 <Button danger onClick={() => removeNew(open.rmCode)}>

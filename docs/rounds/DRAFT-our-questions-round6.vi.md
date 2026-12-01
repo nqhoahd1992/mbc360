@@ -1165,3 +1165,11 @@ Các bạn nói người Regulatory được ủy quyền duyệt tính tuân th
 
 **(b)** Chủ sheet (R&I) có được ghi review thay họ không, hay chỉ người giữ chức năng?
 
+## Câu 52 — Phân loại một nguyên liệu lần đầu: có cần đánh giá tác động không?
+
+*Ở đâu trong ứng dụng:* Company Reference Data → Raw material risk, khi lưu một nguyên liệu chưa từng được phân loại.
+
+Các bạn nói thay đổi ở danh sách công ty mở một đánh giá tác động trên các dự án đang dựa vào nó, và người thay đổi nói mức nghiêm trọng. Nguyên liệu chưa từng phân loại là "unclassified" và giữ bước rà allergen, tạp chất, chất nhiễm của Gate 4 trên mọi dự án dùng nó, nên phân loại **không cờ rủi ro** không đổi gì cho các dự án đó — chỉ cho phép họ đi tiếp — nhưng trước đây vẫn đòi ngày đánh giá tác động và mức nghiêm trọng. Giờ chỉ đòi khi phân loại có ít nhất một cờ rủi ro, hoặc khi một phân loại đã có bị đổi.
+
+**(a)** Đọc vậy có đúng không, hay ngay cả phân loại đầu tiên không cờ cũng phải được các dự án dùng nguyên liệu đó đánh giá?
+

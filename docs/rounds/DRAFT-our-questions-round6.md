@@ -1166,3 +1166,11 @@ You said the authorised Regulatory reviewer approves market and wording complian
 
 **(b)** Should the sheet owner (R&I) also be able to record a review on their behalf, or only the person who holds the function?
 
+## Question 52 — Classifying a raw material for the first time: does it need an impact review?
+
+*Where in the application:* Company Reference Data → Raw material risk, when a material that has never been classified is saved.
+
+You said a change to a company list opens an impact review on the projects that rely on it, and that a person says how critical the change is. A material that has never been classified is "unclassified" and holds Gate 4's allergen, impurity and contaminant review on every project that uses it, so classifying it with **no risk flag** changes nothing for those projects — it only lets them go ahead — yet it was asking for an impact-review date and a criticality. We now ask for them only when the classification carries at least one risk flag, or when an existing classification changes.
+
+**(a)** Is that right, or should even a first, flag-free classification be reviewed by the projects that use the material?
+

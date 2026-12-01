@@ -104,7 +104,9 @@ export class RmRiskController {
         [...existing.flags].sort().join('|') === [...data.flags].sort().join('|') &&
         (existing.displayName ?? '') === (data.displayName ?? '') &&
         (existing.notes ?? '') === (data.notes ?? '');
-      if (!same) {
+      // A first classification with no risk flag is not a change for any project: it only lets Gate 4's screening go ahead. [ASSUMPTION: R6-Q52]
+      const firstWithoutFlags = !existing && data.flags.length === 0;
+      if (!same && !firstWithoutFlags) {
         await this.projects.raiseReferenceSignal(tx, user, {
           dataset: 'rm-risk',
           entryId: row.id,

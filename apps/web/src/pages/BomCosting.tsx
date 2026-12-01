@@ -55,7 +55,8 @@ export default function BomCosting() {
   const setBom = useAppStore((s) => s.setBom);
   const setPackagingBomBulk = useAppStore((s) => s.setPackagingBomBulk);
   const setCosting = useAppStore((s) => s.setCosting);
-  const cosmetriConnected = useCosmetriStatus().status.connected;
+  const cosmetriStatus = useCosmetriStatus().status;
+  const cosmetriConnected = !!cosmetriStatus.usable;
   const [importOpen, setImportOpen] = useState(false);
   const [versionOpen, setVersionOpen] = useState(false);
   const [compare, setCompare] = useState<{ from?: string; to?: string } | undefined>();
@@ -478,7 +479,7 @@ export default function BomCosting() {
                   ? LOCK_REASON
                   : cosmetriConnected
                     ? 'Import composition, INCI/CAS and supplier names read-only from Cosmetri'
-                    : 'Connect Cosmetri in Integrations first'
+                    : (cosmetriStatus.problem ?? 'Connect Cosmetri in Integrations first')
               }
             >
               {/* A disabled antd Button swallows the hover the Tooltip needs. */}

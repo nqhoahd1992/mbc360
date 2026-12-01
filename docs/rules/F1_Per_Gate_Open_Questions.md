@@ -3138,3 +3138,11 @@ Bản gửi đi: [`../rounds/DRAFT-our-questions-round6.md`](../rounds/DRAFT-our
 
 **Nếu trả lời khác:** `accountableFunctions` trên bốn cột review và hai cột phê duyệt revision của `claimEvidenceTraceability`; các sổ khác có cùng dạng (claim-use decision, library fit) chưa chuyển [ASSUMPTION: R6-Q51].
 
+#### R6-Q52 · Phân loại lần đầu một nguyên liệu không cờ: có cần đánh giá tác động (Vòng 5 câu 1(d))? 🟡
+
+**Lộ ra 02/12/2026, khi đi thử Gate 4 bằng giao diện.** Lưu một nguyên liệu chưa từng phân loại đòi "Impact review due by" và mức nghiêm trọng như một thay đổi, dù nó chỉ gỡ chặn Gate 4. Cách đọc của ta: một phân loại đầu tiên KHÔNG có cờ không phải thay đổi (`rm-risk.controller.ts`: `firstWithoutFlags` không raise signal; `AdminRmRisk.tsx`: `needsSignal` ẩn khối "Effect on projects"); có cờ, hoặc đổi phân loại đã có, vẫn raise.
+
+**Câu hỏi:** (a) đúng không, hay phân loại đầu tiên không cờ cũng phải được đánh giá.
+
+**Nếu trả lời khác:** bỏ điều kiện `firstWithoutFlags` và `needsSignal` [ASSUMPTION: R6-Q52].
+

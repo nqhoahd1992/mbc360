@@ -41,7 +41,8 @@ export default function SupplierRmEvidenceTable({
   readOnlyReason?: string;
   embedded?: boolean;
 }) {
-  const cosmetriConnected = useCosmetriStatus().status.connected;
+  const cosmetriStatus = useCosmetriStatus().status;
+  const cosmetriConnected = !!cosmetriStatus.usable;
   const [rawMaterials, setRawMaterials] = useState<CosmetriRawMaterialSummary[]>([]);
   const [loadingRawMaterials, setLoadingRawMaterials] = useState(false);
   useEffect(() => {
@@ -95,7 +96,7 @@ export default function SupplierRmEvidenceTable({
             status={code && duplicates.has(code) ? 'error' : undefined}
             loading={loadingRawMaterials}
             disabled={!cosmetriConnected}
-            placeholder={cosmetriConnected ? 'Search raw material…' : 'Connect Cosmetri in Integrations first'}
+            placeholder={cosmetriConnected ? 'Search raw material…' : 'Cosmetri is unavailable — see the notice above'}
             value={code || undefined}
             optionFilterProp="label"
             options={
@@ -210,7 +211,7 @@ export default function SupplierRmEvidenceTable({
       }
       notices={() =>
         !readOnly && !cosmetriConnected ? (
-          <p className="rt-notice">Cosmetri is not connected — raw material picking is disabled; connect it on the Integrations page.</p>
+          <p className="rt-notice">{cosmetriStatus.problem ?? 'Cosmetri is not connected.'} Raw material picking is disabled until then.</p>
         ) : null
       }
     />
