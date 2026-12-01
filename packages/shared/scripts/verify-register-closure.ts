@@ -5,7 +5,7 @@ import { createEmptyProject } from '../../../apps/web/src/store/factory';
 import { REGISTER_CONFIGS, type RegisterConfig } from '../src/config/registers';
 import { registerClosureSignerRole } from '../src/config/reviewers';
 import { isRegisterClosed } from '../src/types';
-import { gateReadinessChecklist } from '../src/utils/gateProgress';
+import { closureNotYetDue, gateReadinessChecklist } from '../src/utils/gateProgress';
 import { registerClosureContent } from '../src/utils/registerClosureContent';
 import {
   closureColumns,
@@ -198,6 +198,10 @@ t('two different people are not', conflictAt('SG04', people('Anna', 'Binh')) ===
 t('nobody assigned is not a conflict (it has its own message)', conflictAt('SG04', {}) === undefined);
 t('at a gate that needs no independence there is nothing to conflict', conflictAt('SG02', people('Anna', 'Anna')) === undefined);
 t('a page with its own nominated roles is not judged this way', closureSignerConflict(cfg('needsExecutiveBrief'), 'SG02', people('Anna', 'Anna')) === undefined);
+// A close-out is signed once its gate is open for work, not while the project is still at an earlier gate.
+const fresh = createEmptyProject({ id: 'D', productCode: 'D', projectLead: 'Lead', markets: ['Vietnam'], reviewers: {} } as never);
+t('a close-out of the gate the project is at may be signed', closureNotYetDue(fresh, 'SG01') === undefined);
+t('a close-out of a later gate may not', typeof closureNotYetDue(fresh, 'SG05') === 'string' && closureNotYetDue(fresh, 'SG05')!.includes('SG01'));
 // the Sheet Map's wording
 const kinds = new Set(REGISTER_CONFIGS.map((c) => registerApprovalRequirement(c).kind));
 t('the Sheet Map can name every kind', ['closure', 'own-block', 'own-route', 'member', 'none'].every((k) => kinds.has(k as never)), [...kinds].join(','));

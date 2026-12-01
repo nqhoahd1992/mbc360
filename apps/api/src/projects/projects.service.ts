@@ -270,6 +270,7 @@ import {
   gateCheckExemption,
   requirementNeverNotApplicable,
   gateCheckNeverNotApplicable,
+  closureNotYetDue,
 } from '@mbc360/shared/utils/gateProgress';
 import {
   ADMINISTRATIVE_ONLY_OPTIONS,
@@ -4289,6 +4290,8 @@ export class ProjectsService {
     // Refused BEFORE the code is spent: a stale preview must not burn the signer's one-time code.
     const current = toProjectData(await this.loadOrThrow(this.prisma, id), [], await this.loadReference(this.prisma));
     if (this.registerContentHash(current, registerKey, gateId) !== expectedHash) throw this.registerContentChanged();
+    const notDue = closureNotYetDue(current, gateId);
+    if (notDue) throw new BadRequestException(notDue);
     await this.totp.verifyForStepUp(user.id, code);
     const purpose = this.registerCloseStepUpPurpose(id, registerKey, gateId, role, expectedHash);
     const proof = await this.prisma.stepUpProof.create({
@@ -4320,6 +4323,8 @@ export class ProjectsService {
       // The closer signs what they were SHOWN. Compared here, inside the row-locked transaction, so the
       // content cannot change between this check and the write.
       if (this.registerContentHash(project, registerKey, gateId) !== expectedHash) throw this.registerContentChanged();
+      const notDue = closureNotYetDue(project, gateId);
+      if (notDue) throw new BadRequestException(notDue);
       await this.assertClosureSigner(tx, user, id, config, gateId, role);
       const closure = await this.ensureRegisterClosure(tx, id, registerKey, gateId, config);
       const existing = await tx.registerClosureSignOff.findUnique({

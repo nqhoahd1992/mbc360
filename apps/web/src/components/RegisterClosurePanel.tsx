@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Alert, Button, Card, Input, Modal, Select, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Input, Modal, Select, Tag, Tooltip, Typography } from 'antd';
 import { DownOutlined, LockOutlined, RightOutlined, UnlockOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import type { RegisterClosureRole, RegisterClosureSignOff, RegisterClosureState } from '@mbc360/shared/types';
@@ -16,7 +16,7 @@ import RegisterClosePreviewModal from './RegisterClosePreviewModal';
 import { Link } from 'react-router-dom';
 import { GATES } from '@mbc360/shared/config/gates';
 import { getRegisterConfig } from '@mbc360/shared/config/registers';
-import { isGatePassed } from '@mbc360/shared/utils/gateProgress';
+import { closureNotYetDue, isGatePassed } from '@mbc360/shared/utils/gateProgress';
 import {
   closureColumns,
   closureKey,
@@ -136,6 +136,12 @@ function GateClosureCard({
     return !!project && isGatePassed(project, gateId);
   });
 
+  // The attestation waits for its gate (the server refuses an early one with the same words).
+  const notDue = useAppStore((st) => {
+    const project = st.projects.find((x) => x.identity.id === projectId);
+    return project ? closureNotYetDue(project, gateId) : undefined;
+  });
+
   const [open, setOpen] = useState(defaultOpen);
   const [withdrawing, setWithdrawing] = useState<RegisterClosureRole | null>(null);
   const [reason, setReason] = useState('');
@@ -199,6 +205,7 @@ function GateClosureCard({
   const standing = hasStandingClosureSignature(closure);
 
   const blockedReason = (row: RegisterClosureSignOff): string | null => {
+    if (notDue) return notDue;
     const assignedName = nameFor(row.role);
     if (nominated) {
       if (!row.assignedToUserId) return `Not nominated yet — the project's Lead (${projectLead}) nominates who signs "${row.role}"`;
@@ -381,9 +388,13 @@ function GateClosureCard({
                             Signed
                           </Tag>
                         ) : mine ? (
-                          <Button size="small" type="primary" disabled={!!why} onClick={() => setReviewing(r.role)}>
-                            Sign as me
-                          </Button>
+                          <Tooltip title={why ?? undefined}>
+                            <span>
+                              <Button size="small" type="primary" disabled={!!why} onClick={() => setReviewing(r.role)}>
+                                Sign as me
+                              </Button>
+                            </span>
+                          </Tooltip>
                         ) : (
                           <Tag style={{ marginInlineEnd: 0 }}>Waiting</Tag>
                         )}

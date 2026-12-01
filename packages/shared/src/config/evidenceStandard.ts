@@ -1,6 +1,15 @@
 // Round 5 question 34 (SME answer, 2026-11-05): enforcing the "Evidence & Search Rules" standard — evidence grades, transferability and search records.
 // The vocabularies the rules in utils/evidenceStandard.ts read. The grade definitions themselves stay in the controlled Evidence Hierarchy sheet.
 export const EVIDENCE_GRADES = ['A', 'B', 'C', 'D', 'E'] as const;
+// What each grade means, shortened from the Evidence Hierarchy sheet (`evidenceHierarchyGrades`, which stays the controlled definition), so a person choosing
+// a grade sees it beside the letter instead of a bare A to E.
+export const EVIDENCE_GRADE_HELP: Record<string, string> = {
+  A: 'Systematic review, or two or more controlled human trials on the finished product — supports a strong efficacy claim',
+  B: 'One controlled human study on the product, or robust human data on the same active, level and vehicle — supports a qualified claim',
+  C: 'Ex-vivo, in-vitro or mechanistic data, or human data in a different vehicle or dose — supports a mechanism or "designed to" statement only',
+  D: 'Supplier data, monographs, reviews or secondary sources — background and hypothesis only',
+  E: 'Traditional use, anecdote or marketing material — not usable for a regulated claim',
+};
 // "Inadequate evidence stays identified as a hypothesis / unsupported proposition and cannot authorise an efficacy claim": the hierarchy's own words for
 // D (background and hypothesis generation only) and E (not usable to support a regulated claim). C supports a mechanism or a "designed to" statement only.
 export const HYPOTHESIS_GRADES: readonly string[] = ['D', 'E'];

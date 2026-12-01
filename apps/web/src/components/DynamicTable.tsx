@@ -624,6 +624,12 @@ export default function DynamicTable({
             popupMatchSelectWidth={false}
             placeholder={placeholderFor(column, row) ?? 'Select…'}
             value={(value as string | undefined) || undefined}
+            optionRender={column.optionHelp ? (o) => (
+              <div>
+                <strong>{String(o.value)}</strong>
+                {column.optionHelp?.[String(o.value)] && <div style={{ fontSize: 12, color: 'var(--c-text-3)', whiteSpace: 'normal', maxWidth: 360 }}>{column.optionHelp[String(o.value)]}</div>}
+              </div>
+            ) : undefined}
             options={(column.options ?? []).map((o) => ({
               value: o,
               label: o,
@@ -774,6 +780,10 @@ export default function DynamicTable({
     return met(rule) || (!!rule.or && met(rule.or)) || text(row[col.key]).trim() !== '';
   };
 
+  // A line of guidance under an editable field; a field that is read-only here (frozen by a signature, a gate, or not the person's to change) has nothing to guide.
+  const helpLine = (col: RegisterColumn, row: RegisterRow) =>
+    col.help && !readOnly && !frozenBy(col.key) && !access.cellBlocked(col.key, row) ? <span className="rt-help" style={{ display: 'block', marginTop: 4 }}>{col.help}</span> : null;
+
   const drawerSection = (section: DrawerSection, row: RegisterRow, index: number, inTab = false) => {
     const cols = section.cols.filter((c) => isShown(c, row));
     const inputs = cols.filter((c) => editable.includes(c));
@@ -793,6 +803,7 @@ export default function DynamicTable({
                 </span>
                 {renderEditor(col, row, index)}
                 {sourceLine(col)}
+                {helpLine(col, row)}
               </label>
             ) : (
               <div key={col.key} className={full.has(ci) ? 'rt-span-2' : undefined}>
@@ -1036,6 +1047,7 @@ export default function DynamicTable({
                         <span className="rt-label">{col.label}</span>
                         {renderEditor(col, row, index)}
                         {sourceLine(col)}
+                        {helpLine(col, row)}
                       </label>
                     ))}
                   </div>
@@ -1195,6 +1207,7 @@ export default function DynamicTable({
                       </span>
                       {renderEditor(col, openRow, openIndex)}
                       {sourceLine(col)}
+                      {helpLine(col, openRow)}
                     </label>
                   ))}
                 </div>

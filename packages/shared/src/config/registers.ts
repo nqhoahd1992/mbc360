@@ -7,7 +7,7 @@ import { DEVIATION_DISPOSITIONS, DEVIATION_ISSUE_TYPES, DEVIATION_SEVERITIES, DE
 import { CLAIM_LIBRARY_LINK_OPTIONS } from './referenceData';
 import { REVIEW_SPECS, type ReviewOwnerSpec } from './reviewers';
 import { registersWithDecisions } from './registerApplicability';
-import { BASIS_CHECKED, BASIS_DIRECT, BASIS_INFERENCE, EVIDENCE_GRADES, NEED_ASSERTION_KINDS, SEARCH_SOURCES, SEARCH_STATUSES, TRANSFER_CHECKS, TRANSFER_CONCLUSIONS, TRANSFER_RESULTS } from './evidenceStandard';
+import { EVIDENCE_GRADE_HELP, BASIS_CHECKED, BASIS_DIRECT, BASIS_INFERENCE, EVIDENCE_GRADES, NEED_ASSERTION_KINDS, SEARCH_SOURCES, SEARCH_STATUSES, TRANSFER_CHECKS, TRANSFER_CONCLUSIONS, TRANSFER_RESULTS } from './evidenceStandard';
 
 // `user` = a person, picked from the app's active users (UserSelect); the
 // stored value is their displayName, exactly what these columns held as free
@@ -77,6 +77,10 @@ export interface RegisterColumn {
   // Whether changing this column needs the register's assigned people (SW-34). Left unset it follows the column's kind: a status,
   // an assessment, an approval tick, a signature, or a person who recorded an act is important; text, dates, numbers and links are not.
   sensitive?: boolean;
+  // A line under each option of a `select`, shown in the dropdown beside the value (the value is what is stored and what the cell shows).
+  optionHelp?: Record<string, string>;
+  // A line of guidance under the field in the row's drawer.
+  help?: string;
   // The review-role keys whose holders on the project may change THIS important column even though they are not the register's assigned people: the review
   // itself belongs to the function (the Regulatory reviewer records the Regulatory review), not to whoever owns the sheet. Rows can still not be added or
   // removed by them. [ASSUMPTION: R6-Q51]
@@ -3361,7 +3365,7 @@ export const needsTechnologyTraceability: RegisterConfig = {
     // Round 5 question 34(b)(c): "A need's scientific premise needs a grade; a purely commercial preference can be marked 'not an efficacy / scientific assertion' with
     // rationale." The grade is the controlled A-E one, needed at Gate 2 (and so before Gate 5, where the formula is decided). [ASSUMPTION: R6-Q42]
     { key: 'assertionKind', label: 'Kind of statement', type: 'select', width: 230, options: [...NEED_ASSERTION_KINDS], gate: '02' },
-    { key: 'needEvidenceGrade', label: 'Evidence grade of the premise', type: 'select', width: 150, options: [...EVIDENCE_GRADES], gate: '02' },
+    { key: 'needEvidenceGrade', label: 'Evidence grade of the premise', type: 'select', width: 150, options: [...EVIDENCE_GRADES], optionHelp: EVIDENCE_GRADE_HELP, gate: '02' },
     { key: 'assertionRationale', label: 'Rationale (not an efficacy / scientific assertion)', type: 'textarea', width: 240, gate: '02' },
   ],
 };
@@ -3702,7 +3706,7 @@ export const claimEvidenceTraceability: RegisterConfig = {
     { key: 'scopeExclusionReason', label: 'Why it is excluded', type: 'textarea', width: 220, gate: '03', requiredWhen: { column: 'claimScope', values: [CLAIM_SCOPE_EXCLUDED] }, shownWhen: { column: 'claimScope', values: [CLAIM_SCOPE_EXCLUDED] } },
     // Wording, category and risk come from the Claims Library entry the claim is linked to (SW-59, 2026-11-23 — `inheritFromLibrary`); a claim with no
     // link is a new claim and is typed. [ASSUMPTION: R6-Q23]
-    { key: 'approvedWording', label: 'Approved claim wording', type: 'textarea', width: 240, gate: '03', inheritFromLibrary: 'wording' },
+    { key: 'approvedWording', label: 'Approved claim wording', type: 'textarea', width: 240, gate: '03', inheritFromLibrary: 'wording', help: 'Enter the proposed wording here. It counts as approved only once the Regulatory and Technical reviews and the revision approval are recorded.' },
     // Round 5 question 40(c): the company's proprietary-ingredient name list governs the spelling of a trade name in claims; a claim that spells the ingredient out by its
     // technical description where the list says to print the trade name is flagged (derived, never typed). [ASSUMPTION: R6-Q47]
     { key: 'piNameNote', label: 'Proprietary ingredient names', type: 'text', width: 220, editable: false, computed: true },
@@ -3775,10 +3779,10 @@ export const claimEvidenceTraceability: RegisterConfig = {
     // linked only once testing has produced one.
     // Round 5 question 34(c): the PRELIMINARY grade is recorded at Gate 3 and the final / current one at Gate 8, separately; Gate 8 cannot be the first grade if the
     // evidence was already used at Gate 5. A claim whose grade is D or E, or that has none, is a hypothesis and cannot authorise an efficacy claim. [ASSUMPTION: R6-Q42]
-    { key: 'preliminaryEvidenceGrade', label: 'Preliminary evidence grade', type: 'select', width: 130, options: [...EVIDENCE_GRADES], gate: '03' },
+    { key: 'preliminaryEvidenceGrade', label: 'Preliminary evidence grade', type: 'select', width: 130, options: [...EVIDENCE_GRADES], optionHelp: EVIDENCE_GRADE_HELP, gate: '03' },
     // How the evidence applies to THIS product: a passed transferability check, or an explicit inference flag. Decided before Gate 5.
     { key: 'evidenceTransferBasis', label: 'How the evidence applies to this product', type: 'select', width: 260, options: [BASIS_DIRECT, BASIS_CHECKED, BASIS_INFERENCE], gate: '05' },
-    { key: 'evidenceGrade', label: 'Final / current evidence grade', type: 'select', width: 130, options: [...EVIDENCE_GRADES], gate: '08' },
+    { key: 'evidenceGrade', label: 'Final / current evidence grade', type: 'select', width: 130, options: [...EVIDENCE_GRADES], optionHelp: EVIDENCE_GRADE_HELP, gate: '08' },
     { key: 'supportingEvidence', label: 'Supporting evidence / report', type: 'text', width: 200, gate: '08' },
     // Round 5 question 28(a): Gate 8 records what was ACTUALLY demonstrated, which may differ from the plan.
     { key: 'evidenceDemonstrated', label: 'What was actually demonstrated', type: 'textarea', width: 240, gate: '08' },

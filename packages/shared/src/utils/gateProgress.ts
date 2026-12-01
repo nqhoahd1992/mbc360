@@ -3329,6 +3329,15 @@ export function isGateUnlocked(project: ProjectData, gateId: string): boolean {
   return isPerMarketGate(gateId) && gateSignOffMarkets(project, gateId).some((m) => !!m && isGateLaneOpen(project, gateId, m) && !marketGatePassed(project, gateId, m));
 }
 
+// A closing signature attests to a register as a gate's evidence, so it is given when that gate is open for work — not while the project is still at an
+// earlier gate (the Evidence Plan page offered the Gate 5 and Gate 8 closings at Gate 3 and accepted the signature). Entering data ahead of time stays
+// possible (pre-work); only the attestation waits. Returns the reason in words, or undefined when it is time.
+export function closureNotYetDue(project: ProjectData, gateId: string): string | undefined {
+  if (gateIndex(gateId) <= currentGateIndex(project) || isGateUnlocked(project, gateId)) return undefined;
+  const current = GATES[currentGateIndex(project)];
+  return `${gateId} is not open yet${current ? ` — the project is at ${current.id}` : ''}. A close-out is signed once its gate is open for work.`;
+}
+
 // The gate `number` (e.g. '01') of the gate currently open for work, for UI
 // highlighting — undefined once every gate has passed.
 export function currentGateNumber(project: ProjectData): string | undefined {
