@@ -130,10 +130,62 @@ function digestRequirements(project: ProjectData, gateNumber: string, market?: s
 // A register reduced to the columns given, row by row. Rows are named by position: once any
 // column of a register is frozen rows can no longer be added, removed or reordered, so a position
 // stays the same row for as long as a signature that covers it can be current.
-function digestRegisterCells(rows: RegisterRow[], columns: string[]): string {
+function digestRegisterCells(rows: RegisterRow[], columns: string[], idKey?: string): string {
+  if (idKey) return digestLivingRows(rows, columns, idKey);
   return rows
     .map((row, index) => [`#${index}`, ...columns.map((key) => `${key}=${String(row[key] ?? '')}`)].join('|'))
     .join('\n');
+}
+
+// A register that keeps taking rows at later gates (the Evidence Search Register is used at Gates 2, 5 and 10 and "updated until Gate 10") is a living record:
+// a row added at Gate 5 is a later gate's data and must not make the signature of Gate 2 stale (found 2026-12-02: adding searches at Gate 5 reopened Gate 2 and,
+// with it, every gate after it). Its rows are therefore named by their own id and compared by id: a signed row that has changed or gone is a change, a new row
+// is not. A new row that breaks what an earlier gate needs still reopens that gate, because readiness is read live.
+const LIVING_MARK = '@';
+function digestLivingRows(rows: RegisterRow[], columns: string[], idKey: string): string {
+  const lines = rows
+    .map((row, index) => {
+      const id = String(row[idKey] ?? '').trim() || `row${index}`;
+      // `#index` stays in the line so a signature taken before this format existed (position-named rows) can still be compared on its own terms.
+      return [`${LIVING_MARK}${id}`, `#${index}`, ...columns.map((key) => `${key}=${String(row[key] ?? '')}`)].join('|');
+    })
+    .sort();
+  return [LIVING_MARK, ...lines].join('\n');
+}
+function livingLines(digest: string): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const line of digest.split('\n')) {
+    if (line.length < 2 || !line.startsWith(LIVING_MARK)) continue;
+    const bar = line.indexOf('|');
+    map.set(line.slice(1, bar > 0 ? bar : undefined), line);
+  }
+  return map;
+}
+// Did a register's signed content change? A living register ignores rows added since; anything else is compared whole.
+function registerDigestDiffers(before: string, after: string): boolean {
+  if (before.startsWith(LIVING_MARK) && after.startsWith(LIVING_MARK)) {
+    const now = livingLines(after);
+    for (const [id, line] of livingLines(before)) if (now.get(id) !== line) return true;
+    return false;
+  }
+  // A signature taken before rows were named by id holds position-named lines: compare it the way it was taken.
+  if (!before.startsWith(LIVING_MARK) && after.startsWith(LIVING_MARK)) return before !== livingAsPositional(after);
+  return before !== after;
+}
+function livingAsPositional(digest: string): string {
+  return digest
+    .split('\n')
+    .filter((l) => l.length > 1 && l.startsWith(LIVING_MARK))
+    .map((l) => ({ at: Number(/^[^|]*\|#(\d+)/.exec(l)?.[1] ?? 0), line: l.slice(l.indexOf('|') + 1) }))
+    .sort((a, b) => a.at - b.at)
+    .map((x) => x.line)
+    .join('\n');
+}
+// The register's own id column, where it has one, so its rows can be named by it.
+function livingIdKey(key: string): string | undefined {
+  const config = REGISTER_CONFIGS.find((c) => c.key === key);
+  if (!config || config.mode !== 'register' || config.closedWith || gateRefGateIds(config.gate).length < 2) return undefined;
+  return config.columns.find((c) => c.autoId)?.key;
 }
 
 const GATE_RECORD_FIELDS = [
@@ -228,7 +280,7 @@ export function gateEvidenceSnapshot(
   const registerLater: Record<string, string> = {};
   for (const key of registersReadAtGate(gateId)) {
     const { settled, later } = columnsByAccountability(gateId, key);
-    registerCells[key] = digestRegisterCells(rowsAccountableAt(key, project.registers[key] ?? [], gateId), settled);
+    registerCells[key] = digestRegisterCells(rowsAccountableAt(key, project.registers[key] ?? [], gateId), settled, livingIdKey(key));
     registerLater[key] = digestRegisterCells(rowsAccountableAt(key, project.registers[key] ?? [], gateId), later);
   }
   const artworkRows = project.registers[ARTWORK_REGISTER] ?? [];
@@ -415,7 +467,7 @@ export function snapshotChanges(
   // it as stale would invalidate signatures on evidence nobody has touched.
   if (before.registerCells && after.registerCells) {
     for (const [key, digest] of Object.entries(after.registerCells)) {
-      if ((before.registerCells[key] ?? '') !== digest) changes.push(`Register changed: ${key}`);
+      if (registerDigestDiffers(before.registerCells[key] ?? '', digest)) changes.push(`Register changed: ${key}`);
     }
     for (const key of Object.keys(before.registerCells)) {
       if (!(key in after.registerCells)) changes.push(`Register no longer read at this gate: ${key}`);
@@ -522,6 +574,16 @@ function parseCellDigest(digest: string): Record<string, string>[] {
 }
 
 function describeRegisterDifference(key: string, before: string, after: string): string[] {
+  if (before.startsWith(LIVING_MARK) && after.startsWith(LIVING_MARK)) {
+    const was = livingLines(before);
+    const now = livingLines(after);
+    const out: string[] = [];
+    for (const [id, line] of was) {
+      if (!now.has(id)) out.push(`Register ${key}: ${id} removed`);
+      else if (now.get(id) !== line) out.push(`Register ${key}: ${id} changed`);
+    }
+    return out.length > 0 ? out : [`Register changed: ${key}`];
+  }
   const was = parseCellDigest(before);
   const now = parseCellDigest(after);
   const out: string[] = [];
@@ -553,7 +615,7 @@ export function describeGateContentChanges(seen: GateEvidenceSnapshot, now: Gate
   if (seen.registerCells && now.registerCells) {
     for (const [key, digest] of Object.entries(now.registerCells)) {
       const before = seen.registerCells[key] ?? '';
-      if (before !== digest) for (const line of describeRegisterDifference(key, before, digest)) out.add(line);
+      if (registerDigestDiffers(before, digest)) for (const line of describeRegisterDifference(key, before, digest)) out.add(line);
     }
   }
   const seenActions = new Map(seen.openActions.map((a) => [a.id, a]));

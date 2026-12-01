@@ -88,6 +88,19 @@ const decided = { ...withHolders, registers: { ...withHolders.registers, registe
 t('a Gate 3 register decision does not make the signature of Gate 2 stale', snapshotChanges(sg2Before, gateEvidenceSnapshot(decided, 'SG02'), []).length === 0);
 t('...but does show at Gate 3', snapshotChanges(gateEvidenceSnapshot(withHolders, 'SG03'), gateEvidenceSnapshot(decided, 'SG03'), []).some((c) => c.includes('registerApplicability')));
 
+// A living register (rows keep arriving at later gates) does not make an earlier gate's signature stale when a row is ADDED, only when a signed row changes or goes.
+const search = { ...withHolders, registers: { ...withHolders.registers, needsLiteratureSearchMethod: [{ searchId: 'SR-001', topic: 'UV filters', database: 'PubMed', sourceStatus: 'Searched' }] } };
+const signed2 = gateEvidenceSnapshot(search, 'SG02');
+const grown = { ...search, registers: { ...search.registers, needsLiteratureSearchMethod: [...search.registers.needsLiteratureSearchMethod, { searchId: 'SR-002', topic: 'UV filters', database: 'Cochrane', sourceStatus: 'Searched' }] } };
+t('a search entry added at a later gate does not make Gate 2 stale', snapshotChanges(signed2, gateEvidenceSnapshot(grown, 'SG02'), []).length === 0, JSON.stringify(snapshotChanges(signed2, gateEvidenceSnapshot(grown, 'SG02'), [])));
+// (No column of this register settles at Gate 2, so an edit to an entry is later-gate data there; what Gate 2 signed is which entries exist.)
+// A signature taken before rows were named by id holds position-named lines and is still compared the way it was taken.
+const legacy = { ...signed2, registerCells: { ...signed2.registerCells, needsLiteratureSearchMethod: '#0' } };
+t('an older position-named signature still reads an unchanged register as unchanged', snapshotChanges(legacy, gateEvidenceSnapshot(search, 'SG02'), []).length === 0, JSON.stringify(snapshotChanges(legacy, gateEvidenceSnapshot(search, 'SG02'), [])));
+t('...and an added row as a change, as before', snapshotChanges(legacy, gateEvidenceSnapshot(grown, 'SG02'), []).some((c) => c.includes('needsLiteratureSearchMethod')));
+const removed = { ...search, registers: { ...search.registers, needsLiteratureSearchMethod: [] } };
+t('...and so does removing it', snapshotChanges(signed2, gateEvidenceSnapshot(removed, 'SG02'), []).some((c) => c.includes('needsLiteratureSearchMethod')));
+
 if (bad) {
   console.error(`\n${bad} FAILED`);
   process.exit(1);
