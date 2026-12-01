@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Input, Modal, Segmented, Select, Tooltip } from 'antd';
 import { CheckCircleOutlined, CheckOutlined, ClockCircleOutlined, ExclamationCircleOutlined, HistoryOutlined, LockOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
+import { Link } from 'react-router-dom';
 import type {
   GateContentChangedBody,
   GateSignOff,
@@ -550,7 +551,18 @@ export default function GateSignOffPanel({
                     canSign && (
                       <div className="gso-wait">
                         <ClockCircleOutlined />
-                        <span>{waitText}</span>
+                        {/* The two things a first-time signer lacks are done in My Account: say so with a way there, as the phase and register panels do. */}
+                        <span>
+                          {/My Account/.test(waitText) ? (
+                            <>
+                              {waitText.split('My Account')[0]}
+                              <Link to="/account">My Account</Link>
+                              {waitText.split('My Account').slice(1).join('My Account')}
+                            </>
+                          ) : (
+                            waitText
+                          )}
+                        </span>
                       </div>
                     )
                   )}

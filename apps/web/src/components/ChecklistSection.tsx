@@ -128,7 +128,12 @@ export default function ChecklistSection({
     if (readOnly) return;
     const blocked = item.selected ? untickBlockedReason?.(item.label) : tickBlockedReason?.(item.label);
     if (blocked) return; // defence in depth — the tile says why; the API refuses too
-    patch(index, { selected: !item.selected, status: !item.selected ? 'Y' : 'NA' });
+    update((prev) => {
+      const next = patchArray(prev, index, { selected: !item.selected, status: !item.selected ? 'Y' : 'NA' });
+      // Where one option must lead, a single choice leads by itself: nobody should have to open the only ticked option to say so.
+      if (requiresPrimary && next.filter((i) => i.selected).length === 1) return next.map((i) => ({ ...i, isPrimary: i.selected }));
+      return next;
+    });
   };
 
   // Every option is always shown, however long the list.

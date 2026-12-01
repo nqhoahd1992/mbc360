@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Alert, App, Button, Card, Checkbox, DatePicker, Input, Space, Table, Tag, Tooltip } from 'antd';
+import { Alert, App, Button, Card, Checkbox, DatePicker, Grid, Input, Space, Table, Tag, Tooltip } from 'antd';
 import dayjs from 'dayjs';
 import type { ProjectData, SupersessionDecision } from '@mbc360/shared/types';
 import {
@@ -23,9 +23,10 @@ import { SUPERSESSION_FINAL_CAPABILITY } from '@mbc360/shared/utils/formulaLifec
 import { EMPTY_GRANTS, hasCapability } from '../utils/permissions';
 import { useAppStore } from '../store/useAppStore';
 import { useSession } from '../auth/useSession';
-import { listMessage } from '@mbc360/shared/utils/messageList';
 import { usePermissionView } from '../auth/previewMode';
 import { TEXT } from '../theme/tokens';
+import Notice from './Notice';
+import './FormulaSupersessionCard.css';
 
 // Round 4 question 2 — the per-market supersession decision (2026-08-30), reshaped by Round 5 question 5 (2026-11-11).
 //
@@ -70,6 +71,8 @@ export default function FormulaSupersessionCard({ project }: { project: ProjectD
   const { message } = App.useApp();
   const session = useSession();
   const view = usePermissionView();
+  // Hooks stay above the early return below.
+  const narrow = !Grid.useBreakpoint().md;
   const grants = useAppStore((st) => st.permissionGrid?.grants ?? EMPTY_GRANTS);
   const reviewers = project.identity.reviewers;
   // The people the project's Lead assigned to each function, by name (the account is matched on the name here; the server checks the real
@@ -116,20 +119,30 @@ export default function FormulaSupersessionCard({ project }: { project: ProjectD
     }
   };
 
+  const stateTag = (version: string, m: string) => (
+    <Tag color={STATE_COLOR[marketVersionState(project, version, m)] ?? 'default'}>{marketVersionState(project, version, m)}</Tag>
+  );
+  const decisionCell = (version: string, m: string) => {
+    const sd = stored.get(`${version}|${m}`);
+    if (sd?.confirmedBy) {
+      return (
+        <span>
+          {sd.confirmedBy}
+          <span style={{ color: TEXT.secondary }}>{sd.confirmedAt ? ` · ${sd.confirmedAt.slice(0, 10)}` : ''}</span>
+        </span>
+      );
+    }
+    return <Tag color="orange">{supersessionGaps(decisionFor(version, m)).length} still to do</Tag>;
+  };
+
   return (
     <Card id="sec-supersession" title="Formula supersession (per market)" style={{ marginTop: 16 }}>
-      <Alert
-        type="info"
-        showIcon
-        style={{ marginBottom: 12 }}
-        message="An older formula version does not close automatically when its replacement is approved."
-        description={
-          <>
-            <div>In each market the version is Active, in Transition once the replacement is approved for release there (Gate 11), and Superseded when the market's decision is complete.</div>
-            <div>Each fact is confirmed by the function accountable for it; Quality coordinates the market; the authorised final approver confirms the completed transition.</div>
-          </>
-        }
-      />
+      <div style={{ marginBottom: 12 }}>
+        <Notice tone="info" title="An older formula version does not close automatically when its replacement is approved.">
+          <div>In each market the version is Active, in Transition once the replacement is approved for release there (Gate 11), and Superseded when the market's decision is complete.</div>
+          <div>Each fact is confirmed by the function accountable for it; Quality coordinates the market; the authorised final approver confirms the completed transition.</div>
+        </Notice>
+      </div>
       {versions.map((v) => (
         <Card
           key={v.version}
@@ -155,7 +168,6 @@ export default function FormulaSupersessionCard({ project }: { project: ProjectD
                 const closed = !!saved?.confirmedBy;
                 const legacy = !!saved && isLegacyConfirmed(saved);
                 const dirty = !!drafts[key];
-                const gaps = supersessionGaps(saved ?? d);
                 return (
                   <Space direction="vertical" style={{ width: '100%' }} size="small">
                     {legacy && (
@@ -165,14 +177,15 @@ export default function FormulaSupersessionCard({ project }: { project: ProjectD
                       const confirmation = saved ? supersessionFactConfirmation(saved, fact.key) : undefined;
                       const mine = holdsFunction(fact.functions);
                       const label = (
-                        <span style={{ display: 'inline-block', width: 300, color: TEXT.secondary }}>
+                        <div className="fs-fact-label" style={{ color: TEXT.secondary }}>
                           {fact.label}
-                          <div style={{ fontSize: 12 }}>Confirmed by: {functionsLabel(fact.functions)}</div>
-                        </span>
+                          <div className="fs-fact-by">Confirmed by: {functionsLabel(fact.functions)}</div>
+                        </div>
                       );
                       return (
-                        <Space key={fact.key} style={{ width: '100%' }} align="start">
+                        <div key={fact.key} className="fs-fact">
                           {label}
+                          <div className="fs-fact-field">
                           {fact.kind === 'date' ? (
                             <DatePicker
                               disabled={closed || legacy}
@@ -190,11 +203,13 @@ export default function FormulaSupersessionCard({ project }: { project: ProjectD
                           ) : (
                             <Input
                               disabled={closed || legacy}
-                              style={{ width: 380 }}
+                              style={{ width: '100%' }}
                               value={(d[fact.key as keyof SupersessionDecision] as string) ?? ''}
                               onChange={(e) => patch(v.version, market, { [fact.key]: e.target.value } as Partial<SupersessionDecision>)}
                             />
                           )}
+                          </div>
+                          <div className="fs-fact-act">
                           {confirmation ? (
                             <Tag color="green">
                               Confirmed by {confirmation.by} · {confirmation.at.slice(0, 10)}
@@ -226,7 +241,8 @@ export default function FormulaSupersessionCard({ project }: { project: ProjectD
                               </Tooltip>
                             )
                           )}
-                        </Space>
+                          </div>
+                        </div>
                       );
                     })}
                     <Input.TextArea
@@ -294,9 +310,6 @@ export default function FormulaSupersessionCard({ project }: { project: ProjectD
                         </Tooltip>
                       </Space>
                     )}
-                    {!closed && gaps.length > 0 && (
-                      <div style={{ color: TEXT.secondary, fontSize: 12, whiteSpace: 'pre-line' }}>{listMessage('Still to do:', gaps)}</div>
-                    )}
                     {closed && saved?.finalApprovedBy && (
                       <Tag color="green">
                         Completed transition confirmed by {saved.finalApprovedBy} · {saved.finalApprovedAt?.slice(0, 10)}
@@ -306,30 +319,27 @@ export default function FormulaSupersessionCard({ project }: { project: ProjectD
                 );
               },
             }}
-            columns={[
-              { title: 'Market', width: 180, render: (_, m) => m },
-              {
-                title: 'State in this market',
-                width: 200,
-                render: (_, m) => <Tag color={STATE_COLOR[marketVersionState(project, v.version, m)] ?? 'default'}>{marketVersionState(project, v.version, m)}</Tag>,
-              },
-              {
-                title: 'Decision',
-                render: (_, m) => {
-                  const s = stored.get(`${v.version}|${m}`);
-                  if (s?.confirmedBy) {
-                    return (
-                      <span>
-                        {s.confirmedBy}
-                        <span style={{ color: TEXT.secondary }}>{s.confirmedAt ? ` · ${s.confirmedAt.slice(0, 10)}` : ''}</span>
-                      </span>
-                    );
-                  }
-                  const open = supersessionGaps(decisionFor(v.version, m)).length;
-                  return <Tag color="orange">{open} still to do</Tag>;
-                },
-              },
-            ]}
+            columns={
+              narrow
+                ? // A narrow card cannot hold three columns beside an expanded row: the market, its state and its decision stack in one.
+                  [
+                    {
+                      title: 'Market',
+                      render: (_: unknown, m: string) => (
+                        <div style={{ display: 'grid', gap: 4 }}>
+                          <span>{m}</span>
+                          <span>{stateTag(v.version, m)}</span>
+                          <span>{decisionCell(v.version, m)}</span>
+                        </div>
+                      ),
+                    },
+                  ]
+                : [
+                    { title: 'Market', render: (_: unknown, m: string) => m },
+                    { title: 'State in this market', render: (_: unknown, m: string) => stateTag(v.version, m) },
+                    { title: 'Decision', render: (_: unknown, m: string) => decisionCell(v.version, m) },
+                  ]
+            }
           />
         </Card>
       ))}

@@ -1146,3 +1146,11 @@ Các bạn nói hãy hỗ trợ các phiên bản công thức nối tiếp và 
 **(b)** Chúng tôi đọc "liên quan đến thay đổi có kiểm soát" là: khi công thức đã được duyệt, mọi mẫu hoặc nêu một thay đổi hoặc nói không có. Đúng không, hay mẫu thử rõ ràng không liên quan thay đổi nào thì không cần nói gì?
 
 **(c)** Việc một người xác nhận đường duyệt dưới tên mình có đủ không, hay phải đối chiếu với hồ sơ phê duyệt nghiên cứu người của dự án?
+
+## Câu 50 — Pre-work của một sổ dùng ở nhiều gate: nó thuộc phase nào?
+
+*Ở đâu trong ứng dụng:* mọi sổ gắn với nhiều hơn một gate (ví dụ Evidence Search Register, Gate 2, 5 và 10), cùng các dòng Pre-work và drawer của nó.
+
+Các bạn nói một bảng lưu khi phase của nó chưa mở là "pre-work", do chủ chịu trách nhiệm quyết định từng mục. Với sổ dùng ở nhiều gate, chúng tôi đọc là nó thuộc về **mọi** phase của các gate đó. Vì vậy mục nhập ngay tại gate đầu của nó (Gate 2, Phase 1) cũng tạo pre-work cho Phase 2 và Phase 4, và chờ chủ của các phase đó.
+
+**(a)** Phase của một sổ như vậy là phase của gate **đầu tiên** (nhập ở gate đó là việc bình thường, chỉ mục nhập trước khi phase ấy mở mới là pre-work), hay mọi phase nó được dùng, như hiện đang chạy?

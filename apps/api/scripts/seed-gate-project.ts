@@ -29,6 +29,9 @@ import { REGISTER_CONFIGS, createEmptyRegisterRow } from '../../../packages/shar
 import { REVIEW_ROLES } from '../../../packages/shared/src/config/reviewers';
 import { REGISTER_APPLICABILITY } from '../../../packages/shared/src/config/registerApplicability';
 import { noClaimsVerified, registerApplicable } from '../../../packages/shared/src/utils/registerApplicability';
+import { isFlaggedWatchlistRow, watchlistNeedsTriage, watchlistRequiredAuthority } from '../../../packages/shared/src/utils/watchlistReview';
+import { GC_WITHIN_LIMIT } from '../../../packages/shared/src/utils/generalCaution';
+import { restrictedCautionMatchesNotTakenUp } from '../../../packages/shared/src/utils/restrictedCaution';
 import { registerClosureRoles } from '../../../packages/shared/src/utils/registerClosures';
 import { evaluateTrigger, gateReadinessChecklist, isGatePassed, isPhaseComplete, phaseCompletionChecklist, unsignedGateLanes } from '../../../packages/shared/src/utils/gateProgress';
 import { reviewCycleOptions } from '../../../packages/shared/src/utils/postLaunch';
@@ -184,7 +187,13 @@ async function fixRequirements(ctx: Ctx, section: string): Promise<boolean> {
     return want;
   });
   if (!changed) return false;
-  take(await api('PUT', `/projects/${ctx.id}/requirements/${encodeURIComponent(section)}`, { items: next, expectedVersion: version }));
+  try {
+    take(await api('PUT', `/projects/${ctx.id}/requirements/${encodeURIComponent(section)}`, { items: next, expectedVersion: version }));
+  } catch (e) {
+    // A table that does not apply to this project (the infant tables on a product with no infant use) is read-only; nothing to fill there.
+    if (/does not apply to this project/.test(String(e))) return false;
+    throw e;
+  }
   return true;
 }
 
@@ -219,7 +228,7 @@ function cellValue(ctx: Ctx, col: { key: string; label: string; type: string; op
 async function fixRegister(
   ctx: Ctx,
   key: string,
-  opts: { columns?: string[]; some?: { column: string; values: string[] }; noBad?: { column: string; bad: string[] }; ensureRow?: boolean },
+  opts: { columns?: string[]; some?: { column: string; values: string[] }; noBad?: { column: string; bad: string[] }; ensureRow?: boolean; routeTriage?: boolean; prefer?: Record<string, string[]>; avoidValues?: string[] },
 ): Promise<boolean> {
   const config = REGISTER_CONFIGS.find((c) => c.key === key);
   if (!config) return false;
@@ -232,11 +241,25 @@ async function fixRegister(
   const cols = new Set<string>(opts.columns ?? []);
   if (opts.some) cols.add(opts.some.column);
   if (opts.noBad) cols.add(opts.noBad.column);
+  for (const k of Object.keys(opts.prefer ?? {})) cols.add(k);
   rows.forEach((row, index) => {
     for (const colKey of cols) {
       const col = config.columns.find((c) => c.key === colKey);
       if (!col || col.editable === false) continue;
       let value: unknown;
+      // A column the caller names is SET to its preferred option even when it already holds the default (a checklist's "Not Started").
+      let forced = opts.prefer?.[colKey]?.find((p) => col.options?.includes(p));
+      // A select whose check refuses some values as "not done" (a seeded "Not Started" default): move it to the first value the check accepts.
+      if (!forced && opts.avoidValues && col.type === 'select' && (row[colKey] === undefined || row[colKey] === '' || opts.avoidValues.includes(String(row[colKey])))) {
+        forced = col.options?.find((o) => !opts.avoidValues!.includes(o));
+      }
+      if (forced) {
+        if (row[colKey] !== forced) {
+          row[colKey] = forced as never;
+          changed = true;
+        }
+        continue;
+      }
       if (opts.some?.column === colKey && index === 0) value = cellValue(ctx, col, opts.some.values);
       else if (opts.noBad?.column === colKey) value = cellValue(ctx, col, undefined, opts.noBad.bad);
       else if (colKey === 'vulnerableGroup') value = cellValue(ctx, col, ['No vulnerable-user group identified']);
@@ -252,6 +275,36 @@ async function fixRegister(
       }
     }
   });
+  // A watch-list row whose Owner names neither Safety nor Regulatory has no function to accept it: it is routed to Safety first (Round 5 question 8).
+  if (opts.routeTriage) {
+    for (const row of rows) {
+      if (watchlistNeedsTriage(row) && row.productStatus !== 'Needs Safety Review') {
+        row.productStatus = 'Needs Safety Review';
+        changed = true;
+      }
+    }
+  }
+  // A flagged watch-list row carries the reviewer's trail (Round 5 question 8): the tool's administrator assesses it as "Not a true match" with a seed rationale
+  // and evidence link, and is also the second reviewer where both Safety and Regulatory are needed. Seed data, never real findings.
+  if (opts.routeTriage) {
+    for (const row of rows) {
+      if (!isFlaggedWatchlistRow(row)) continue;
+      const fill: Record<string, unknown> = {
+        reviewerAssessment: 'Not a true match',
+        reviewer: ctx.adminName,
+        reviewDate: today,
+        reviewRationale: `${SEED} reviewed: not a true match`,
+        evidenceLink: 'https://example.com/seed/watchlist-evidence',
+        ...(watchlistRequiredAuthority(row).length > 1 ? { secondReviewer: ctx.adminName } : {}),
+      };
+      for (const [k, v] of Object.entries(fill)) {
+        if (row[k] === undefined || row[k] === null || row[k] === '') {
+          row[k] = v as never;
+          changed = true;
+        }
+      }
+    }
+  }
   // A cell the register itself requires because of what another cell of the row says (`requiredWhen`).
   for (const row of rows) {
     for (const col of config.columns) {
@@ -281,7 +334,13 @@ async function fixRegister(
     }
   }
   if (!changed) return false;
-  take(await api('PUT', `/projects/${ctx.id}/registers/${encodeURIComponent(key)}`, { rows, expectedVersion: version }));
+  try {
+    take(await api('PUT', `/projects/${ctx.id}/registers/${encodeURIComponent(key)}`, { rows, expectedVersion: version }));
+  } catch (e) {
+    // A register that does not apply to this project is read-only until someone acknowledges that; there is nothing to fill in it.
+    if (/does not apply to this project/.test(String(e))) return false;
+    throw e;
+  }
   return true;
 }
 
@@ -300,7 +359,10 @@ async function fixDossier(ctx: Ctx): Promise<boolean> {
   let changed = JSON.stringify(rows) !== JSON.stringify(project.registers[key] ?? []);
   for (const row of rows) {
     for (const [col, value] of Object.entries(done)) {
-      if (String(row[col] ?? '').trim() !== '') continue;
+      // The decision columns start at a default ("Pending"): they are set to the done value; the descriptive ones only when empty.
+      const decision = col === 'status' || col === 'regulatoryApproval' || col === 'externalAuthorisation';
+      if (!decision && String(row[col] ?? '').trim() !== '') continue;
+      if (row[col] === value) continue;
       row[col] = value as never;
       changed = true;
     }
@@ -593,10 +655,62 @@ async function fixRmOverlay(ctx: Ctx): Promise<boolean> {
 }
 
 // Every watch-list row gets a Gate 4 disposition ("No issue identified") — the project holds no flagged material.
+// Round 5 question 30: a market the project sells into with no pack answer on the COMPANY market profile is unassessed and blocks Gate 6. The tool records, for each
+// such market, a reviewed "not applicable" with a seed rationale. This writes company reference data to the dev database (labelled SEED) and is refused on any other DB
+// by the tool's own localhost guard.
+async function ensureMarketProfiles(ctx: Ctx): Promise<boolean> {
+  const existing: any[] = await api('GET', '/reference/market-profiles');
+  let wrote = false;
+  for (const market of project.identity.markets) {
+    const have = existing.find((p) => p.market === market);
+    const packAnswered = !!have && (have.packRequirementsNa === true || String(have.packRequirements ?? '').trim() !== '');
+    // The Regulatory checklist (Round 5 question 20) takes its dossier type from the profile, so the profile needs one too.
+    if (packAnswered && String(have.dossierType ?? '').trim() !== '') continue;
+    await api('PUT', `/reference/market-profiles/${encodeURIComponent(market)}`, {
+      patch: {
+        adverseEventReporting: have?.adverseEventReporting ?? false,
+        pmsRecordsRequired: have?.pmsRecordsRequired ?? false,
+        enhancedSurveillance: have?.enhancedSurveillance ?? false,
+        ...(have?.packRequirementsNa === true || String(have?.packRequirements ?? '').trim() !== '' ? {} : { packRequirementsNa: true, packRequirementsRationale: `${SEED}: no market-specific pack requirements for the seed project` }),
+        dossierType: have?.dossierType || `${SEED} dossier`,
+        effectiveFrom: today,
+      },
+      reason: `${SEED}: market profile for the seeded project`,
+      // Other projects rely on this profile, so a change raises an impact review (Round 5 question 1(d)): low, due in a month.
+      signal: { criticality: 'Low', reason: `${SEED}: pack answer recorded`, dueDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10) },
+    });
+    wrote = true;
+  }
+  if (wrote) take(await api('GET', `/projects/${ctx.id}`));
+  return wrote;
+}
+
 async function fixWatchlists(ctx: Ctx): Promise<boolean> {
   let wrote = false;
-  for (const key of ['prohibitedIngredients', 'pbCautionLimits', 'generalRestrictedCaution']) {
-    wrote = (await fixRegister(ctx, key, { columns: ['gate4Disposition'] })) || wrote;
+  // The company's restricted and caution list (Round 5 question 16): every formula ingredient it matches needs a row that names the entry, assessed here as
+  // "within limit" with its seed exposure, markets and evidence link. Seed data, never a real assessment.
+  const untaken = restrictedCautionMatchesNotTakenUp(project);
+  if (untaken.length > 0) {
+    const rows: RegisterRow[] = (project.registers['generalRestrictedCaution'] ?? []).map((r) => ({ ...r }));
+    for (const m of untaken) {
+      rows.push({
+        ...createEmptyRegisterRow('generalRestrictedCaution'),
+        restrictedCautionId: m.entry.id,
+        assessmentOutcome: GC_WITHIN_LIMIT,
+        formulaExposure: `${SEED} within the limit`,
+        markets: project.identity.markets.join(', '),
+        evidenceLink: 'https://example.com/seed/general-caution-evidence',
+      } as RegisterRow);
+    }
+    take(await api('PUT', `/projects/${ctx.id}/registers/generalRestrictedCaution`, { rows, expectedVersion: version }));
+    wrote = true;
+  }
+  // The general-caution register is left alone when nothing the formula contains is on the company list: it is legitimately empty then (an invented row would
+  // only have to be assessed), and the Gate 7 Key Gate Check is what records that somebody looked.
+  for (const key of ['prohibitedIngredients', 'pbCautionLimits']) {
+    // Clearing a finding is recorded by its named reviewer (Round 5 question 8): the tool's administrator is named on every row, and, as the seeded
+    // administrator holds both Safety and Regulatory authority, as the second reviewer too.
+    wrote = (await fixRegister(ctx, key, { columns: ['gate4Disposition', 'reviewer', 'secondReviewer'], routeTriage: true })) || wrote;
   }
   return wrote;
 }
@@ -641,7 +755,15 @@ async function fix(ctx: Ctx, check: ReadinessCheck): Promise<boolean> {
     case 'checklistHasSelection':
     case 'checklistPrimarySelected':
       return fixChecklist(ctx, check.section);
+    case 'artworkChecklist':
+      // Round 5 question 40: every check of the Artwork / Label Review Checklist is worked through; the seed marks each Complete with an evidence link.
+      return fixRegister(ctx, 'artworkLabelReviewChecklist', { columns: ['evidenceLink'], prefer: { status: ['Complete'] } });
+    case 'marketPackIdentified':
+    case 'marketPackVerified':
+      return ensureMarketProfiles(ctx);
     case 'requirementDone':
+      // A requirement row of a Phase 2-4 table is done when its status says so; the whole table is completed, as every other requirement section is.
+      return fixRequirements(ctx, check.section);
     case 'requirementsDispositioned':
     case 'generalCautionScreened':
     case 'restrictedCautionTakenUp':
@@ -659,7 +781,7 @@ async function fix(ctx: Ctx, check: ReadinessCheck): Promise<boolean> {
       return fixRegister(ctx, check.register, { columns: [check.column] });
     case 'registerRowsComplete':
       if (check.register === RM_EVIDENCE) return (await fixRmOverlay(ctx)) || fixRegister(ctx, check.register, { columns: check.columns });
-      return fixRegister(ctx, check.register, { columns: check.columns });
+      return fixRegister(ctx, check.register, { columns: check.columns, ...(check.blankValues ? { avoidValues: [...check.blankValues] } : {}) });
     case 'rmEvidenceDispositioned':
     case 'rmEvidenceNoneConditional':
     case 'rmEvidenceHasUsable':
@@ -731,6 +853,8 @@ async function acknowledgeGeneratedNa(ctx: Ctx, adminId: string, gate: string): 
           gateId: gate,
           itemId: item.id,
           functionKey: key,
+          // Acknowledging a generated N/A clears what was entered in a table that does not apply; the seed tool fills tables before it knows.
+          confirmClear: true,
           expectedVersion: version,
         }),
       );
@@ -815,7 +939,9 @@ async function closeRegisters(ctx: Ctx, adminId: string, gate: string): Promise<
   const keys = (item?.list?.rows ?? []).filter((r) => !r.done).map((r) => r.key);
   const now = new Date();
   for (const key of keys) {
-    const hash = registerContentHashOf(project, key, gate);
+    // The hash is the SERVER's (its own preview of what the closer would sign): the envelope the tool holds carries derived cells that the server hashes before
+    // deriving them, so a hash computed here can differ for a register with machine-written columns (the caution list).
+    const hash = ((await api('GET', `/projects/${ctx.id}/registers/${encodeURIComponent(key)}/close/preview?gateId=${gate}`)) as { hash?: string }).hash ?? registerContentHashOf(project, key, gate);
     const closure = await prisma.registerClosure.upsert({
       where: { projectId_registerKey_gateId: { projectId: ctx.id, registerKey: key, gateId: gate } },
       create: { projectId: ctx.id, registerKey: key, gateId: gate },

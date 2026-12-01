@@ -11,7 +11,7 @@ import {
   HUMAN_STUDY_PLANNED_OPTIONS,
   familyUseAgeGroupList,
 } from '@mbc360/shared/types';
-import { BENCHMARK_GATE_CHECK, isGateRefLocked, isGateSignedStanding, personAnswer } from '@mbc360/shared/utils/gateProgress';
+import { BENCHMARK_GATE_CHECK, isGateRefLocked, isGateSignedStanding } from '@mbc360/shared/utils/gateProgress';
 import { isFamilyUseSelected } from './assessmentStatus';
 import AssessmentStateTag from './AssessmentStateTag';
 import AcknowledgementNote from './AcknowledgementNote';
@@ -268,13 +268,9 @@ export default function AssessmentBlock({ project, which }: { project: ProjectDa
   let body: ReactNode;
   switch (which) {
     case 'pmsUnstructured': {
-      // Said once at the top, so four questions read as one task with a count rather than four unrelated boxes.
-      const answered = personQuestions.filter((q) => personAnswer(draft[q.answer], draft[q.rationale], draft[q.confirmer]) !== 'open').length;
+      // The count lives once, in the state tag in the block's header (AssessmentStateTag).
       body = (
         <>
-          <p className="as-q-progress">
-            {answered} of {personQuestions.length} answered
-          </p>
           <ol className="as-q-list">
             {personQuestions.map((q, i) => {
               const picked = (draft[q.answer]?.trim() ?? '') !== '';

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Button, Drawer, Form, Grid, Input, Modal, Popconfirm, Select, Switch, message } from 'antd';
 import { Link } from 'react-router-dom';
 import { CloudOutlined, DeleteOutlined, PlusOutlined, RightOutlined, SafetyCertificateOutlined, SearchOutlined, UserOutlined } from '@ant-design/icons';
+import { ADMIN_ROLE } from '@mbc360/shared/config/roles';
 import Notice from '../components/Notice';
 import { useExclusiveDrawer } from '../hooks/exclusiveDrawer';
 import { usePermissionView } from '../auth/previewMode';
@@ -23,6 +24,8 @@ interface AdminUser {
 }
 
 const PINNED_HELP = 'Listed in PINNED_ADMINS on the server — always System Administrator. Remove it there to change this.';
+// The role of a pinned admin: System Administrator stays, and other roles can be added beside it.
+const PINNED_ROLE_HELP = 'Listed in PINNED_ADMINS on the server — always System Administrator, which cannot be removed here. You can add other roles beside it.';
 
 interface AdminRole {
   key: string;
@@ -222,11 +225,12 @@ export default function AdminUsers() {
   }, [users, query, filter]);
 
   const roleOptions = roles.map((r) => ({ value: r.key, label: r.name }));
+  // On a pinned admin the System Administrator tag is locked (an option that is disabled and selected shows no remove cross); every other role can be picked.
+  const roleOptionsFor = (u: AdminUser) => (u.pinned ? roleOptions.map((o) => (o.value === ADMIN_ROLE ? { ...o, disabled: true } : o)) : roleOptions);
   const roleSelect = (u: AdminUser) => (
     <Select
       className="au-role"
-      disabled={u.pinned}
-      title={u.pinned ? PINNED_HELP : undefined}
+      title={u.pinned ? PINNED_ROLE_HELP : undefined}
       mode="multiple"
       value={u.roles.map((r) => r.key)}
       onChange={(keys: string[]) => void saveRoles(u.id, keys)}
@@ -235,7 +239,7 @@ export default function AdminUsers() {
       showSearch={{ optionFilterProp: 'label' }}
       status={u.active && u.roles.length === 0 ? 'warning' : undefined}
       placeholder={NO_ROLE_PLACEHOLDER}
-      options={roleOptions}
+      options={roleOptionsFor(u)}
     />
   );
   const activeSwitch = (u: AdminUser) => (
@@ -465,7 +469,7 @@ export default function AdminUsers() {
               <label className="au-field">
                 <span className="au-field-label">Role</span>
                 {roleSelect(open)}
-                <span className="au-field-help">{open.pinned ? PINNED_HELP : 'Saved as soon as you pick it.'}</span>
+                <span className="au-field-help">{open.pinned ? PINNED_ROLE_HELP : 'Saved as soon as you pick it.'}</span>
               </label>
               <div className="au-field-inline">
                 <div>

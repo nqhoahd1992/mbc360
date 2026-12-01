@@ -200,7 +200,8 @@ export default function WatchlistRegister({
       case 'open':
         return <span className="wl-state wl-state-open"><ClockCircleOutlined />{text(row.resolutionStatus) || 'Open'}</span>;
       case 'undispositioned':
-        return <span className="wl-state wl-state-muted"><MinusCircleOutlined />Not dispositioned</span>;
+        // Ten of twelve rows say the same thing, so the words stay out of the row (the "Needs action" chip counts them): only a row that differs is spelled out.
+        return <span className="wl-state wl-state-muted" title="Not dispositioned" aria-label="Not dispositioned"><MinusCircleOutlined /></span>;
       default:
         return <span className="wl-state wl-state-ok"><CheckCircleOutlined />Done</span>;
     }
@@ -312,7 +313,7 @@ export default function WatchlistRegister({
           <thead>
             <tr>
               <th>Ingredient / group</th>
-              <th style={{ width: 200 }}>Product status</th>
+              <th style={{ width: 290 }}>Product status</th>
               <th style={{ width: 160 }}>Review</th>
               <th className="wl-col-owner" style={{ width: 190 }}>Owner</th>
               <th style={{ width: 36 }} aria-label="Open" />

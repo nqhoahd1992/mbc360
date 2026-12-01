@@ -1147,3 +1147,11 @@ You told us to support successive formula versions and simultaneous variants or 
 **(b)** We read "relates to a controlled change" as: once the formula has been approved, every sample either names a change or says none applies. Is that right, or should a trial sample that plainly has nothing to do with any change need no statement at all?
 
 **(c)** Is confirmation of the approval route by a person in their own name enough, or must it be checked against the project's human-study approval record?
+
+## Question 50 — Pre-work on a register used at several gates: which phase does it belong to?
+
+*Where in the application:* any register tied to more than one gate (for example the Evidence Search Register, Gates 2, 5 and 10), and the Pre-work lines and drawer.
+
+You told us a table saved while its phase has not opened is "pre-work", decided entry by entry by the accountable owner. For a register used at several gates we read it as belonging to **every** one of their phases. So entries made at its own first gate (Gate 2, Phase 1) also create pre-work for Phase 2 and Phase 4, and wait there for those phases' owners.
+
+**(a)** Is the phase of such a register the phase of its **first** gate (so entering it at that gate is ordinary work, and only entries made before that phase opens are pre-work), or every phase it is used in, as it works today?

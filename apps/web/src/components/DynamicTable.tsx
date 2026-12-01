@@ -32,6 +32,7 @@ import UserSelect from './UserSelect';
 import SelfAttestField from './SelfAttestField';
 import MarketSelect from './MarketSelect';
 import ClaimSelect from './ClaimSelect';
+import NeedClaimSelect from './NeedClaimSelect';
 import { findClaim, useClaimRows } from '../hooks/claimRows';
 import NextActionSelect from './NextActionSelect';
 import ClaimsLibrarySelect from './ClaimsLibrarySelect';
@@ -85,6 +86,7 @@ const DECISION_TYPES: ReadonlySet<RegisterColumn['type']> = new Set([
   'market',
   'markets',
   'claimRef',
+  'needClaimRefs',
   'changeRef',
   'signature',
   'nextActionRef',
@@ -526,6 +528,8 @@ export default function DynamicTable({
     switch (column.type) {
       case 'checkbox':
         return <Checkbox checked={!!value} onChange={(e) => patch(index, column.key, e.target.checked)} />;
+      case 'needClaimRefs':
+        return <NeedClaimSelect value={value as string | undefined} onChange={(v) => patch(index, column.key, v)} />;
       case 'claimRef':
         return <ClaimSelect value={value as string | undefined} onChange={(v) => patch(index, column.key, v)} />;
       // Round 5 question 11(4): a reference to a change record is picked from the Change Control log, never typed.
@@ -1153,7 +1157,7 @@ export default function DynamicTable({
                 <DrawerTabs
                   forceRender
                   tabs={drawerSections
-                    .filter((s) => !s.rail)
+                    .filter((s) => !s.rail && s.cols.some((c) => isShown(c, openRow)))
                     .map((s) => ({
                       key: s.title,
                       label: s.title,

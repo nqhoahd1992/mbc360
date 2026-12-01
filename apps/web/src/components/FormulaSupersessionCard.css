@@ -1,0 +1,15 @@
+/* One supersession fact: the label and who confirms it, the field, then the act. Wide screens put them on one row; a narrow card stacks them
+   so the field and its button are never clipped. */
+.fs-fact { display: grid; grid-template-columns: 300px minmax(0, 380px) auto; gap: 8px 16px; align-items: start; }
+.fs-fact-by { font-size: 12px; }
+.fs-fact-act { min-width: 0; }
+@media (max-width: 899px) {
+  .fs-fact { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--c-border-2); }
+}
+@media (max-width: 899px) {
+  /* The expanded row takes the card's width: no table cell padding on top of the card's own, and a slim expand column. */
+  #sec-supersession .ant-card-body { padding: 12px; }
+  #sec-supersession .ant-table-expanded-row > .ant-table-cell { padding: 8px 4px; }
+  #sec-supersession .ant-table-row-expand-icon-cell { width: 32px; min-width: 32px; padding-inline: 4px; }
+  #sec-supersession .ant-table-cell { min-width: 0; }
+}

@@ -522,6 +522,9 @@ export function toProjectData(...args: Parameters<typeof toProjectDataRaw>): Pro
   project.marketTracks = project.marketTracks.map((t) => ({ ...t, regulatoryStatus: marketRegulatorySummary(project, t.market) }));
   const matrix = SAFETY_MATRIX_KEY;
   if (project.registers[matrix]) project.registers[matrix] = refreshStoredSafetyMatrix(project.bom, project.registers[matrix]);
+  // Staleness is worked out LAST, over the same rows every other reader hashes: a signature's hash is taken from what the signer was shown (derived cells included),
+  // so hashing the rows before their machine-written columns are applied marked a closure of a watch-list with formula matches stale the moment it was signed.
+  annotateStaleSignatures(args[0], project);
   return project;
 }
 
@@ -1129,7 +1132,6 @@ function toProjectDataRaw(
   if (project.registers[FORMULATION_CHANGE_VIEW_KEY]) {
     project.registers[FORMULATION_CHANGE_VIEW_KEY] = applyChangeView(FORMULATION_CHANGE_VIEW, project.registers[FORMULATION_CHANGE_VIEW_KEY], project);
   }
-  annotateStaleSignatures(p, project);
   return project;
 }
 

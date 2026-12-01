@@ -60,19 +60,19 @@ export function assessmentStatus(project: ProjectData, key: AssessmentKey): { te
       const list = project.scaleUpAssessments ?? [];
       if (waiting) {
         const pending = list.filter((e) => isScaleUpPending(e)).length;
-        return { text: list.length === 0 ? 'Not yet assessed' : `${pending} of ${list.length} assessment(s) still pending`, tone: 'warn' };
+        return { text: list.length === 0 ? 'Not yet assessed' : `${pending} of ${list.length} ${list.length === 1 ? 'assessment' : 'assessments'} still pending`, tone: 'warn' };
       }
       const yes = list.filter((e) => (e.answer ?? '').trim() === 'Yes').length;
-      return { text: list.length === 0 ? 'Does not apply' : `${list.length} assessment(s) — ${yes} Yes`, tone: 'ok' };
+      return { text: list.length === 0 ? 'Does not apply' : `${list.length} ${list.length === 1 ? 'assessment' : 'assessments'} — ${yes} Yes`, tone: 'ok' };
     }
     case 'changeControl': {
       const list = project.changeControlAssessments ?? [];
       if (waiting) {
         const pending = list.filter((e) => isPendingAnswer(e)).length;
-        return { text: list.length === 0 ? 'Not yet assessed' : `${pending} of ${list.length} assessment(s) still pending`, tone: 'warn' };
+        return { text: list.length === 0 ? 'Not yet assessed' : `${pending} of ${list.length} ${list.length === 1 ? 'assessment' : 'assessments'} still pending`, tone: 'warn' };
       }
       const yes = list.filter((e) => (e.answer ?? '').trim() === 'Yes').length;
-      return { text: `${list.length} assessment(s) — ${yes} Yes`, tone: 'ok' };
+      return { text: `${list.length} ${list.length === 1 ? 'assessment' : 'assessments'} — ${yes} Yes`, tone: 'ok' };
     }
   }
 }

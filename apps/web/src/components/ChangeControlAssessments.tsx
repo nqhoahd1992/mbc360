@@ -134,7 +134,6 @@ export default function ChangeControlAssessments({ project, market }: { project:
                 <div className="cca-entry-head">
                   <div className="cca-entry-title">
                     <strong>{e.findingId ?? `Assessment ${i + 1}`}</strong>
-                    {!findingMissing && <span className="cca-entry-sub">{e.finding}</span>}
                   </div>
                   <div className="cca-entry-tools">
                     <span className={`c-tag c-tag-dot ${pending ? 'c-tag-warn' : answer === 'Yes' ? 'c-tag-bad' : 'c-tag-ok'}`}>

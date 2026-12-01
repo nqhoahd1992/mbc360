@@ -1,6 +1,11 @@
-import { Button, Tooltip, Typography } from 'antd';
+import { useEffect, useRef } from 'react';
+import { App, Button, Tooltip, Typography } from 'antd';
 import { SaveOutlined, UndoOutlined } from '@ant-design/icons';
 import './SaveBar.css';
+
+// A page can carry several tables, each with its own Save bar. Pressing one saves that table only, so the bars that are dirty at this moment are counted here and
+// the person is told when saving one leaves others unsaved (the others keep their own "Unsaved changes" mark; this just says it where they pressed).
+const dirtyBars = new Set<symbol>();
 
 // Paired with useDraft: appears only while a table/section has unsaved local
 // edits, and commits (or discards) them all at once in a single store write.
@@ -26,6 +31,22 @@ export default function SaveBar({
   disabledReason?: string;
   loading?: boolean;
 }) {
+  const { message } = App.useApp();
+  const id = useRef(Symbol('save-bar'));
+  useEffect(() => {
+    const mine = id.current;
+    if (dirty) dirtyBars.add(mine);
+    else dirtyBars.delete(mine);
+    return () => {
+      dirtyBars.delete(mine);
+    };
+  }, [dirty]);
+  const save = () => {
+    const others = dirtyBars.size - 1;
+    void Promise.resolve(onSave()).then(() => {
+      if (others > 0) message.warning(`${others} other table${others === 1 ? '' : 's'} on this page ${others === 1 ? 'still has' : 'still have'} unsaved changes — each has its own Save.`);
+    });
+  };
   if (!dirty) return null;
   return (
     <div className="save-bar">
@@ -45,7 +66,7 @@ export default function SaveBar({
             size="small"
             type="primary"
             icon={<SaveOutlined />}
-            onClick={onSave}
+            onClick={save}
             disabled={disabled}
             loading={loading}
           >

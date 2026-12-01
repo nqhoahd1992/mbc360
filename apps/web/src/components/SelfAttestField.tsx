@@ -1,6 +1,7 @@
-import { Button, Space, Tooltip } from 'antd';
+import { Button, Tooltip } from 'antd';
 import { CloseOutlined } from '@ant-design/icons';
 import { useSession } from '../auth/useSession';
+import './SelfAttestField.css';
 
 // A "confirmed by / reviewed by / assessed by" field (SME rule audit C6,
 // 2026-10-04). It records an act, so it can only hold the person who did it —
@@ -21,8 +22,9 @@ export default function SelfAttestField({
   const recorded = value?.trim() ?? '';
   const isMe = !!me && recorded === me;
   return (
-    <Space size={6} wrap style={status === 'error' && !recorded ? { outline: '1px solid #ff4d4f', borderRadius: 6, padding: '0 4px' } : undefined}>
-      <span>{recorded || <span style={{ color: '#999' }}>Not recorded</span>}</span>
+    // Shaped like the inputs around it (border, height, radius), so a row of fields reads as one row.
+    <div className={`sa-field${status === 'error' && !recorded ? ' sa-field-error' : ''}${disabled ? ' sa-field-disabled' : ''}`}>
+      <span className="sa-field-value">{recorded || <span className="sa-field-empty">Not recorded</span>}</span>
       {!isMe && me && (
         <Button size="small" disabled={disabled} onClick={() => onChange(me)}>
           Record as me
@@ -33,6 +35,6 @@ export default function SelfAttestField({
           <Button size="small" type="text" icon={<CloseOutlined />} disabled={disabled} onClick={() => onChange('')} />
         </Tooltip>
       )}
-    </Space>
+    </div>
   );
 }

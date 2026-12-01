@@ -32,7 +32,9 @@ export default function NeedsScientificBasis() {
   const reviewOwnerText = needsResearchQuestions.reviewOwner
     ? composeReviewOwner(needsResearchQuestions.reviewOwner, project.identity.reviewers)
     : undefined;
-  const lockedContent = isGateRefLocked(project, '02');
+  // Each table locks by ITS OWN gate list: the Evidence Search Register (02/05/10) and the Needs -> Technology matrix (02/05) stay editable after Gate 2 passes,
+  // because Gate 5 needs the complete search and the matrix to be filled in; one page-wide lock at Gate 2 made that impossible.
+  const lockOf = (config: { gate?: string }) => isGateRefLocked(project, config.gate);
 
   return (
     <div className="concept">
@@ -63,28 +65,28 @@ export default function NeedsScientificBasis() {
         config={needsExecutiveBrief}
         rows={project.registers[needsExecutiveBrief.key] ?? []}
         onSave={(rows) => setRegisterRowsBulk(id, needsExecutiveBrief.key, rows)}
-        readOnly={lockedContent}
+        readOnly={lockOf(needsExecutiveBrief)}
       />
 
       <DynamicTable
         config={needsResearchQuestions}
         rows={project.registers[needsResearchQuestions.key] ?? []}
         onSave={(rows) => setRegisterRowsBulk(id, needsResearchQuestions.key, rows)}
-        readOnly={lockedContent}
+        readOnly={lockOf(needsResearchQuestions)}
       />
 
       <DynamicTable
         config={needsLiteratureSearchMethod}
         rows={project.registers[needsLiteratureSearchMethod.key] ?? []}
         onSave={(rows) => setRegisterRowsBulk(id, needsLiteratureSearchMethod.key, rows)}
-        readOnly={lockedContent}
+        readOnly={lockOf(needsLiteratureSearchMethod)}
       />
 
       <DynamicTable
         config={needsAnatomyExposureNotes}
         rows={project.registers[needsAnatomyExposureNotes.key] ?? []}
         onSave={(rows) => setRegisterRowsBulk(id, needsAnatomyExposureNotes.key, rows)}
-        readOnly={lockedContent}
+        readOnly={lockOf(needsAnatomyExposureNotes)}
       />
 
       <div id="sec-needs-traceability">
@@ -92,7 +94,7 @@ export default function NeedsScientificBasis() {
           config={needsTechnologyTraceability}
           rows={project.registers[needsTechnologyTraceability.key] ?? []}
           onSave={(rows) => setRegisterRowsBulk(id, needsTechnologyTraceability.key, rows)}
-          readOnly={lockedContent}
+          readOnly={lockOf(needsTechnologyTraceability)}
         />
       </div>
 

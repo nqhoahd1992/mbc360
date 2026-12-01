@@ -3137,6 +3137,8 @@ export class ProjectsService {
     return this.mutate(user, id, expectedVersion, 'register.updated', async (tx, _row, project) => {
       // The applicability decisions span every phase and are about OTHER registers, so they are not themselves pre-work of any one phase (Round 5 question 31).
       if (registerKey !== 'registerApplicability') {
+        // A register used at several gates belongs to EACH of their phases, so saving it before any of those phases has opened marks pre-work for that phase —
+        // including entries made at its own first gate, which then wait for the later phase's owner. [ASSUMPTION: R6-Q50]
         await this.notePreWork(tx, project, phasesOfGateRef(config.gate), 'register', registerKey, config.title, user);
       }
       if (isGateRefLocked(project, config.gate)) {

@@ -30,7 +30,7 @@ import { BASIS_CHECKED, BASIS_DIRECT, BASIS_INFERENCE, EVIDENCE_GRADES, NEED_ASS
 // declaration that the row is not on that list. Its entry-derived cells (`inheritFromEntry`) are filled from the entry and read-only.
 // `rowRef` (2026-10-02): the identifying value of a row in ANOTHER register of
 // the same project (`refRegister` + `refColumn`), picked rather than typed.
-export type ColumnType = 'text' | 'textarea' | 'select' | 'multiSelect' | 'date' | 'checkbox' | 'number' | 'user' | 'market' | 'markets' | 'claimRef' | 'changeRef' | 'nextActionRef' | 'claimsLibraryRef' | 'restrictedCautionRef' | 'rowRef' | 'signature';
+export type ColumnType = 'text' | 'textarea' | 'select' | 'multiSelect' | 'date' | 'checkbox' | 'number' | 'user' | 'market' | 'markets' | 'claimRef' | 'needClaimRefs' | 'changeRef' | 'nextActionRef' | 'claimsLibraryRef' | 'restrictedCautionRef' | 'rowRef' | 'signature';
 
 export interface RegisterColumn {
   key: string;
@@ -2839,6 +2839,16 @@ export const criticalSafetyFindings: RegisterConfig = {
     'One row per safety finding raised in the review (rule E1). Gate 7 cannot pass while a High or Critical finding is open; no findings is a valid answer.',
   mode: 'register',
   gate: '07',
+  // A finding is open, closed or superseded, and each of those is a different record: the drawer is split the same way, and a field that cannot apply to the
+  // row's status stays out of sight (it still shows when it already holds a value).
+  drawerTabs: true,
+  listColumns: ['severity', 'findingStatus', 'supersededBy'],
+  drawerSections: [
+    { title: 'Finding', columns: ['findingId', 'criticalFinding', 'findingDescription', 'affectedContext', 'severity', 'findingStatus', 'owner'] },
+    { title: 'Action', columns: ['requiredAction', 'linkedNextActionId'] },
+    { title: 'Closure', columns: ['safetyReviewerConclusion', 'evidenceLink', 'verification', 'verifier', 'closureDate'] },
+    { title: 'Supersession', columns: ['supersededBy', 'replaces', 'supersessionDate', 'supersessionLink', 'supersessionActions', 'supersessionAuthorisedBy', 'supersessionVerifiedBy'] },
+  ],
   columns: [
     // E1's own first field, verbatim as a two-value list rather than a checkbox:
     // an unticked box cannot be told apart from "nobody has judged this yet",
@@ -2876,29 +2886,30 @@ export const criticalSafetyFindings: RegisterConfig = {
       refColumn: 'findingId',
       width: 150,
       requiredWhen: { column: 'findingStatus', values: ['Superseded'] },
+      shownWhen: { column: 'findingStatus', values: ['Superseded'] },
     },
     // The other direction, for reading only: which findings point at THIS one as their replacement. Never stored — it is
     // worked out from the other rows' "Superseded by" (see `findingsReplacedBy`), so it cannot disagree with them.
-    { key: 'replaces', label: 'Replaces', type: 'text', width: 130, editable: false },
-    { key: 'safetyReviewerConclusion', label: 'Safety reviewer conclusion', type: 'textarea', width: 220, requiredWhen: CONCLUDED_HIGH },
-    { key: 'evidenceLink', label: 'Evidence link', type: 'text', width: 150, requiredWhen: CLOSED_HIGH },
+    { key: 'replaces', label: 'Replaces', type: 'text', width: 130, editable: false, shownWhen: { column: 'replaces' } },
+    { key: 'safetyReviewerConclusion', label: 'Safety reviewer conclusion', type: 'textarea', width: 220, requiredWhen: CONCLUDED_HIGH, shownWhen: { column: 'findingStatus', values: ['Closed', 'Superseded'] } },
+    { key: 'evidenceLink', label: 'Evidence link', type: 'text', width: 150, requiredWhen: CLOSED_HIGH, shownWhen: { column: 'findingStatus', values: ['Closed'] }, },
     // The other three things question 33(e) lists for closing a High or Critical finding: "Verification · Verifier
     // · Closure date". They had no columns, so the rule checked only three of the six and said so on the readiness
     // item. Added 2026-10-13 — they are NOT required of every row (only a High or Critical finding that is closed
     // needs them, which `requiredWhen` cannot express because it ignores severity), so the rule engine reads them,
     // not the table's required mark.
-    { key: 'verification', label: 'Verification', type: 'textarea', width: 220, requiredWhen: CLOSED_HIGH },
-    { key: 'verifier', label: 'Verifier', type: 'user', width: 150, selfAttest: true, requiredWhen: CLOSED_HIGH },
-    { key: 'closureDate', label: 'Closure date', type: 'date', width: 130, requiredWhen: CLOSED_HIGH },
+    { key: 'verification', label: 'Verification', type: 'textarea', width: 220, requiredWhen: CLOSED_HIGH, shownWhen: { column: 'findingStatus', values: ['Closed'] }, },
+    { key: 'verifier', label: 'Verifier', type: 'user', width: 150, selfAttest: true, requiredWhen: CLOSED_HIGH, shownWhen: { column: 'findingStatus', values: ['Closed'] }, },
+    { key: 'closureDate', label: 'Closure date', type: 'date', width: 130, requiredWhen: CLOSED_HIGH, shownWhen: { column: 'findingStatus', values: ['Closed'] }, },
     // The supersession record of a High or Critical finding (Round 5 question 3(b)): a replacement Finding ID (above), the safety
     // reviewer's reason (the conclusion column), the date of supersession, the link to the replacement assessment/evidence, the
     // confirmation about each outstanding action, and who authorised and who verified it. The date is NOT the closure date: the hazard
     // is not recorded as closed. Required only of High and Critical, so, like the closure facts, the rule engine reads them.
-    { key: 'supersessionDate', label: 'Date of supersession', type: 'date', width: 130, requiredWhen: SUPERSEDED_HIGH },
-    { key: 'supersessionLink', label: 'Link to replacement assessment / evidence', type: 'text', width: 190, requiredWhen: SUPERSEDED_HIGH },
-    { key: 'supersessionActions', label: 'Outstanding actions', type: 'select', width: 190, options: SUPERSESSION_ACTION_OPTIONS, requiredWhen: SUPERSEDED_HIGH },
-    { key: 'supersessionAuthorisedBy', label: 'Supersession authorised by', type: 'user', width: 160, selfAttest: true, requiredWhen: SUPERSEDED_HIGH },
-    { key: 'supersessionVerifiedBy', label: 'Supersession verified by', type: 'user', width: 160, selfAttest: true, requiredWhen: SUPERSEDED_HIGH },
+    { key: 'supersessionDate', label: 'Date of supersession', type: 'date', width: 130, requiredWhen: SUPERSEDED_HIGH, shownWhen: { column: 'findingStatus', values: ['Superseded'] }, },
+    { key: 'supersessionLink', label: 'Link to replacement assessment / evidence', type: 'text', width: 190, requiredWhen: SUPERSEDED_HIGH, shownWhen: { column: 'findingStatus', values: ['Superseded'] }, },
+    { key: 'supersessionActions', label: 'Outstanding actions', type: 'select', width: 190, options: SUPERSESSION_ACTION_OPTIONS, requiredWhen: SUPERSEDED_HIGH, shownWhen: { column: 'findingStatus', values: ['Superseded'] }, },
+    { key: 'supersessionAuthorisedBy', label: 'Supersession authorised by', type: 'user', width: 160, selfAttest: true, requiredWhen: SUPERSEDED_HIGH, shownWhen: { column: 'findingStatus', values: ['Superseded'] }, },
+    { key: 'supersessionVerifiedBy', label: 'Supersession verified by', type: 'user', width: 160, selfAttest: true, requiredWhen: SUPERSEDED_HIGH, shownWhen: { column: 'findingStatus', values: ['Superseded'] }, },
   ],
 };
 
@@ -3292,7 +3303,7 @@ export const needsLiteratureSearchMethod: RegisterConfig = {
     { key: 'contradictory', label: 'Contradictory or null evidence (or "none found")', type: 'textarea', width: 220 },
     { key: 'sourceIds', label: 'Sources found: DOI, PMID, URL or report ID', type: 'textarea', width: 240 },
     { key: 'qualityAssessment', label: 'Quality assessment (supplier / grey literature)', type: 'textarea', width: 220 },
-    { key: 'supports', label: 'Supports: Need ID(s) and Claim ID(s)', type: 'text', width: 200 },
+    { key: 'supports', label: 'Supports: Need ID(s) and Claim ID(s)', type: 'needClaimRefs', width: 200 },
     { key: 'supportsRevisions', label: 'Claim revisions it was recorded against', type: 'text', width: 180, editable: false },
     { key: 'ingredient', label: 'Ingredient (if the search is about one)', type: 'text', width: 180 },
     { key: 'reviewer', label: 'Reviewer', type: 'user', width: 150, selfAttest: true },

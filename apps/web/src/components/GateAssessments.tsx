@@ -94,7 +94,8 @@ export default function GateAssessments({
   if (entries.length === 0) return null;
   if (entries.length === 1) return <>{entries[0].bare}</>;
 
-  const active = entries.some((e) => e.key === own) ? own : entries[0].key;
+  // Opens on the first tab that still needs someone (the market's own impact assessment comes first in the list), else the first tab.
+  const active = entries.some((e) => e.key === own) ? own : (entries.find((e) => e.dot) ?? entries[0]).key;
   return (
     <section className="c-card as-tabs-card" id="sec-assessments">
       <div className="as-head">
