@@ -1151,6 +1151,17 @@ Các bạn nói hãy hỗ trợ các phiên bản công thức nối tiếp và 
 
 *Ở đâu trong ứng dụng:* mọi sổ gắn với nhiều hơn một gate (ví dụ Evidence Search Register, Gate 2, 5 và 10), cùng các dòng Pre-work và drawer của nó.
 
-Các bạn nói một bảng lưu khi phase của nó chưa mở là "pre-work", do chủ chịu trách nhiệm quyết định từng mục. Với sổ dùng ở nhiều gate, chúng tôi đọc là nó thuộc về **mọi** phase của các gate đó. Vì vậy mục nhập ngay tại gate đầu của nó (Gate 2, Phase 1) cũng tạo pre-work cho Phase 2 và Phase 4, và chờ chủ của các phase đó.
+Các bạn nói một bảng lưu khi phase của nó chưa mở là "pre-work", do chủ chịu trách nhiệm quyết định từng mục. Với sổ dùng ở nhiều gate, lúc đầu chúng tôi đọc là nó thuộc về **mọi** phase của các gate đó, khiến mục nhập ngay tại gate đầu (Gate 2, Phase 1) thành pre-work của Phase 2 và Phase 4. Cách đọc đó cản việc bình thường, nên ứng dụng giờ đọc là nó thuộc phase của gate **đầu tiên**.
 
-**(a)** Phase của một sổ như vậy là phase của gate **đầu tiên** (nhập ở gate đó là việc bình thường, chỉ mục nhập trước khi phase ấy mở mới là pre-work), hay mọi phase nó được dùng, như hiện đang chạy?
+**(a)** Phase của một sổ như vậy là phase của gate **đầu tiên** (nhập ở gate đó là việc bình thường, chỉ mục nhập trước khi phase ấy mở mới là pre-work), hay mọi phase nó được dùng (cách đọc đầu tiên, đã bỏ)?
+
+## Câu 51 — Việc xem xét claim thuộc người giữ Regulatory Claims và Technical Claims: chúng tôi đọc đúng chưa?
+
+*Ở đâu trong ứng dụng:* sổ Claim -> Evidence Traceability, tab Review và Revision (kết luận review Regulatory và Technical, người review, và phê duyệt một revision).
+
+Các bạn nói người Regulatory được ủy quyền duyệt tính tuân thủ thị trường và câu chữ, người Technical được ủy quyền duyệt tính chứng minh. Trong ứng dụng, các ô quan trọng của một sổ (trạng thái, kết luận, phê duyệt, người đã làm) chỉ những người được gán cho sheet mới đổi được — ở đây là chủ R&I, Quality và Project Manager — nên người các bạn nêu không tự ghi được review của mình. Giờ người giữ **Regulatory Claims** đổi được kết luận review Regulatory, người review Regulatory và phê duyệt revision của Regulatory; người giữ **Technical Claims** đổi được phần Technical; họ không thêm hoặc xóa được claim.
+
+**(a)** Đọc như vậy có đúng không, tức việc review do họ ghi chứ không phải chủ sheet?
+
+**(b)** Chủ sheet (R&I) có được ghi review thay họ không, hay chỉ người giữ chức năng?
+

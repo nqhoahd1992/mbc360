@@ -4,6 +4,7 @@ import type { ProjectData, RegisterRow } from '@mbc360/shared/types';
 import {
   canChangeRegisterRow,
   canChangeRegisterRows,
+  holdsColumnFunction,
   isSensitiveColumn,
   registerAccessReason,
 } from '@mbc360/shared/utils/registerAccess';
@@ -25,7 +26,7 @@ export function useRegisterAccess(project: ProjectData | undefined, config: Regi
       // True when this person may NOT change this cell: an important column of a row they have no access to.
       cellBlocked: (columnKey: string, row: RegisterRow | undefined) => {
         const column = config.columns.find((c) => c.key === columnKey);
-        return !!column && isSensitiveColumn(column) && !canChangeRegisterRow(project, config, row, actor);
+        return !!column && isSensitiveColumn(column) && !canChangeRegisterRow(project, config, row, actor) && !holdsColumnFunction(project, column, actor);
       },
       reason: registerAccessReason(config),
     };

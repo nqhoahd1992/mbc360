@@ -1152,6 +1152,17 @@ You told us to support successive formula versions and simultaneous variants or 
 
 *Where in the application:* any register tied to more than one gate (for example the Evidence Search Register, Gates 2, 5 and 10), and the Pre-work lines and drawer.
 
-You told us a table saved while its phase has not opened is "pre-work", decided entry by entry by the accountable owner. For a register used at several gates we read it as belonging to **every** one of their phases. So entries made at its own first gate (Gate 2, Phase 1) also create pre-work for Phase 2 and Phase 4, and wait there for those phases' owners.
+You told us a table saved while its phase has not opened is "pre-work", decided entry by entry by the accountable owner. For a register used at several gates we first read it as belonging to **every** one of their phases, which made entries at its own first gate (Gate 2, Phase 1) pre-work for Phase 2 and Phase 4. That blocked ordinary work, so the application now reads it as belonging to the phase of its **first** gate.
 
-**(a)** Is the phase of such a register the phase of its **first** gate (so entering it at that gate is ordinary work, and only entries made before that phase opens are pre-work), or every phase it is used in, as it works today?
+**(a)** Is the phase of such a register the phase of its **first** gate (so entering it at that gate is ordinary work, and only entries made before that phase opens are pre-work), or every phase it is used in (the first reading, which we dropped)?
+
+## Question 51 — The claim review belongs to the Regulatory and Technical Claims people: have we read it correctly?
+
+*Where in the application:* the Claim -> Evidence Traceability register, Review and Revision tabs (the Regulatory and Technical review outcome, the reviewer, and the approval of a revision).
+
+You said the authorised Regulatory reviewer approves market and wording compliance and the authorised Technical reviewer approves substantiation. In the application a register can be changed in its important cells (a status, an outcome, an approval, who did something) only by the people assigned to the sheet — here the R&I owner, Quality and the Project Manager — so the people you name could not record their own review. We now let the holder of **Regulatory Claims** change the Regulatory review outcome, the Regulatory reviewer and the Regulatory revision approval, and the holder of **Technical Claims** the Technical ones, without letting them add or remove claims.
+
+**(a)** Is that the right reading, that the review is theirs to record rather than the sheet owner's?
+
+**(b)** Should the sheet owner (R&I) also be able to record a review on their behalf, or only the person who holds the function?
+

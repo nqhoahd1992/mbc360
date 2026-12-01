@@ -77,6 +77,10 @@ export interface RegisterColumn {
   // Whether changing this column needs the register's assigned people (SW-34). Left unset it follows the column's kind: a status,
   // an assessment, an approval tick, a signature, or a person who recorded an act is important; text, dates, numbers and links are not.
   sensitive?: boolean;
+  // The review-role keys whose holders on the project may change THIS important column even though they are not the register's assigned people: the review
+  // itself belongs to the function (the Regulatory reviewer records the Regulatory review), not to whoever owns the sheet. Rows can still not be added or
+  // removed by them. [ASSUMPTION: R6-Q51]
+  accountableFunctions?: readonly string[];
   // A workbook gate reference ("04_Ingredient_Screening") shown as "Gate 04 · <name>" and linking to that gate's page.
   gateLink?: true;
   // `and` adds a second condition that must hold too (e.g. Closed AND High/Critical severity).
@@ -3751,9 +3755,9 @@ export const claimEvidenceTraceability: RegisterConfig = {
     { key: 'revision', label: 'Revision', type: 'number', width: 90, gate: '03' },
     // Question 18(c): the Regulatory reviewer approves market/wording compliance, the Technical reviewer substantiation where required; each is
     // recorded by the holder of that function in their own name, and Gate 10 only confirms.
-    { key: 'revisionApprovedBy', label: 'Revision approved by (Regulatory)', type: 'user', width: 170, gate: '10', selfAttest: true },
+    { key: 'revisionApprovedBy', label: 'Revision approved by (Regulatory)', type: 'user', width: 170, gate: '10', selfAttest: true, accountableFunctions: ['regulatory-claims'] },
     { key: 'revisionApprovedDate', label: 'Regulatory approval date', type: 'date', width: 140, gate: '10' },
-    { key: 'revisionTechnicalApprovedBy', label: 'Revision approved by (Technical)', type: 'user', width: 170, gate: '10', selfAttest: true },
+    { key: 'revisionTechnicalApprovedBy', label: 'Revision approved by (Technical)', type: 'user', width: 170, gate: '10', selfAttest: true, accountableFunctions: ['technical-claims'] },
     { key: 'revisionTechnicalApprovedDate', label: 'Technical approval date', type: 'date', width: 140, gate: '10' },
     { key: 'revisionRoute', label: 'Change route (reviewer decision)', type: 'select', width: 220, options: CLAIM_REVISION_ROUTES, gate: '10' },
     // Round 5 question 28(a): Gate 10 confirms the demonstrated basis supports the FINAL wording.
@@ -3784,8 +3788,8 @@ export const claimEvidenceTraceability: RegisterConfig = {
     // (assessment + reviewer + date + rationale + evidence); C1 gives no
     // equivalent list. CONFIRMED by Round 4 question 27(a)(b), 2026-08-24 — all
     // five fields and all four outcome values accepted.
-    { key: 'regulatoryReviewOutcome', label: 'Regulatory review outcome', type: 'select', width: 190, options: CLAIM_REVIEW_OUTCOMES, gate: '03' },
-    { key: 'regulatoryReviewer', label: 'Regulatory reviewer', type: 'user', width: 150, gate: '03' },
+    { key: 'regulatoryReviewOutcome', label: 'Regulatory review outcome', type: 'select', width: 190, options: CLAIM_REVIEW_OUTCOMES, gate: '03', accountableFunctions: ['regulatory-claims'] },
+    { key: 'regulatoryReviewer', label: 'Regulatory reviewer', type: 'user', width: 150, gate: '03', accountableFunctions: ['regulatory-claims'] },
     { key: 'regulatoryReviewDate', label: 'Review date', type: 'date', width: 130, gate: '03' },
     { key: 'regulatoryReviewRationale', label: 'Review rationale', type: 'textarea', width: 220, gate: '03' },
     // Snapshot of the wording as it stood when the review was recorded — written
@@ -3799,8 +3803,8 @@ export const claimEvidenceTraceability: RegisterConfig = {
     // half had no fields at all until 2026-10-04 (SME rule audit B20). Shaped
     // after the five Regulatory fields question 27 accepted; that the Technical
     // review takes the same shape is ours [ASSUMPTION: R5-Q36].
-    { key: 'technicalReviewOutcome', label: 'Technical review outcome', type: 'select', width: 190, options: CLAIM_REVIEW_OUTCOMES, gate: '03' },
-    { key: 'technicalReviewer', label: 'Technical reviewer', type: 'user', width: 150, gate: '03' },
+    { key: 'technicalReviewOutcome', label: 'Technical review outcome', type: 'select', width: 190, options: CLAIM_REVIEW_OUTCOMES, gate: '03', accountableFunctions: ['technical-claims'] },
+    { key: 'technicalReviewer', label: 'Technical reviewer', type: 'user', width: 150, gate: '03', accountableFunctions: ['technical-claims'] },
     { key: 'technicalReviewDate', label: 'Technical review date', type: 'date', width: 130, gate: '03' },
     { key: 'technicalReviewRationale', label: 'Technical review rationale', type: 'textarea', width: 220, gate: '03' },
     { key: 'technicalReviewEvidence', label: 'Technical review evidence link', type: 'text', width: 160, gate: '03' },

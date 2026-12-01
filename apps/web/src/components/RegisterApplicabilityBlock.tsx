@@ -11,6 +11,7 @@ import {
   decisionRowOf,
   registerTitle,
 } from '@mbc360/shared/utils/registerApplicability';
+import { canDecideApplicabilityOf } from '@mbc360/shared/utils/registerAccess';
 import type { RegisterRow } from '@mbc360/shared/types';
 import { useSession } from '../auth/useSession';
 import { useAppStore } from '../store/useAppStore';
@@ -29,7 +30,7 @@ export default function RegisterApplicabilityBlock({ registerKey, readOnly }: { 
   const { projectId } = useParams();
   const project = useAppStore((s) => s.projects.find((p) => p.identity.id === projectId));
   const setRegisterRowsBulk = useAppStore((s) => s.setRegisterRowsBulk);
-  const { user } = useSession();
+  const { user, isAdmin } = useSession();
   const [open, setOpen] = useState(false);
   const [decision, setDecision] = useState<string>('');
   const [rationale, setRationale] = useState('');
@@ -41,6 +42,8 @@ export default function RegisterApplicabilityBlock({ registerKey, readOnly }: { 
   if (!project || !spec || registerKey === APPLICABILITY_REGISTER || spec.rule === 'Own rules') return null;
 
   const canDecide = spec.decisions.length > 0 && !spec.ownRecord;
+  // Only the people who may change this register's rows may record the decision about it (the server refuses anyone else, with the same function).
+  const mayDecide = canDecideApplicabilityOf(project, registerTitle(registerKey), { displayName: user?.displayName ?? '', isAdmin: !!isAdmin });
   const state = applicabilityState(project, registerKey);
   // A register nothing requires (Reference, Optional, event records) is not flagged as unfinished; one that needs entries but takes no decision says only that.
   const demanding = spec.rule === 'Required' || spec.rule === 'Scope-dependent' || spec.rule === 'Conditional';
@@ -102,7 +105,7 @@ export default function RegisterApplicabilityBlock({ registerKey, readOnly }: { 
       )}
       {canDecide && !readOnly && (
         <p style={{ margin: '8px 0 0' }}>
-          <Button size="small" onClick={begin}>
+          <Button size="small" onClick={begin} disabled={!mayDecide} title={mayDecide ? undefined : 'Only the people assigned to this register on the project, the project Lead and administrators record this decision'}>
             {row ? `Revise the ${noClaimsLabel.toLowerCase()}` : `Record ${isClaims ? 'the "no claims" record' : 'a decision'}`}
           </Button>
         </p>

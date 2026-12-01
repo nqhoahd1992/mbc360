@@ -38,6 +38,7 @@
 import type { GateEvidenceSnapshot, GateFullRecord, ProjectData, RegisterRow } from '../types';
 import { PHASE_CONFIGS } from '../config/phases';
 import { REGISTER_CONFIGS } from '../config/registers';
+import { REGISTER_APPLICABILITY } from '../config/registerApplicability';
 import { NEXT_ACTION_PRIORITIES, NEXT_ACTION_TERMINAL_STATUSES } from '../types';
 import { gateOrder, gateRefGateIds } from './gateRefs';
 import { reviewedValue } from './acceptedConditions';
@@ -57,6 +58,21 @@ const ARTWORK_REGISTER = 'packagingSpecsArtwork';
 // registerColumnGates.ts.
 export function registersReadAtGate(gateId: string): string[] {
   return registersReadByGate(gateId);
+}
+
+// The rows of a register that a gate's signature is accountable for. Only the applicability decisions need it: each is about ANOTHER register, so a decision
+// belongs to the first gate that register is asked for at, and recording one for a Gate 3 register must not make the signatures of Gate 2 stale (found 2026-12-02,
+// walking a project through the screens: it reopened a passed Gate 2). Rows are ordered by the register they decide, not by when they were saved.
+function rowsAccountableAt(key: string, rows: RegisterRow[], gateId: string): RegisterRow[] {
+  if (key !== 'registerApplicability') return rows;
+  const number = Number(gateId.replace('SG', ''));
+  const first = (title: string): number => {
+    const config = REGISTER_CONFIGS.find((c) => c.title === title);
+    const ref = (config && REGISTER_APPLICABILITY[config.key]?.gate) || config?.gate;
+    const ids = gateRefGateIds(ref?.replace(/SG/g, '')).map((g) => Number(g.replace('SG', '')));
+    return ids.length > 0 ? Math.min(...ids) : 99;
+  };
+  return rows.filter((r) => first(String(r.register ?? '')) <= number).sort((a, b) => String(a.register ?? '').localeCompare(String(b.register ?? '')));
 }
 
 // A register reduced to one stable string. Column order comes from CONFIG, not
@@ -205,15 +221,15 @@ export function gateEvidenceSnapshot(
   for (const key of registersReadAtGate(gateId)) {
     registers[key] = digestRegister(
       REGISTER_CONFIGS.find((c) => c.key === key),
-      project.registers[key] ?? [],
+      rowsAccountableAt(key, project.registers[key] ?? [], gateId),
     );
   }
   const registerCells: Record<string, string> = {};
   const registerLater: Record<string, string> = {};
   for (const key of registersReadAtGate(gateId)) {
     const { settled, later } = columnsByAccountability(gateId, key);
-    registerCells[key] = digestRegisterCells(project.registers[key] ?? [], settled);
-    registerLater[key] = digestRegisterCells(project.registers[key] ?? [], later);
+    registerCells[key] = digestRegisterCells(rowsAccountableAt(key, project.registers[key] ?? [], gateId), settled);
+    registerLater[key] = digestRegisterCells(rowsAccountableAt(key, project.registers[key] ?? [], gateId), later);
   }
   const artworkRows = project.registers[ARTWORK_REGISTER] ?? [];
   const slices = projectSliceDigests(project, gateId);

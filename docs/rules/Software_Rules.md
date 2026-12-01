@@ -417,3 +417,15 @@ Khi một sổ (register) dùng dữ liệu tham chiếu của công ty (Claims 
 - **Sổ Regulatory Checklist Status và hồ sơ thị trường (xây 23/11/2026, `[ASSUMPTION: R6-Q24]`):** hồ sơ khóa theo thị trường nên **chọn thị trường là liên kết**, không thêm cột; `dossierType` của sổ mang `inheritFromMarketProfile`, lấy từ hồ sơ khi hồ sơ nêu loại dossier, **suy ra mỗi lần đọc và lưu** (`deriveRegisterRows`, `applyMarketProfileInheritance`) nên đổi hồ sơ là sổ thấy ngay; hồ sơ để trống thì gõ tay. Không ánh xạ "Checklist or evidence link" với `evidenceLink` của hồ sơ.
 - **Không có sổ nào để áp:** Raw Material Risk Overlay — không sổ nào nhắc lại phân loại của nó; chỉ rule engine đọc. Cosmetri trong Supplier & RM Evidence: Supplier và Grade đã tự điền và khóa ở giao diện nhưng server chưa sao lại khi lưu (chưa làm; cần gọi Cosmetri mỗi lần lưu).
 - **Kiểm tra:** `npm run verify:general-caution`, `npm run verify:reference-links` và các đoạn tương ứng của `gate-signing.e2e.ts`. Mỗi sổ mới dùng dữ liệu tham chiếu phải tuân theo khi xây.
+
+### SW-61. Quyết định "áp dụng hay không" của một sổ do người quản lý sổ ĐÓ ghi, và không làm chữ ký của gate trước mất hiệu lực — *Đã xây* (2026-12-02, phát hiện khi đi thử Gate 3 bằng giao diện)
+Quyết định áp dụng (`registerApplicability`) nói về MỘT SỔ KHÁC, nên:
+- **Ai ghi:** người được quyền đổi dòng của sổ được quyết định (`canDecideApplicabilityOf` trong `utils/registerAccess.ts`: người được gán cho sổ đó, Lead, quản trị viên) — không phải người được gán cho sổ "decisions" (sổ này không có Review owner, nên trước đó chỉ Lead và quản trị viên ghi được trong khi nút "Record a decision" hiện cho mọi người). Nút bị khóa kèm lý do cho người khác; máy chủ từ chối bằng cùng một hàm.
+- **Chữ ký:** một quyết định thuộc về gate ĐẦU TIÊN mà sổ được quyết định bị hỏi (`rowsAccountableAt` trong `utils/gateSnapshot.ts`), và các dòng được xếp theo sổ chứ không theo lúc lưu. Trước đó ghi một quyết định cho sổ của Gate 3 làm snapshot của Gate 2 đã ký bị lệch và **mở lại Gate 2 đã passed**.
+- **Kiểm tra:** `npm run verify:register-access`.
+
+### SW-62. Review claim do người giữ chức năng ghi — *Đã xây, cách đọc là `[ASSUMPTION: R6-Q51]`* (2026-12-02)
+Cột có `accountableFunctions` (kết luận review Regulatory/Technical, người review, phê duyệt revision của sổ Claim -> Evidence Traceability) do người giữ chức năng đó trên dự án đổi được dù không được gán cho sheet; họ không thêm/xóa được dòng. `holdsColumnFunction` dùng chung cho máy chủ và bảng. Kiểm tra: `npm run verify:register-access`.
+
+### SW-63. Một sổ dùng ở nhiều gate là pre-work chỉ khi phase của gate ĐẦU TIÊN của nó chưa mở — *Đã xây, cách đọc là `[ASSUMPTION: R6-Q50]`* (2026-12-02)
+Nhập sổ tại gate đầu của nó là việc bình thường của phase đó; phase của một gate sau chưa mở không biến mục nhập thành pre-work của phase ấy (`setRegisterRows`).

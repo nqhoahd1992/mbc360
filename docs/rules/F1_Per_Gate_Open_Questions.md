@@ -1750,9 +1750,9 @@ Cách 1 sạch hơn về mô hình (máy tìm ra, người phán định — hai
 
 #### R6-Q50 · Pre-work của một sổ dùng ở nhiều gate (Vòng 5 câu 27) 🟡
 
-**Lộ ra 01/12/2026, khi đi thử dự án từ Gate 1 bằng giao diện.** Câu 27: "một bảng lưu khi phase của nó chưa mở là một mục pre-work". Cách ta đọc: một sổ dùng ở nhiều gate (ví dụ Evidence Search Register, gate 02/05/10) thuộc về MỌI phase của các gate đó, nên lưu nó khi một phase trong số đó chưa mở thì đánh dấu pre-work cho phase ấy. Hệ quả: nhập đúng lúc ở Gate 2 (Phase 1) vẫn tạo mục pre-work cho Phase 2 và 4, chờ chủ của phase đó duyệt.
+**Lộ ra 01/12/2026, khi đi thử dự án từ Gate 1 bằng giao diện.** Câu 27: "một bảng lưu khi phase của nó chưa mở là một mục pre-work". Cách ta đọc: một sổ dùng ở nhiều gate (ví dụ Evidence Search Register, gate 02/05/10) thuộc về MỌI phase của các gate đó, nên lưu nó khi một phase trong số đó chưa mở thì đánh dấu pre-work cho phase ấy. Cách đọc đầu tiên làm nhập đúng lúc ở Gate 2 (Phase 1) vẫn tạo pre-work cho Phase 2 và 4; **02/12/2026 đã đổi** sang phase của gate đầu tiên (thấy khi nhập claim ở Gate 3: mục nhập hiện "Pre-work, waiting for its owner").
 
-**Câu hỏi:** với một sổ dùng ở nhiều gate, phase của nó là phase của gate ĐẦU TIÊN (nhập ở gate đầu không phải pre-work), hay mọi phase liệt kê (như hiện chạy)?
+**Câu hỏi:** với một sổ dùng ở nhiều gate, phase của nó là phase của gate ĐẦU TIÊN (nhập ở gate đầu không phải pre-work), hay mọi phase liệt kê (cách đọc cũ, đã bỏ)?
 
 **Nếu trả lời khác:** `projects.service.ts` (`setRegisterRows` → `notePreWork`, `phasesOfGateRef`) [ASSUMPTION: R6-Q50].
 
@@ -3129,3 +3129,12 @@ Bản gửi đi: [`../rounds/DRAFT-our-questions-round6.md`](../rounds/DRAFT-our
 **Hệ quả của lane (R6-Q8) cho phát hiện hậu mãi:** một thị trường chưa có phát hiện nào ghi cho nó (kể cả "No") thì lane của nó bị giữ ở mục Change-control — "no findings requiring Change Control" là một bản ghi của review của thị trường đó.
 
 **Nếu trả lời khác:** `changeControlAssessmentProblems` (`utils/changeControlAssessments.ts`), `POST_MARKET_FINDING_CATEGORIES` và `ChangeControlAssessment` (`types/index.ts`), `reviewCycleOptions` (`utils/postLaunch.ts`), `ChangeControlAssessments.tsx` [ASSUMPTION: R6-Q7].
+
+#### R6-Q51 · Review claim do người giữ chức năng ghi, không phải chủ sổ (Vòng 5 câu 18(c)) 🟡
+
+**Lộ ra 02/12/2026, khi đi thử Gate 3 bằng giao diện.** Kết luận review Regulatory / Technical, người review và phê duyệt revision của sổ Claim -> Evidence Traceability là ô "quan trọng" (SW-34) nên chỉ người được gán cho sheet (R&I, Quality, Project Manager) đổi được; người giữ Regulatory Claims (Chi Chu) và Technical Claims (Tuan) nhìn thấy ô ở dạng chỉ đọc, dù câu 18(c) nói đúng họ là người duyệt. Cách đọc của ta: cột có `accountableFunctions` (`config/registers.ts`) cho phép người giữ chức năng đó trên dự án đổi riêng cột ấy (`holdsColumnFunction` trong `utils/registerAccess.ts`, dùng cho cả máy chủ lẫn bảng); họ không thêm / xóa được dòng. Chủ sổ vẫn đổi được như trước.
+
+**Câu hỏi:** (a) review là việc của người giữ chức năng, đúng không; (b) chủ sổ có được ghi thay không.
+
+**Nếu trả lời khác:** `accountableFunctions` trên bốn cột review và hai cột phê duyệt revision của `claimEvidenceTraceability`; các sổ khác có cùng dạng (claim-use decision, library fit) chưa chuyển [ASSUMPTION: R6-Q51].
+

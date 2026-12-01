@@ -11,7 +11,7 @@
 // One function decides it, read by the server (which refuses) and by the tables (which grey the cell out), so the two cannot
 // disagree. A software rule (how the app protects data), so it is not put to the review team.
 import type { ProjectData, RegisterRow } from '../types';
-import { findNavGroupForRegister, type RegisterColumn, type RegisterConfig } from '../config/registers';
+import { REGISTER_CONFIGS, findNavGroupForRegister, type RegisterColumn, type RegisterConfig } from '../config/registers';
 
 // Three system sheets with no Review owner: the feedback sheet is open to everyone (a feedback sheet only some people can write
 // to defeats it); the other two are reference sheets, so only the Lead and administrators change them.
@@ -46,6 +46,14 @@ export function registerAssignedPeople(project: ProjectData, config: RegisterCon
   return names;
 }
 
+// Does this person hold one of the functions that own THIS column (RegisterColumn.accountableFunctions) on the project?
+export function holdsColumnFunction(project: ProjectData, column: RegisterColumn, actor: RegisterActor): boolean {
+  const me = norm(actor.displayName);
+  if (me === '' || !column.accountableFunctions) return false;
+  const reviewers = project.identity.reviewers ?? {};
+  return column.accountableFunctions.some((key) => norm(reviewers[key]) === me);
+}
+
 export interface RegisterActor {
   displayName: string;
   isAdmin: boolean;
@@ -75,6 +83,29 @@ export function registerAccessReason(config: RegisterConfig): string {
     : 'Only the people assigned to this register on the project (its Review owner, Co-review and Co-sign), the project Lead and administrators change its statuses, assessments, approvals and rows; everyone else can read it and add plain information';
 }
 
+// An applicability decision is about ANOTHER register (the row's "Register" column names it), so whoever may change that register's rows may record it.
+// The decisions register has no Review owner of its own, so judging it by itself left every decision to the Lead and administrators while the button was open to all.
+export function canDecideApplicabilityOf(project: ProjectData, registerTitle: string, actor: RegisterActor): boolean {
+  const target = REGISTER_CONFIGS.find((c) => c.title === registerTitle);
+  return target ? canChangeRegisterRows(project, target, actor) : actor.isAdmin;
+}
+
+const DECISION_FIELDS = ['decision', 'rationale', 'evidenceLink', 'checkedLabel', 'checkedWebsite', 'checkedOtherMaterial'];
+
+function applicabilityViolations(project: ProjectData, committed: RegisterRow[], next: RegisterRow[], actor: RegisterActor): string[] {
+  const out: string[] = [];
+  const same = (a: RegisterRow | undefined, b: RegisterRow | undefined) => DECISION_FIELDS.every((k) => String(a?.[k] ?? '') === String(b?.[k] ?? ''));
+  const titles = new Set([...committed, ...next].map((r) => String(r.register ?? '')));
+  for (const title of titles) {
+    if (!title) continue;
+    const before = committed.find((r) => String(r.register ?? '') === title);
+    const after = next.find((r) => String(r.register ?? '') === title);
+    if (same(before, after)) continue;
+    if (!canDecideApplicabilityOf(project, title, actor)) out.push(`the decision for "${title}"`);
+  }
+  return out;
+}
+
 // What a save would change that this person may not: important cells of rows they have no access to, and added or deleted rows.
 // Rows are matched by their record id where they have one, else by group name for fixed registers, else by position.
 export function registerAccessViolations(
@@ -84,6 +115,7 @@ export function registerAccessViolations(
   next: RegisterRow[],
   actor: RegisterActor,
 ): string[] {
+  if (config.key === 'registerApplicability') return actor.isAdmin ? [] : applicabilityViolations(project, committed, next, actor);
   if (canChangeRegisterRows(project, config, actor)) return [];
   const out: string[] = [];
   const idKey = (r: RegisterRow) => String(r.recordId ?? '').trim();
@@ -99,7 +131,7 @@ export function registerAccessViolations(
     const old = find(row, index);
     if (old && canChangeRegisterRow(project, config, old, actor)) return;
     for (const column of config.columns) {
-      if (column.editable === false || !isSensitiveColumn(column)) continue;
+      if (column.editable === false || !isSensitiveColumn(column) || holdsColumnFunction(project, column, actor)) continue;
       const before = old?.[column.key];
       const after = row[column.key];
       const same = String(before ?? '') === String(after ?? '') || (before == null && after === false);

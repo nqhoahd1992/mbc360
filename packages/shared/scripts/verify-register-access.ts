@@ -3,7 +3,8 @@
 // Run: npm run verify:register-access
 import { createEmptyProject } from '../../../apps/web/src/store/factory';
 import { REGISTER_CONFIGS, type RegisterConfig } from '../src/config/registers';
-import { isSensitiveColumn, registerAccessViolations, registerAssignedPeople } from '../src/utils/registerAccess';
+import { holdsColumnFunction, isSensitiveColumn, registerAccessViolations, registerAssignedPeople } from '../src/utils/registerAccess';
+import { gateEvidenceSnapshot, snapshotChanges } from '../src/utils/gateSnapshot';
 
 let bad = 0;
 const t = (name: string, ok: boolean, extra = '') => {
@@ -59,6 +60,33 @@ t('select, checkbox, signature and multiSelect are important', ['select', 'check
 t('text, date, number, textarea are plain information', ['text', 'date', 'number', 'textarea'].every((k) => !isSensitiveColumn(col(k))));
 t('a person who recorded an act is important, an Owner is not', isSensitiveColumn(col('user', 'Verified by')) && isSensitiveColumn(col('user', 'Reviewer')) && !isSensitiveColumn(col('user', 'Owner')));
 t('an explicit flag overrides the kind', isSensitiveColumn(col('text', 'X', true)) && !isSensitiveColumn(col('select', 'X', false)));
+
+// A function holder records the review that belongs to their function, in a register they do not own (2026-12-02, found walking a project through the screens).
+const ledger = cfg('claimEvidenceTraceability');
+const withHolders = createEmptyProject({
+  id: 'T2', productCode: 'T2', projectLead: 'Lena Lead', markets: ['Vietnam'],
+  reviewers: { ri: 'Rick RI', 'regulatory-claims': 'Chi Chu', 'technical-claims': 'Tess Tech' },
+} as never);
+const claim = [{ claimId: 'CLM-001', approvedWording: 'w', regulatoryReviewOutcome: '', technicalReviewOutcome: '' }] as never[];
+const reviewed = (patch: Record<string, unknown>) => [{ ...(claim[0] as object), ...patch }] as never[];
+t('the Regulatory Claims holder may record the Regulatory review outcome', registerAccessViolations(withHolders, ledger, claim, reviewed({ regulatoryReviewOutcome: 'Approved' }), who('Chi Chu')).length === 0);
+t('...but not the Technical one', registerAccessViolations(withHolders, ledger, claim, reviewed({ technicalReviewOutcome: 'Approved' }), who('Chi Chu')).length === 1);
+t('the Technical Claims holder may record the Technical review outcome', registerAccessViolations(withHolders, ledger, claim, reviewed({ technicalReviewOutcome: 'Approved' }), who('Tess Tech')).length === 0);
+t('a stranger may record neither', registerAccessViolations(withHolders, ledger, claim, reviewed({ regulatoryReviewOutcome: 'Approved' }), who('Sam Stranger')).length === 1);
+t('a function holder still cannot add a row', registerAccessViolations(withHolders, ledger, claim, [...claim, ...reviewed({ claimId: 'CLM-002' })], who('Chi Chu')).length === 1);
+t('holdsColumnFunction reads the own assignment of the project', holdsColumnFunction(withHolders, ledger.columns.find((c) => c.key === 'regulatoryReviewOutcome')!, who('chi chu')) && !holdsColumnFunction(withHolders, ledger.columns.find((c) => c.key === 'regulatoryReviewOutcome')!, who('Tess Tech')));
+
+// An applicability decision belongs to the register it is about: whoever may change THAT register records it, and it does not touch earlier gates' signatures.
+const decisions = cfg('registerApplicability');
+const cmp = cfg('competitorTestingProtocol');
+const decision = [{ register: cmp.title, decision: 'Not applicable', rationale: 'No comparative claim' }] as never[];
+t('a stranger may not record an applicability decision', registerAccessViolations(withHolders, decisions, [], decision, who('Sam Stranger')).length === 1);
+t('an assigned person of the decided register may', registerAccessViolations(withHolders, decisions, [], decision, who('Rick RI')).length === 0 || registerAccessViolations(withHolders, decisions, [], decision, who('Lena Lead')).length === 0);
+t('an administrator may', registerAccessViolations(withHolders, decisions, [], decision, who('Sam Stranger', true)).length === 0);
+const sg2Before = gateEvidenceSnapshot(withHolders, 'SG02');
+const decided = { ...withHolders, registers: { ...withHolders.registers, registerApplicability: decision } };
+t('a Gate 3 register decision does not make the signature of Gate 2 stale', snapshotChanges(sg2Before, gateEvidenceSnapshot(decided, 'SG02'), []).length === 0);
+t('...but does show at Gate 3', snapshotChanges(gateEvidenceSnapshot(withHolders, 'SG03'), gateEvidenceSnapshot(decided, 'SG03'), []).some((c) => c.includes('registerApplicability')));
 
 if (bad) {
   console.error(`\n${bad} FAILED`);
