@@ -644,6 +644,12 @@ export default function BomCosting() {
                           placeholder={match?.inciName ? String(match.inciName) : undefined}
                           onChange={(e) => patchBomLine(i, { inciName: e.target.value })}
                         />
+                        {/* The greyed placeholder reads as a value but is not one, and Gate 4's identity check needs the INCI recorded: one click confirms it. */}
+                        {!formulaLocked && !l.inciName && match?.inciName && (
+                          <Button type="link" size="small" style={{ paddingLeft: 0 }} onClick={() => patchBomLine(i, { inciName: String(match.inciName) })}>
+                            Use "{String(match.inciName)}" from Supplier &amp; RM Evidence
+                          </Button>
+                        )}
                       </RecordField>
                       <RecordField label="CAS no.">
                         <Input

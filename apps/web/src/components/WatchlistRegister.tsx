@@ -34,6 +34,7 @@ import {
   watchlistNamedReviewers,
   watchlistHardBlockers,
   watchlistReviewGaps,
+  watchlistRowHasMatch,
 } from '@mbc360/shared/utils/watchlistReview';
 import { patchArray, useDraft } from '../hooks/useDraft';
 import { useRegisterFreeze } from '../hooks/useRegisterFreeze';
@@ -512,7 +513,7 @@ function RowDetail({
     .map((n) => ({ value: n, label: n }));
   const canAct = !triage && !!me && watchlistNamedReviewers(row).includes(me) && imQualified;
   const acceptingVerdicts: string[] = [WATCHLIST_ASSESSMENT_NON_CRITICAL, WATCHLIST_ASSESSMENT_NOT_A_MATCH];
-  const hasMatch = flagged || text(row.matchBasis) !== '' || (typeof row.formulaMatchCount === 'number' && row.formulaMatchCount > 0);
+  const hasMatch = watchlistRowHasMatch(row);
   const clearingDispositions: string[] = ['No issue identified', 'Considered — not selected'];
 
   return (

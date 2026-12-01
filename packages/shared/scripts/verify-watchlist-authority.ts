@@ -33,6 +33,10 @@ t('Needs Safety Review beats an Owner of Regulatory', needs('Parabens', 'Needs S
 t('Needs Regulatory Review beats an Owner of Safety', needs('Arnica montana', 'Needs Regulatory Review') === 'regulatory');
 
 const A = (group: string, verdict: string) => ({ ...row(group), reviewerAssessment: verdict });
+// A row the derivation says nothing matched (matchBasis "No match") is not a matched row: classifying it "No issue identified" removes no finding.
+const noMatch = { ...row('Parabens'), matchBasis: 'No match', formulaMatchCount: 0 };
+t('"No issue identified" on a row with no formula match is not an accepting act', newlyAcceptingActRows([noMatch], [{ ...noMatch, gate4Disposition: 'No issue identified' }]).length === 0);
+t('...but it is on a row the formula matched', newlyAcceptingActRows([{ ...noMatch, formulaMatchCount: 1, matchBasis: 'Methylparaben' }], [{ ...noMatch, formulaMatchCount: 1, matchBasis: 'Methylparaben', gate4Disposition: 'No issue identified' }]).length === 1);
 t('a newly set Non-critical is an accepting act', newlyAcceptingActRows([row('Parabens')], [A('Parabens', 'Non-critical')]).length === 1);
 t('a newly set Not a true match (closure) is too', newlyAcceptingActRows([row('Parabens')], [A('Parabens', 'Not a true match')]).length === 1);
 t('Further information required alone is NOT an accepting act', newlyAcceptingActRows([row('Parabens')], [A('Parabens', 'Further information required')]).length === 0);

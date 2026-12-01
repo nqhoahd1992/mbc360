@@ -115,10 +115,14 @@ export function watchlistNeedsTriage(row: RegisterRow): boolean {
 }
 
 // Has the row got a formula match (so a clearing conclusion removes a finding rather than recording a non-event)?
-function hasMatch(row: RegisterRow | undefined): boolean {
+// `matchBasis` is always filled by the derivation, and says "No match" when nothing matched, so only a match it actually names counts: reading it as "non-empty"
+// made every row a matched row and locked the clearing classifications for the person screening it (found 2026-12-02, walking Gate 4 through the screens).
+export function watchlistRowHasMatch(row: RegisterRow | undefined): boolean {
   if (!row) return false;
-  return isFlaggedWatchlistRow(row) || text(row.matchBasis) !== '' || (typeof row.formulaMatchCount === 'number' && row.formulaMatchCount > 0);
+  const basis = text(row.matchBasis);
+  return isFlaggedWatchlistRow(row) || (basis !== '' && basis !== 'No match') || (typeof row.formulaMatchCount === 'number' && row.formulaMatchCount > 0);
 }
+const hasMatch = watchlistRowHasMatch;
 
 // The classifications that CLEAR a matched row ("No issue identified"; "Considered — not selected" where it removes a match).
 const CLEARING_DISPOSITIONS = ['No issue identified', 'Considered — not selected'];
