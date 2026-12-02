@@ -23,6 +23,7 @@ import {
   acknowledgementsVoidedByTargetUsers,
   voidedAcknowledgementsMessage,
   gateCheckExemption,
+  generatedNaEntries,
   type GateReadinessItem,
 } from '@mbc360/shared/utils/gateProgress';
 import { pendingPreWork, preWorkEntries } from '@mbc360/shared/utils/preWork';
@@ -278,6 +279,12 @@ export default function PhasePage() {
     .filter((c) => checkGateMatches(c.check.gate));
   const checklistSections = config.checklistSections.filter((s) => tabForRef(s.gate) === tab);
   const requirementSections = config.requirementSections.filter((s) => requirementTab(s.key) === tab);
+  // A section whose table sits on an earlier gate's tab (its first row's gate) can still have a readiness item at THIS gate that waits for an
+  // acknowledgement of its "not applicable" (Infant testing: the table is on Gate 8, Gate 9 has its own item). That acknowledgement is made here,
+  // under the same anchor the blocker links to, instead of sending the person to a tab where the gate is already closed.
+  const acknowledgementOnlySections = config.requirementSections.filter(
+    (s) => requirementTab(s.key) !== tab && generatedNaEntries(project).some((e) => e.home === `requirement:${s.key}` && e.gateId === tab),
+  );
   // The explicit assessments answered at this gate (config/assessments.ts). The
   // family-use one exists only for a Family use product.
   const assessments = ASSESSMENT_HOMES.filter(
@@ -800,6 +807,15 @@ export default function PhasePage() {
                       : undefined
                   }
                 />
+              </div>
+            ))}
+
+            {acknowledgementOnlySections.map((section) => (
+              <div key={section.key} id={`sec-requirement-${section.key}`}>
+                <GeneratedNaAcks home={`requirement:${section.key}`} gateId={tab} />
+                <p style={{ margin: '0 0 12px', fontSize: 12, color: 'var(--c-text-2, #666)' }}>
+                  The {section.title} table is on {GATES.find((g) => g.id === requirementTab(section.key))?.name ?? 'an earlier gate'}; only the acknowledgement for this gate is made here.
+                </p>
               </div>
             ))}
 
