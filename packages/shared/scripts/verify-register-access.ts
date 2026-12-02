@@ -101,6 +101,15 @@ t('...and an added row as a change, as before', snapshotChanges(legacy, gateEvid
 const removed = { ...search, registers: { ...search.registers, needsLiteratureSearchMethod: [] } };
 t('...and so does removing it', snapshotChanges(signed2, gateEvidenceSnapshot(removed, 'SG02'), []).some((c) => c.includes('needsLiteratureSearchMethod')));
 
+// Reconciling the BOM lines after the Gate 05 lock does not make Gate 5's signature stale; changing a percentage does. A signature taken before the flags were left
+// out of the digest (it still carries them) reads the same.
+const withBom = (reconciled: boolean, pct = 50) => ({ ...withHolders, bom: [{ line: 1, rmCode: 'RM-1', inciName: 'Aqua', functionRole: 'Solvent', supplier: 'X', percentWw: pct, costPerKg: 1, reconciled }] as never });
+const sg5 = gateEvidenceSnapshot(withBom(false), 'SG05');
+t('reconciling a BOM line does not make Gate 5 stale', snapshotChanges(sg5, gateEvidenceSnapshot(withBom(true), 'SG05'), []).length === 0, JSON.stringify(snapshotChanges(sg5, gateEvidenceSnapshot(withBom(true), 'SG05'), [])));
+t('...a changed percentage does', snapshotChanges(sg5, gateEvidenceSnapshot(withBom(true, 51), 'SG05'), []).some((c) => /BOM/i.test(c)));
+const legacyBom = { ...sg5, projectData: { ...sg5.projectData, bom: '[{"costPerKg":1,"functionRole":"Solvent","inciName":"Aqua","line":1,"percentWw":50,"reconciled":false,"rmCode":"RM-1","supplier":"X"}]' } };
+t('a signature that still carries the reconciled flags reads the same', snapshotChanges(legacyBom, gateEvidenceSnapshot(withBom(true), 'SG05'), []).length === 0, JSON.stringify(snapshotChanges(legacyBom, gateEvidenceSnapshot(withBom(true), 'SG05'), [])));
+
 if (bad) {
   console.error(`\n${bad} FAILED`);
   process.exit(1);

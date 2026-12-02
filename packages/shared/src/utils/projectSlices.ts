@@ -61,7 +61,9 @@ const SLICES: Record<string, SliceDef> = {
     owner: null,
     digest: (p) => stable([...(p.identity.markets ?? [])].sort()),
   },
-  bom: { owner: 'SG05', digest: (p) => stable(p.bom) },
+  // `reconciled` is left out: reconciling a manual line to a controlled Cosmetri formula is a check made AFTER the Gate 05 lock (Gate 7 asks for it), and it must not
+  // make Gate 05's signature stale. Whether the lines are reconciled is read live by the readiness items of Gates 7, 10 and 11, which reopen if it changes.
+  bom: { owner: 'SG05', digest: (p) => stable(p.bom.map(({ reconciled: _reconciled, ...line }) => line)) },
   costing: { owner: 'SG05', digest: (p) => stable(p.costing) },
   formulaProperties: { owner: 'SG05', digest: (p) => stable(p.formulaProperties) },
   studyApprovals: { owner: 'SG08', digest: (p) => stable(p.studyApprovals) },

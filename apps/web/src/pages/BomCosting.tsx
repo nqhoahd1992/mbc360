@@ -10,6 +10,7 @@ import FormulaPropertiesCard from '../components/FormulaPropertiesCard';
 import GeneratedNaAcks from '../components/GeneratedNaAcks';
 import CosmetriImportModal from '../components/CosmetriImportModal';
 import FormulaVersionModal from '../components/FormulaVersionModal';
+import { bomReconciliationOnly } from '@mbc360/shared/utils/formulaBaseline';
 import { formulaVersionState } from '@mbc360/shared/utils/formulaLifecycle';
 import FormulaSupersessionCard from '../components/FormulaSupersessionCard';
 import FormulaVersionProposalNotice from '../components/FormulaVersionProposalNotice';
@@ -189,6 +190,8 @@ export default function BomCosting() {
 
   const bomSaveBlocked =
     hasDuplicateRawMaterials || hasEmptyRawMaterialLines || hasUnapprovedManualLines || formulaLocked;
+  // On a locked formula the one change that can still be saved is reconciling lines (see bomReconciliationOnly).
+  const bomSaveDisabled = bomSaveBlocked && !(formulaLocked && bomDraft.dirty && bomReconciliationOnly(project.bom, bomDraft.draft));
 
   const watchMatches = bomWatchMatches(project);
   const unitsPerBatch = costing.fillSizeG > 0 ? (costing.batchSizeKg * 1000) / costing.fillSizeG : 0;
@@ -236,11 +239,19 @@ export default function BomCosting() {
     ]);
   const removeBomLine = (index: number) =>
     bomDraft.update((prev) => prev.filter((_, i) => i !== index).map((l, i) => ({ ...l, line: i + 1 })));
+  // On a locked formula the only change that can be saved is reconciling lines (Gate 7 asks for it after the Gate 05 lock).
+  const reconcileOnly = formulaLocked && bomDraft.dirty && bomReconciliationOnly(project.bom, draftBom);
+  const saveReconciliation = () => {
+    if (!reconcileOnly) return;
+    setBom(id, draftBom);
+    bomDraft.markSaved();
+  };
   const saveBom = () => {
     // Defense in depth — the Save button is already disabled in this case
     // (see the SaveBar `disabled` prop below), but never silently commit a
     // duplicate or incomplete (no raw material picked) line even if that's
     // somehow bypassed.
+    if (reconcileOnly) return saveReconciliation();
     if (bomSaveBlocked) return;
     setBom(id, draftBom);
     bomDraft.markSaved();
@@ -327,7 +338,6 @@ export default function BomCosting() {
         <button
           type="button"
           className="c-tag c-tag-dot bom-tag-btn"
-          disabled={formulaLocked}
           onClick={() => patchBomLine(i, { reconciled: false })}
         >
           Reconciled
@@ -338,7 +348,6 @@ export default function BomCosting() {
         <button
           type="button"
           className="c-tag c-tag-dot c-tag-warn bom-tag-btn"
-          disabled={formulaLocked}
           onClick={() => patchBomLine(i, { reconciled: true })}
         >
           Draft — reconcile
@@ -595,7 +604,7 @@ export default function BomCosting() {
           <RecordList<BomLine>
             dirty={bomDraft.dirty}
             onSave={saveBom}
-            saveDisabled={bomSaveBlocked}
+            saveDisabled={bomSaveDisabled}
             saveDisabledReason={formulaLocked ? LOCK_REASON : 'Resolve the issue(s) flagged above before saving.'}
             readOnly={formulaLocked}
             title={<>Formula BOM — {project.identity.productSku}</>}
@@ -800,8 +809,8 @@ export default function BomCosting() {
                       dirty={bomDraft.dirty}
                       onSave={saveBom}
                       onDiscard={bomDraft.discard}
-                      disabled={bomSaveBlocked}
-                      disabledReason={formulaLocked ? LOCK_REASON : 'Resolve the issue(s) flagged above before saving.'}
+                      disabled={bomSaveDisabled}
+                      disabledReason={formulaLocked ? 'The formula is locked: only reconciling lines can be saved.' : 'Resolve the issue(s) flagged above before saving.'}
                     />
                   </div>
                 )}

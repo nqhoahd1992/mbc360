@@ -37,6 +37,7 @@ import {
   isGateLaneOpen,
   isGateUnlocked,
   marketGatePassed,
+  gateSignOffItemIds,
 } from '@mbc360/shared/utils/gateProgress';
 import { gapBlocksDecision } from '@mbc360/shared/utils/gapCriticality';
 import { isPerMarketGate } from '@mbc360/shared/config/gateSignOff';
@@ -118,7 +119,7 @@ export default function GateSignOffPanel({
   const flowMissing = gateFlowMissing(project, gateId);
   // Everything else that still blocks this gate. The sign-off item is left out: it can only be satisfied BY signing.
   const openBlockers = gateReadinessChecklist(project, gateId, undefined, laneMarket).filter(
-    (i) => !i.satisfied && i.hardBlock && i.id !== `${gateId.toLowerCase()}-signoff`,
+    (i) => !i.satisfied && i.hardBlock && !gateSignOffItemIds(gateId).includes(i.id),
   ).length;
   const [drafts, setDrafts] = useState<Record<string, { decision?: string; comment?: string }>>({});
   // Sign opens the preview first (everything the signature attests to), then the authenticator step.

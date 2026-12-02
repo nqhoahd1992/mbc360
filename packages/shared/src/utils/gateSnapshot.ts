@@ -181,6 +181,12 @@ function livingAsPositional(digest: string): string {
     .map((x) => x.line)
     .join('\n');
 }
+// A BOM digest taken before `reconciled` was left out of it still carries the flags: compare it without them.
+function sliceDigestDiffers(name: string, before: string, after: string): boolean {
+  if (name !== 'bom') return before !== after;
+  const strip = (d: string) => d.replace(/"reconciled":(?:true|false|null),?/g, '').replace(/,}/g, '}');
+  return strip(before) !== strip(after);
+}
 // The register's own id column, where it has one, so its rows can be named by it.
 function livingIdKey(key: string): string | undefined {
   const config = REGISTER_CONFIGS.find((c) => c.key === key);
@@ -485,7 +491,7 @@ export function snapshotChanges(
   // Compared only when the signature recorded it (older ones did not).
   if (before.projectData && after.projectData) {
     for (const [name, digest] of Object.entries(after.projectData)) {
-      if (name in before.projectData && before.projectData[name] !== digest) changes.push(`${PROJECT_DATA_LABELS[name] ?? name} changed`);
+      if (name in before.projectData && sliceDigestDiffers(name, before.projectData[name], digest)) changes.push(`${PROJECT_DATA_LABELS[name] ?? name} changed`);
     }
   }
 

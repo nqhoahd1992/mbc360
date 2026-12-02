@@ -196,7 +196,7 @@ import {
   type ConditionChangeKind,
 } from '@mbc360/shared/utils/acceptedConditions';
 import { baseColumnsOf, isFormulationChange } from '@mbc360/shared/utils/changeViews';
-import { formulaChangeRequirement, formulaWasApproved } from '@mbc360/shared/utils/formulaBaseline';
+import { bomReconciliationOnly, formulaChangeRequirement, formulaWasApproved } from '@mbc360/shared/utils/formulaBaseline';
 import { areaAssessmentProblems, areasAwaitingAssessment, CHANGE_AREA_FUNCTIONS } from '@mbc360/shared/utils/changeAreaAssessments';
 import { CHANGE_DECISIONS, ESCALATION_DECISIONS, POST_MARKET_CATEGORIES, POST_MARKET_SIGNIFICANCE } from '@mbc360/shared/config/postMarketReview';
 import { approvedClaimRevisionsWithoutChange, marketAuthorisationRequirement, marketRegulatoryApprovalsTakenBack, releasedLabelEditsWithoutChange } from '@mbc360/shared/utils/controlledBaselines';
@@ -4486,11 +4486,14 @@ export class ProjectsService {
     expectedVersion: number,
   ): Promise<ProjectEnvelope> {
     return this.mutate(user, id, expectedVersion, 'bom.updated', async (tx, row, project) => {
-      if (isGateRefLocked(project, '05')) {
+      // Reconciling lines to a controlled Cosmetri formula changes none of the formula, and Gate 7 asks for it after the Gate 05 lock, so a save that changes only
+      // the `reconciled` flags is allowed on a locked or controlled formula; anything else is not.
+      const reconcilingOnly = bomReconciliationOnly(project.bom, lines);
+      if (!reconcilingOnly && isGateRefLocked(project, '05')) {
         throw new ForbiddenException('The Formula BOM belongs to gate 05, which has passed — it is read-only (use Backtrack)');
       }
       // Round 5 question 11(2): an approved formula is a controlled baseline for the rest of the project, even back at Gate 05.
-      const needsChange = formulaChangeRequirement(project);
+      const needsChange = reconcilingOnly ? undefined : formulaChangeRequirement(project);
       if (needsChange) throw new BadRequestException(needsChange);
       // The newest version is the current one (F4/Q2: two may be Active at once).
       const active = row.formulaVersions.at(-1);

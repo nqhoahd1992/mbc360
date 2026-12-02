@@ -7,7 +7,7 @@ import { CHANGE_TRIGGERS } from '../src/config/changeTriggers';
 import type { BacktrackEvent, ChangeRecord, GateRecord, ProjectData, RegisterRow } from '../src/types';
 import { deriveRegisterRows } from '../src/utils/registerDerived';
 import { applyRulebookChanges, rulebookTriggerId } from '../src/utils/changeRulebooks';
-import { formulaChangeRequirement, formulaWasApproved, hasOpenFormulationChange } from '../src/utils/formulaBaseline';
+import { bomReconciliationOnly, formulaChangeRequirement, formulaWasApproved, hasOpenFormulationChange } from '../src/utils/formulaBaseline';
 import { approvedClaimRevisionsWithoutChange, marketAuthorisationRequirement, releasedLabelEditsWithoutChange } from '../src/utils/controlledBaselines';
 import { changeRefPurposeFor, changeRefProblem, legacyChangeReferences, newChangeReferences } from '../src/utils/changeLinks';
 
@@ -102,6 +102,12 @@ t('...owner and notes stay free, and an unreleased label is not a baseline', rel
 const clm = (over: RegisterRow = {}): RegisterRow => ({ claimId: 'C1', revision: 1, revisionApprovedBy: 'Sam', revisionApprovedDate: '2026-01-01', ...over });
 t('a new revision of an approved claim needs an open Claims change', approvedClaimRevisionsWithoutChange(base, [clm()], [clm({ revision: 2 })]).join() === 'C1' && approvedClaimRevisionsWithoutChange(withChanges(change({ impactAreas: ['Claims'] })), [clm()], [clm({ revision: 2 })]).length === 0);
 t('...an unapproved claim moves freely', approvedClaimRevisionsWithoutChange(base, [clm({ revisionApprovedBy: '' })], [clm({ revisionApprovedBy: '', revision: 2 })]).length === 0);
+
+// Reconciling lines to a controlled Cosmetri formula is allowed on a locked formula; changing anything else of a line is not.
+const line = { line: 1, rmCode: 'RM-1', inciName: 'Aqua', functionRole: 'Solvent', supplier: 'X', percentWw: 50, costPerKg: 1 } as never;
+t('a save that changes only the reconciled flags is a reconciliation', bomReconciliationOnly([line], [{ ...(line as object), reconciled: true } as never]));
+t('...a changed percentage is not', !bomReconciliationOnly([line], [{ ...(line as object), reconciled: true, percentWw: 51 } as never]));
+t('...nor an added line', !bomReconciliationOnly([line], [line, line]));
 
 if (bad) {
   console.error(`\n${bad} FAILED`);

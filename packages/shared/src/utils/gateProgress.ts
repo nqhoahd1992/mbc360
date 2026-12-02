@@ -3329,6 +3329,12 @@ export function isGateUnlocked(project: ProjectData, gateId: string): boolean {
   return isPerMarketGate(gateId) && gateSignOffMarkets(project, gateId).some((m) => !!m && isGateLaneOpen(project, gateId, m) && !marketGatePassed(project, gateId, m));
 }
 
+// The readiness items of a gate that read its own sign-off. They can only be satisfied BY signing, so the screen must not count them among what blocks signing: Gate 7
+// has two (`sg07-signoff` and `sg07-reviewer`), and the panel excluded only the first, which left Gate 7 impossible to sign (found 2026-12-02).
+export function gateSignOffItemIds(gateId: string): string[] {
+  return (GATE_READINESS[gateId] ?? []).filter((r) => r.check.kind === 'gateSignedOff' || r.check.kind === 'everyMarketGateSignedOff').map((r) => r.id);
+}
+
 // A closing signature attests to a register as a gate's evidence, so it is given when that gate is open for work — not while the project is still at an
 // earlier gate (the Evidence Plan page offered the Gate 5 and Gate 8 closings at Gate 3 and accepted the signature). Entering data ahead of time stays
 // possible (pre-work); only the attestation waits. Returns the reason in words, or undefined when it is time.

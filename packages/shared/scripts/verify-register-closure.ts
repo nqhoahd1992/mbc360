@@ -5,7 +5,7 @@ import { createEmptyProject } from '../../../apps/web/src/store/factory';
 import { REGISTER_CONFIGS, type RegisterConfig } from '../src/config/registers';
 import { registerClosureSignerRole } from '../src/config/reviewers';
 import { isRegisterClosed } from '../src/types';
-import { closureNotYetDue, gateReadinessChecklist } from '../src/utils/gateProgress';
+import { closureNotYetDue, gateReadinessChecklist, gateSignOffItemIds } from '../src/utils/gateProgress';
 import { registerClosureContent } from '../src/utils/registerClosureContent';
 import {
   closureColumns,
@@ -202,6 +202,8 @@ t('a page with its own nominated roles is not judged this way', closureSignerCon
 const fresh = createEmptyProject({ id: 'D', productCode: 'D', projectLead: 'Lead', markets: ['Vietnam'], reviewers: {} } as never);
 t('a close-out of the gate the project is at may be signed', closureNotYetDue(fresh, 'SG01') === undefined);
 t('a close-out of a later gate may not', typeof closureNotYetDue(fresh, 'SG05') === 'string' && closureNotYetDue(fresh, 'SG05')!.includes('SG01'));
+// Gate 7 has two items that read its own sign-off; the screen must leave BOTH out of what blocks signing, or the gate cannot be signed.
+t('Gate 7 has two sign-off items, and both are named', ['sg07-signoff', 'sg07-reviewer'].every((id) => gateSignOffItemIds('SG07').includes(id)), gateSignOffItemIds('SG07').join(','));
 // the Sheet Map's wording
 const kinds = new Set(REGISTER_CONFIGS.map((c) => registerApprovalRequirement(c).kind));
 t('the Sheet Map can name every kind', ['closure', 'own-block', 'own-route', 'member', 'none'].every((k) => kinds.has(k as never)), [...kinds].join(','));

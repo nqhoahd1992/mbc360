@@ -224,9 +224,9 @@ export default function RegisterHubPage() {
         )}
         {/* Supplier & RM Evidence has its own table, which does not mount the acknowledgement block the generic one does. */}
         {registerKey === 'supplierRmEvidence' && <GeneratedNaAcks home="register:supplierRmEvidence" />}
-        {(registerKey === 'supplierRmEvidence' || registerKey === 'publishedInfoApproval' || registerKey === 'ingredientMonograph') && (
-          <RegisterApplicabilityBlock registerKey={registerKey} readOnly={locked} />
-        )}
+        {/* Every register on this page takes its applicability decision here: the table is mounted `embedded`, which leaves out the block the stand-alone table
+            carries, and a readiness item that reads "entries, or a reviewed decision" (Eye Safety Evidence at Gate 7, found 2026-12-02) had nowhere to record one. */}
+        <RegisterApplicabilityBlock registerKey={registerKey} readOnly={locked} />
         {registerKey === 'supplierRmEvidence' ? (
           // F14-style Cosmetri raw-material picker for rmCode/grade/supplier —
           // see the tradeoffs noted in docs/rules/F1_Per_Gate_Open_Questions.md.
