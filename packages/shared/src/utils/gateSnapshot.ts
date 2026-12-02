@@ -169,6 +169,8 @@ function registerDigestDiffers(before: string, after: string): boolean {
     return false;
   }
   // A signature taken before rows were named by id holds position-named lines: compare it the way it was taken.
+  // A signature taken while the register had NO rows holds nothing to compare: rows that arrived since are later gates' data, never a change.
+  if (before === '' && after.startsWith(LIVING_MARK)) return false;
   if (!before.startsWith(LIVING_MARK) && after.startsWith(LIVING_MARK)) return before !== livingAsPositional(after);
   return before !== after;
 }

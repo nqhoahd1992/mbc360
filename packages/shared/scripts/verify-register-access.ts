@@ -115,6 +115,7 @@ t('a search entry added at a later gate does not make Gate 2 stale', snapshotCha
 const legacy = { ...signed2, registerCells: { ...signed2.registerCells, needsLiteratureSearchMethod: '#0' } };
 t('an older position-named signature still reads an unchanged register as unchanged', snapshotChanges(legacy, gateEvidenceSnapshot(search, 'SG02'), []).length === 0, JSON.stringify(snapshotChanges(legacy, gateEvidenceSnapshot(search, 'SG02'), [])));
 t('...and an added row as a change, as before', snapshotChanges(legacy, gateEvidenceSnapshot(grown, 'SG02'), []).some((c) => c.includes('needsLiteratureSearchMethod')));
+t('a signature taken while the register was empty is not made stale by rows that arrived at a later gate', snapshotChanges(gateEvidenceSnapshot({ ...withHolders, registers: { ...withHolders.registers, needsLiteratureSearchMethod: [] } }, 'SG02'), gateEvidenceSnapshot(grown, 'SG02'), []).length === 0);
 const removed = { ...search, registers: { ...search.registers, needsLiteratureSearchMethod: [] } };
 t('...and so does removing it', snapshotChanges(signed2, gateEvidenceSnapshot(removed, 'SG02'), []).some((c) => c.includes('needsLiteratureSearchMethod')));
 
