@@ -50,12 +50,19 @@ export const closureNeedsIndependentReview = (gateId: string): boolean => CRITIC
 // "One person signing twice is one person": at a gate that needs independent review, the Review owner and the Co-sign must resolve to two
 // different people. Returns the person both resolve to, or undefined when they differ or either is not assigned yet (that has its own message).
 export function closureSignerConflict(config: RegisterConfig, gateId: string, reviewers: Record<string, string> | undefined): string | undefined {
-  if (closureSignersAreNominated(config) || !closureNeedsIndependentReview(gateId)) return undefined;
+  if (closureSignersAreNominated(config) || closureCoSignNominatedByOwner(config) || !closureNeedsIndependentReview(gateId)) return undefined;
   const spec = registerReviewSpec(config);
   if (!spec || !reviewers) return undefined;
   const owner = (reviewers[registerClosureSignerRole(spec, 'Review owner')] ?? '').trim();
   const coSign = (reviewers[registerClosureSignerRole(spec, 'Co-sign')] ?? '').trim();
   return owner !== '' && owner.toLowerCase() === coSign.toLowerCase() ? owner : undefined;
+}
+
+// SW-66 (project owner, 2026-12-02): where the Project Manager is the register's own Review owner, the Project Manager is also the co-signer
+// every area gets automatically, so the two would always be one person. Instead the Project Manager NOMINATES the person who co-signs.
+export function closureCoSignNominatedByOwner(config: RegisterConfig): boolean {
+  if (closureSignersAreNominated(config)) return false;
+  return registerReviewSpec(config)?.owner.role === 'project-manager';
 }
 
 // True when the signers of this register are nominated by the project's Lead rather than derived from the review owner.

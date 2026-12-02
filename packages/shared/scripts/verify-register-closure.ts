@@ -13,6 +13,7 @@ import {
   closureNeedsIndependentReview,
   closureSignerConflict,
   closureSignersAreNominated,
+  closureCoSignNominatedByOwner,
   registerApprovalRequirement,
   registerReviewSpec,
   isRegisterFullyClosed,
@@ -198,6 +199,13 @@ t('two different people are not', conflictAt('SG04', people('Anna', 'Binh')) ===
 t('nobody assigned is not a conflict (it has its own message)', conflictAt('SG04', {}) === undefined);
 t('at a gate that needs no independence there is nothing to conflict', conflictAt('SG02', people('Anna', 'Anna')) === undefined);
 t('a page with its own nominated roles is not judged this way', closureSignerConflict(cfg('needsExecutiveBrief'), 'SG02', people('Anna', 'Anna')) === undefined);
+// SW-66: where the Project Manager owns the register, the Project Manager nominates the co-signer instead of co-signing themself.
+const pmOwned = REGISTER_CONFIGS.filter((c) => registerReviewSpec(c)?.owner.role === 'project-manager' && !closureSignersAreNominated(c));
+t('some registers are owned by the Project Manager (so the cases below mean something)', pmOwned.length > 0, String(pmOwned.length));
+t('their co-signer is nominated by the owner', pmOwned.every((c) => closureCoSignNominatedByOwner(c)));
+t('PM owner and PM co-sign being one person is not a conflict for them (the nomination replaces it)', pmOwned.every((c) => closureSignerConflict(c, 'SG03', { 'project-manager': 'Anna' }) === undefined));
+t('an ordinary register is not nominated by its owner', !closureCoSignNominatedByOwner(watch));
+t('a page with its own nominated roles is not either', !closureCoSignNominatedByOwner(cfg('needsExecutiveBrief')));
 // A close-out is signed once its gate is open for work, not while the project is still at an earlier gate.
 const fresh = createEmptyProject({ id: 'D', productCode: 'D', projectLead: 'Lead', markets: ['Vietnam'], reviewers: {} } as never);
 t('a close-out of the gate the project is at may be signed', closureNotYetDue(fresh, 'SG01') === undefined);

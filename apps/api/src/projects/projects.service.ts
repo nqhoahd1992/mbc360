@@ -214,6 +214,7 @@ import { canDecideGate as canDecideGateInProject, canChangeMarketTracks as canCh
 import {
   closureKey,
   closureSignersAreNominated,
+  closureCoSignNominatedByOwner,
   registerClosureGateIds,
   registerClosureRoles,
   closureSignerConflict,
@@ -4148,6 +4149,21 @@ export class ProjectsService {
       }
       return;
     }
+    // SW-66: the co-signer of a register the Project Manager owns is the person the Project Manager nominated.
+    if (role === 'Co-sign' && closureCoSignNominatedByOwner(config)) {
+      const closure = await db.registerClosure.findUnique({
+        where: { projectId_registerKey_gateId: { projectId, registerKey: config.key, gateId } },
+        include: { signOffs: true },
+      });
+      const row = closure?.signOffs.find((r) => r.role === role);
+      if (!row?.assignedToUserId) {
+        throw new ForbiddenException(`"Co-sign" has not been nominated yet — the Project Manager (${people['project-manager'] ?? 'unassigned'}) nominates who co-signs`);
+      }
+      if (row.assignedToUserId !== user.id) {
+        throw new ForbiddenException('"Co-sign" is nominated to somebody else — only that person may sign');
+      }
+      return;
+    }
     const roleKey = this.registerClosureRoleKey(config, role as 'Review owner' | 'Co-sign');
     const reviewer = await db.projectReviewer.findUnique({ where: { projectId_roleKey: { projectId, roleKey } } });
     if (!reviewer || reviewer.name.trim() !== user.displayName.trim()) {
@@ -4170,12 +4186,29 @@ export class ProjectsService {
   ): Promise<ProjectEnvelope> {
     const config = getRegisterConfig(registerKey);
     if (!config) throw new BadRequestException(`Unknown register "${registerKey}"`);
-    if (!closureSignersAreNominated(config)) {
+    const byOwner = closureCoSignNominatedByOwner(config);
+    if (!closureSignersAreNominated(config) && !byOwner) {
       throw new BadRequestException(`"${registerKey}" is signed by its review owner and co-signer — there is nobody to nominate`);
     }
     const gateId = this.assertClosureGate(config, gateIdIn);
     return this.mutate(user, id, expectedVersion, 'register_close.signer_assigned', async (tx, _row, project) => {
-      this.assertIsProjectLead(user, project, 'nominate who signs a register');
+      if (byOwner) {
+        // SW-66: the Project Manager owns this register, so the Project Manager (or an administrator) picks the co-signer — and never themself.
+        const pm = await tx.projectReviewer.findUnique({ where: { projectId_roleKey: { projectId: id, roleKey: 'project-manager' } } });
+        const isPm = !!pm && pm.name.trim() === user.displayName.trim();
+        if (!isPm && !this.permissions.isAdmin(user)) throw new ForbiddenException(`Only the Project Manager (${pm?.name ?? 'unassigned'}) nominates who co-signs this register`);
+        for (const a of assignments) {
+          if (a.role !== 'Co-sign') throw new BadRequestException(`"${a.role}" is not nominated — the Project Manager signs as Review owner and nominates only the Co-sign`);
+          if (a.userId) {
+            const target = await tx.user.findUnique({ where: { id: a.userId }, select: { displayName: true } });
+            if (target && pm && target.displayName.trim() === pm.name.trim()) {
+              throw new BadRequestException('The Project Manager cannot co-sign their own register — nominate somebody else');
+            }
+          }
+        }
+      } else {
+        this.assertIsProjectLead(user, project, 'nominate who signs a register');
+      }
       const closure = await this.ensureRegisterClosure(tx, id, registerKey, gateId, config);
       const rows = await tx.registerClosureSignOff.findMany({ where: { closureId: closure.id } });
       let changed = 0;

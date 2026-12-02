@@ -23,6 +23,7 @@ import {
   closureMembers,
   closureSignerConflict,
   closureSignersAreNominated,
+  closureCoSignNominatedByOwner,
   registerClosureGateIds,
   registerClosureRoles,
 } from '@mbc360/shared/utils/registerClosures';
@@ -166,15 +167,23 @@ function GateClosureCard({
     (role) => closure?.signOffs.find((s) => s.role === role) ?? { role },
   );
   const roleKeyFor = (role: RegisterClosureRole) => registerClosureSignerRole(spec, role as 'Review owner' | 'Co-sign');
+  // SW-66: where the Project Manager owns the register, the Project Manager nominates the co-signer (and never co-signs themself).
+  const ownerNominates = !!config && closureCoSignNominatedByOwner(config);
+  const pmName = (reviewers?.['project-manager'] ?? '').trim();
+  const isPm = !!me && (isAdmin || (pmName !== '' && me.displayName.trim() === pmName));
+  const byNomination = (role: string) => nominated || (ownerNominates && role === 'Co-sign');
+  const canNominate = (role: string) => (nominated ? isLead : ownerNominates && role === 'Co-sign' && isPm);
   const nameFor = (role: RegisterClosureRole) =>
-    nominated ? signOffs.find((r) => r.role === role)?.assignedToName : reviewers?.[roleKeyFor(role)];
+    byNomination(role) ? signOffs.find((r) => r.role === role)?.assignedToName : reviewers?.[roleKeyFor(role)];
   const assign = (role: string, userId?: string) =>
     assignRegisterClosureSigner(projectId, registerKey, gateId, [{ role, userId: userId ?? null }]);
-  const userOptions = users.map((u) => ({
-    value: u.id,
-    label: u.roleName && u.roleName !== '—' ? `${u.displayName} — ${u.roleName}` : u.displayName,
-  }));
-  const unassigned = nominated ? signOffs.filter((r) => !r.assignedToUserId).map((r) => r.role) : [];
+  const userOptions = users
+    .filter((u) => !(ownerNominates && pmName !== '' && u.displayName.trim() === pmName))
+    .map((u) => ({
+      value: u.id,
+      label: u.roleName && u.roleName !== '—' ? `${u.displayName} — ${u.roleName}` : u.displayName,
+    }));
+  const unassigned = signOffs.filter((r) => byNomination(r.role) && !r.assignedToUserId).map((r) => r.role);
   // One person nominated for several roles reads as several signatures but is one: a visible warning, not a block (the precedent the
   // phase sign-off sets).
   const nomineeCounts = new Map<string, number>();
@@ -190,10 +199,10 @@ function GateClosureCard({
 
   // One block per person. Someone who holds both roles reads once, with a line per role (each still its own signature). A row the Lead
   // can still nominate keeps its own block, since its signer is a picker and not yet a person.
-  const personKey = (r: RegisterClosureSignOff) => (nominated ? (r.assignedToUserId ?? '') : (nameFor(r.role)?.trim().toLowerCase() ?? ''));
+  const personKey = (r: RegisterClosureSignOff) => (byNomination(r.role) ? (r.assignedToUserId ?? '') : (nameFor(r.role)?.trim().toLowerCase() ?? ''));
   const groups: { key: string; rows: RegisterClosureSignOff[] }[] = [];
   for (const r of signOffs) {
-    const editable = nominated && isLead && !isRegisterClosureSigned(r);
+    const editable = canNominate(r.role) && !isRegisterClosureSigned(r);
     const person = personKey(r);
     const key = editable || !person ? `solo:${r.role}` : `person:${person}`;
     const existing = groups.find((g) => g.key === key);
@@ -207,8 +216,12 @@ function GateClosureCard({
   const blockedReason = (row: RegisterClosureSignOff): string | null => {
     if (notDue) return notDue;
     const assignedName = nameFor(row.role);
-    if (nominated) {
-      if (!row.assignedToUserId) return `Not nominated yet — the project's Lead (${projectLead}) nominates who signs "${row.role}"`;
+    if (byNomination(row.role)) {
+      if (!row.assignedToUserId) {
+        return ownerNominates && !nominated
+          ? `Not nominated yet — the Project Manager (${pmName || 'unassigned'}) nominates who co-signs`
+          : `Not nominated yet — the project's Lead (${projectLead}) nominates who signs "${row.role}"`;
+      }
       if (!me || me.id !== row.assignedToUserId) return `Nominated to ${assignedName ?? 'somebody else'}`;
     } else {
       if (!assignedName) return `No one is assigned to "${row.role}" for this register yet`;
@@ -223,7 +236,7 @@ function GateClosureCard({
   // Whether this row is the signed-in person's to sign (the same match blockedReason makes).
   const isMine = (row: RegisterClosureSignOff) =>
     !!me &&
-    (nominated ? me.id === row.assignedToUserId : !!nameFor(row.role) && me.displayName.trim() === nameFor(row.role)!.trim());
+    (byNomination(row.role) ? me.id === row.assignedToUserId : !!nameFor(row.role) && me.displayName.trim() === nameFor(row.role)!.trim());
 
   const sign = (row: RegisterClosureSignOff, stepUpToken: string, expectedHash: string) =>
     signRegisterClose(projectId, registerKey, gateId, row.role, stepUpToken, expectedHash);
@@ -299,13 +312,17 @@ function GateClosureCard({
           description="A signature is in place, so these columns are read-only: every signer must attest to the same content. To change them, the signer withdraws their signature (with a reason)."
         />
       )}
-      {nominated && isLead && unassigned.length > 0 && !closed && (
+      {unassigned.some((role) => canNominate(role)) && !closed && (
         <Alert
           type="info"
           showIcon
           style={{ marginBottom: 12 }}
           title="Nominate the signers"
-          description={`You are this project's Lead — nominate a person for: ${unassigned.join(', ')}. Only the nominated person can sign each role.`}
+          description={
+            nominated
+              ? `You are this project's Lead — nominate a person for: ${unassigned.join(', ')}. Only the nominated person can sign each role.`
+              : 'You are the Project Manager and own this register — nominate who co-signs it. You cannot co-sign it yourself.'
+          }
         />
       )}
       {nominated && sharedNominee && (
@@ -322,7 +339,7 @@ function GateClosureCard({
           const first = group.rows[0];
           const allSigned = group.rows.every((r) => isRegisterClosureSigned(r));
           const shownName = (isRegisterClosureSigned(first) ? first.name : nameFor(first.role)) ?? undefined;
-          const nominating = nominated && isLead && !isRegisterClosureSigned(first);
+          const nominating = canNominate(first.role) && !isRegisterClosureSigned(first);
           return (
             <div key={group.key} className="rcp-who">
               <span className={`rcp-av ${allSigned ? 'rcp-av-ok' : ''}`} aria-hidden="true">
@@ -342,7 +359,7 @@ function GateClosureCard({
                   />
                 ) : (
                   <div className="rcp-who-name">
-                    {shownName ?? <Typography.Text type="secondary">{nominated ? 'Not nominated yet' : 'Unassigned'}</Typography.Text>}
+                    {shownName ?? <Typography.Text type="secondary">{byNomination(first.role) ? 'Not nominated yet' : 'Unassigned'}</Typography.Text>}
                     {isMine(first) && <span className="rcp-you"> (you)</span>}
                   </div>
                 )}
