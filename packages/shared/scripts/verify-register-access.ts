@@ -74,6 +74,15 @@ t('...but not the Technical one', registerAccessViolations(withHolders, ledger, 
 t('the Technical Claims holder may record the Technical review outcome', registerAccessViolations(withHolders, ledger, claim, reviewed({ technicalReviewOutcome: 'Approved' }), who('Tess Tech')).length === 0);
 t('a stranger may record neither', registerAccessViolations(withHolders, ledger, claim, reviewed({ regulatoryReviewOutcome: 'Approved' }), who('Sam Stranger')).length === 1);
 t('a function holder still cannot add a row', registerAccessViolations(withHolders, ledger, claim, [...claim, ...reviewed({ claimId: 'CLM-002' })], who('Chi Chu')).length === 1);
+// The market pack requirements' Gate 10 verification is Regulatory's act (found walking Gate 10: the Regulatory person had no way to record it).
+{
+  const pack = REGISTER_CONFIGS.find((c) => c.key === 'marketPackChecklist')!;
+  const packRow = [{ market: 'Australia', complianceStatus: 'Not assessed', verifiedBy: '' }] as never[];
+  const verified = (patch: Record<string, unknown>) => [{ ...(packRow[0] as object), ...patch }] as never[];
+  const reg = { ...withHolders, identity: { ...withHolders.identity, reviewers: { ...withHolders.identity.reviewers, regulatory: 'Chi Chu' } } } as typeof withHolders;
+  t('the Regulatory person may record the Gate 10 verification of the market pack requirements', registerAccessViolations(reg, pack, packRow, verified({ complianceStatus: 'Compliant', verifiedBy: 'Chi Chu' }), who('Chi Chu')).length === 0);
+  t('...a stranger may not', registerAccessViolations(reg, pack, packRow, verified({ complianceStatus: 'Compliant', verifiedBy: 'Sam Stranger' }), who('Sam Stranger')).length >= 1);
+}
 // The claim-use register's two approvals are the function holders' too (found walking Gate 10: the Technical Claims holder could not record his own approval).
 {
   const sku = REGISTER_CONFIGS.find((c) => c.key === 'skuClaimsPifRegister')!;
