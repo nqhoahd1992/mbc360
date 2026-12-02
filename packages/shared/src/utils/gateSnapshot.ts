@@ -63,7 +63,10 @@ export function registersReadAtGate(gateId: string): string[] {
 // The rows of a register that a gate's signature is accountable for. Only the applicability decisions need it: each is about ANOTHER register, so a decision
 // belongs to the first gate that register is asked for at, and recording one for a Gate 3 register must not make the signatures of Gate 2 stale (found 2026-12-02,
 // walking a project through the screens: it reopened a passed Gate 2). Rows are ordered by the register they decide, not by when they were saved.
-function rowsAccountableAt(key: string, rows: RegisterRow[], gateId: string): RegisterRow[] {
+function rowsAccountableAt(key: string, allRows: RegisterRow[], gateId: string, market?: string): RegisterRow[] {
+  // A market's lane attests to the product's rows and its own market's, not another market's (found 2026-12-02: approving the Vietnam artwork was refused because
+  // the Australia lane's signature covered it). A row with no market belongs to every market.
+  const rows = market ? allRows.filter((r) => { const m = String(r.market ?? '').trim(); return m === '' || m === market; }) : allRows;
   if (key !== 'registerApplicability') return rows;
   const number = Number(gateId.replace('SG', ''));
   const first = (title: string): number => {
@@ -281,15 +284,15 @@ export function gateEvidenceSnapshot(
   for (const key of registersReadAtGate(gateId)) {
     registers[key] = digestRegister(
       REGISTER_CONFIGS.find((c) => c.key === key),
-      rowsAccountableAt(key, project.registers[key] ?? [], gateId),
+      rowsAccountableAt(key, project.registers[key] ?? [], gateId, market),
     );
   }
   const registerCells: Record<string, string> = {};
   const registerLater: Record<string, string> = {};
   for (const key of registersReadAtGate(gateId)) {
     const { settled, later } = columnsByAccountability(gateId, key);
-    registerCells[key] = digestRegisterCells(rowsAccountableAt(key, project.registers[key] ?? [], gateId), settled, livingIdKey(key));
-    registerLater[key] = digestRegisterCells(rowsAccountableAt(key, project.registers[key] ?? [], gateId), later);
+    registerCells[key] = digestRegisterCells(rowsAccountableAt(key, project.registers[key] ?? [], gateId, market), settled, livingIdKey(key));
+    registerLater[key] = digestRegisterCells(rowsAccountableAt(key, project.registers[key] ?? [], gateId, market), later);
   }
   const artworkRows = project.registers[ARTWORK_REGISTER] ?? [];
   const slices = projectSliceDigests(project, gateId);
@@ -327,7 +330,7 @@ export function gateEvidenceSnapshot(
     // artwork at all; recording it everywhere would make a Gate 2 signature go
     // stale because somebody edited a label.
     ...(market && artworkRows.length > 0
-      ? { artworkVersion: digestRegister(REGISTER_CONFIGS.find((c) => c.key === ARTWORK_REGISTER), artworkRows) }
+      ? { artworkVersion: digestRegister(REGISTER_CONFIGS.find((c) => c.key === ARTWORK_REGISTER), rowsAccountableAt(ARTWORK_REGISTER, artworkRows, gateId, market)) }
       : {}),
   };
 }

@@ -116,6 +116,17 @@ const legacy = { ...signed2, registerCells: { ...signed2.registerCells, needsLit
 t('an older position-named signature still reads an unchanged register as unchanged', snapshotChanges(legacy, gateEvidenceSnapshot(search, 'SG02'), []).length === 0, JSON.stringify(snapshotChanges(legacy, gateEvidenceSnapshot(search, 'SG02'), [])));
 t('...and an added row as a change, as before', snapshotChanges(legacy, gateEvidenceSnapshot(grown, 'SG02'), []).some((c) => c.includes('needsLiteratureSearchMethod')));
 t('a signature taken while the register was empty is not made stale by rows that arrived at a later gate', snapshotChanges(gateEvidenceSnapshot({ ...withHolders, registers: { ...withHolders.registers, needsLiteratureSearchMethod: [] } }, 'SG02'), gateEvidenceSnapshot(grown, 'SG02'), []).length === 0);
+// A market lane's signature does not cover another market's rows of a register (found walking Gate 10: the Vietnam artwork could not be approved because the Australia lane had signed).
+{
+  const art = { ...withHolders, registers: { ...withHolders.registers, packagingSpecsArtwork: [{ artworkId: 'ART-001', market: 'Vietnam', approval: '' }, { artworkId: 'ART-009', market: 'Australia', approval: '' }, { artworkId: 'ART-010', market: '', approval: '' }] } };
+  const australia = gateEvidenceSnapshot(art, 'SG10', 'Australia');
+  const vietnamApproved = { ...art, registers: { ...art.registers, packagingSpecsArtwork: art.registers.packagingSpecsArtwork.map((r) => (r.artworkId === 'ART-001' ? { ...r, approval: 'Approved' } : r)) } };
+  t('approving a Vietnam artwork row does not make the Australia lane stale', snapshotChanges(australia, gateEvidenceSnapshot(vietnamApproved, 'SG10', 'Australia'), []).length === 0, JSON.stringify(snapshotChanges(australia, gateEvidenceSnapshot(vietnamApproved, 'SG10', 'Australia'), [])));
+  const australiaApproved = { ...art, registers: { ...art.registers, packagingSpecsArtwork: art.registers.packagingSpecsArtwork.map((r) => (r.artworkId === 'ART-009' ? { ...r, approval: 'Approved' } : r)) } };
+  t('...but changing an Australia row does', snapshotChanges(australia, gateEvidenceSnapshot(australiaApproved, 'SG10', 'Australia'), []).length > 0);
+  const sharedApproved = { ...art, registers: { ...art.registers, packagingSpecsArtwork: art.registers.packagingSpecsArtwork.map((r) => (r.artworkId === 'ART-010' ? { ...r, approval: 'Approved' } : r)) } };
+  t('...and so does a row that belongs to every market', snapshotChanges(australia, gateEvidenceSnapshot(sharedApproved, 'SG10', 'Australia'), []).length > 0);
+}
 const removed = { ...search, registers: { ...search.registers, needsLiteratureSearchMethod: [] } };
 t('...and so does removing it', snapshotChanges(signed2, gateEvidenceSnapshot(removed, 'SG02'), []).some((c) => c.includes('needsLiteratureSearchMethod')));
 
