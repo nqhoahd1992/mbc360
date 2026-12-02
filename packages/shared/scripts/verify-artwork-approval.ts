@@ -50,5 +50,21 @@ t('whether the label was already released, and when, is not read at Gate 11', !g
   t('the Gate 10 artwork-claims check reads that staleness', artworkClaimBlockers([stamped[0]], [claim({ claimId: 'CLM-001', revision: 3 }), claims[1]], []).some((b) => /revision 3/.test(b.reason)));
 }
 
+// SW-67: an artwork that carries no product claim says so, with the person who confirmed it.
+{
+  const blocks = (r: RegisterRow) => artworkClaimBlockers([r], [claim()], []).length;
+  const none = (over: RegisterRow = {}) => art({ claimIds: '', ...over });
+  t('approved artwork with no claim and no statement is held', blocks(none()) === 1);
+  t('...and its message points at the tick', /No product claim on this artwork/.test(artworkClaimBlockers([none()], [claim()], [])[0].reason));
+  t('ticked and confirmed by a person: nothing holds it', blocks(none({ noProductClaim: true, noProductClaimConfirmedBy: 'Anna' })) === 0);
+  t('ticked but nobody confirmed: held', blocks(none({ noProductClaim: true, noProductClaimConfirmedBy: '' })) === 1);
+  t('a confirmation without the tick is not an exemption', blocks(none({ noProductClaim: false, noProductClaimConfirmedBy: 'Anna' })) === 1);
+  t('ticked while claims are linked is a contradiction, held', blocks(art({ noProductClaim: true, noProductClaimConfirmedBy: 'Anna' })) === 1);
+  t('a draft row (not approved) is not judged', blocks(none({ approval: '' })) === 0);
+  const unticked = stampArtworkClaimRevisions(project([], []), [], [none({ noProductClaim: false, noProductClaimConfirmedBy: 'Anna' })]);
+  t('unticking withdraws the confirmation, so ticking again asks again', unticked[0].noProductClaimConfirmedBy === '');
+  t('a ticked row keeps its confirmation', stampArtworkClaimRevisions(project([], []), [], [none({ noProductClaim: true, noProductClaimConfirmedBy: 'Anna' })])[0].noProductClaimConfirmedBy === 'Anna');
+}
+
 console.log(bad === 0 ? '\nall passed' : `\n${bad} FAILED`);
 process.exit(bad === 0 ? 0 : 1);

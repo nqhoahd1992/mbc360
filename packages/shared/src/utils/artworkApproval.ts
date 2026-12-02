@@ -28,7 +28,9 @@ function stampOf(claimIds: string[], claims: RegisterRow[]): string {
 export function stampArtworkClaimRevisions(project: ProjectData, committed: RegisterRow[], rows: RegisterRow[]): RegisterRow[] {
   const before = new Map(committed.filter((r) => text(r.artworkId) !== '').map((r) => [text(r.artworkId), r]));
   const claims = project.registers['claimEvidenceTraceability'] ?? [];
-  return rows.map((row) => {
+  return rows.map((raw) => {
+    // The "no product claim" confirmation stands only while the box is ticked (SW-67): unticking withdraws it, so ticking again asks again.
+    const row = raw.noProductClaim ? raw : { ...raw, noProductClaimConfirmedBy: '' };
     const old = before.get(text(row.artworkId));
     const approved = text(row.approval) === 'Approved';
     const fresh = approved && (!old || text(old.approval) !== 'Approved' || text(old.claimIds) !== text(row.claimIds) || text(old.approvedClaimRevisions) === '');

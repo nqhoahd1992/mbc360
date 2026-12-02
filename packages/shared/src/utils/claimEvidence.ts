@@ -479,12 +479,20 @@ export function artworkClaimBlockers(
       .split(',')
       .map((v) => v.trim())
       .filter(Boolean);
+    // SW-67: "no product claim on this artwork" is a recorded statement by a named person, and it cannot stand beside linked claims.
+    const noClaim = !!row.noProductClaim;
+    if (noClaim && ids.length > 0) {
+      out.push({ row, claimId: '', reason: 'approved artwork says it carries no product claim and also links claims — untick "No product claim" or remove the Claim IDs' });
+      continue;
+    }
     if (ids.length === 0) {
+      if (noClaim && text(row.noProductClaimConfirmedBy) !== '') continue;
       out.push({
         row,
         claimId: '',
-        reason:
-          'approved artwork with no Claim ID linked — every claim on the artwork must be linked, or the row must record that it carries none',
+        reason: noClaim
+          ? 'approved artwork is marked as carrying no product claim, but nobody has confirmed it — the person who checked records themselves in "No-claim confirmed by"'
+          : 'approved artwork with no Claim ID linked — link every claim on the artwork, or tick "No product claim on this artwork" and record who confirmed it',
       });
       continue;
     }

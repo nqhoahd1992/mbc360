@@ -1730,6 +1730,9 @@ export const packagingSpecsArtwork: RegisterConfig = {
     // the intended wording or channel. One row can carry several claims, so this
     // is the multi-value form; `artworkClaimBlockers` reads it.
     { key: 'claimIds', label: 'Claim IDs on this artwork', type: 'text', width: 220, gate: '10' },
+    // SW-67: an artwork that carries no product claim or technical statement (a carton with only the name, volume and barcode) records that, with the person who checked.
+    { key: 'noProductClaim', label: 'No product claim on this artwork', type: 'checkbox', width: 130, gate: '10' },
+    { key: 'noProductClaimConfirmedBy', label: 'No-claim confirmed by', type: 'user', width: 150, selfAttest: true, gate: '10' },
     { key: 'component', label: 'Component', type: 'text', width: 140 },
     { key: 'materialConstruction', label: 'Material / construction', type: 'text', width: 150 },
     { key: 'supplier', label: 'Supplier', type: 'text', width: 130, gate: '06' },
