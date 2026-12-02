@@ -74,6 +74,14 @@ t('...but not the Technical one', registerAccessViolations(withHolders, ledger, 
 t('the Technical Claims holder may record the Technical review outcome', registerAccessViolations(withHolders, ledger, claim, reviewed({ technicalReviewOutcome: 'Approved' }), who('Tess Tech')).length === 0);
 t('a stranger may record neither', registerAccessViolations(withHolders, ledger, claim, reviewed({ regulatoryReviewOutcome: 'Approved' }), who('Sam Stranger')).length === 1);
 t('a function holder still cannot add a row', registerAccessViolations(withHolders, ledger, claim, [...claim, ...reviewed({ claimId: 'CLM-002' })], who('Chi Chu')).length === 1);
+// The claim-use register's two approvals are the function holders' too (found walking Gate 10: the Technical Claims holder could not record his own approval).
+{
+  const sku = REGISTER_CONFIGS.find((c) => c.key === 'skuClaimsPifRegister')!;
+  const useRow = [{ useId: 'CU-001', claimId: 'CLM-001', useTechnicalApprover: '', useRegulatoryApprover: '' }] as never[];
+  const withApproval = (patch: Record<string, unknown>) => [{ ...(useRow[0] as object), ...patch }] as never[];
+  t('the Technical Claims holder may record the Technical approval of a claim use', registerAccessViolations(withHolders, sku, useRow, withApproval({ useTechnicalApprover: 'Tess Tech' }), who('Tess Tech')).length === 0);
+  t('...and the Regulatory Claims holder the Regulatory one, not the Technical one', registerAccessViolations(withHolders, sku, useRow, withApproval({ useRegulatoryApprover: 'Chi Chu' }), who('Chi Chu')).length === 0 && registerAccessViolations(withHolders, sku, useRow, withApproval({ useTechnicalApprover: 'Chi Chu' }), who('Chi Chu')).length >= 1);
+}
 t('holdsColumnFunction reads the own assignment of the project', holdsColumnFunction(withHolders, ledger.columns.find((c) => c.key === 'regulatoryReviewOutcome')!, who('chi chu')) && !holdsColumnFunction(withHolders, ledger.columns.find((c) => c.key === 'regulatoryReviewOutcome')!, who('Tess Tech')));
 
 // An applicability decision belongs to the register it is about: whoever may change THAT register records it, and it does not touch earlier gates' signatures.

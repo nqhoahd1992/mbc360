@@ -2104,8 +2104,8 @@ const skuClaimsPifRegister: RegisterConfig = {
     { key: 'decisionFormulaVersion', label: 'Formula version', type: 'text', width: 110, editable: false },
     // "Technical/Regulatory approvals as required": only the signed-in person may record themselves, and only the holder of the function on this
     // project (Regulatory Claims / Technical Claims, named when the project is created) — enforced by the API.
-    { key: 'useRegulatoryApprover', label: 'Regulatory approval by', type: 'user', width: 150, selfAttest: true },
-    { key: 'useTechnicalApprover', label: 'Technical approval by', type: 'user', width: 150, selfAttest: true },
+    { key: 'useRegulatoryApprover', label: 'Regulatory approval by', type: 'user', width: 150, selfAttest: true, accountableFunctions: ['regulatory-claims'] },
+    { key: 'useTechnicalApprover', label: 'Technical approval by', type: 'user', width: 150, selfAttest: true, accountableFunctions: ['technical-claims'] },
     // "Conditions must be met for the intended use": an Approved with Conditions decision names its conditions, and authorises the use only once
     // they are confirmed met.
     { key: 'useConditions', label: 'Conditions', type: 'textarea', width: 200, requiredWhen: { column: 'claimUseDecision', values: ['Approved with Conditions'] } },
