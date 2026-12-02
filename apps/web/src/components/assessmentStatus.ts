@@ -58,6 +58,10 @@ export function assessmentStatus(project: ProjectData, key: AssessmentKey): { te
     }
     case 'scaleUp': {
       const list = project.scaleUpAssessments ?? [];
+      // The trigger can apply (a new formula, a Major version, an area picked) with nothing recorded yet: that is an empty, incomplete list and
+      // the gate is held, so it is "Not yet assessed" — never "Does not apply", which is only true when the trigger itself does not fire.
+      const applies = evaluateTrigger(project, home.trigger) === 'applies';
+      if (list.length === 0 && applies) return { text: 'Not yet assessed', tone: 'warn' };
       if (waiting) {
         const pending = list.filter((e) => isScaleUpPending(e)).length;
         return { text: list.length === 0 ? 'Not yet assessed' : `${pending} of ${list.length} ${list.length === 1 ? 'assessment' : 'assessments'} still pending`, tone: 'warn' };

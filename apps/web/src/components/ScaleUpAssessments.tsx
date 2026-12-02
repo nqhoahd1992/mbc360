@@ -158,13 +158,13 @@ export default function ScaleUpAssessments({ project }: { project: ProjectData }
                   {!none && (
                     <label className="cca-4">
                       <span className="as-label">
-                        When did the change happen?{!pending && <span className="as-req"> *</span>}
+                        Was the change made before or after the formula lock?{!pending && <span className="as-req"> *</span>}
                       </span>
                       <Select
                         style={{ width: '100%' }}
                         allowClear
                         status={worked && !pending && !e.timing ? 'error' : undefined}
-                        placeholder="Before or after the formula lock"
+                        placeholder="Choose when it was made"
                         value={e.timing || undefined}
                         options={SCALE_UP_TIMINGS.map((t) => ({ value: t, label: t }))}
                         onChange={(v?: string) => patch(e.id, { timing: v, ...(v === 'After formula lock' ? {} : { linkedChangeId: undefined }) })}

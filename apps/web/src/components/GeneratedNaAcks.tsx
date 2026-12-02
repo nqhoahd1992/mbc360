@@ -202,7 +202,7 @@ export default function GeneratedNaAcks({
             )}
             {section && (
               <p className="gna-reason gna-lock">
-                The table below is read-only while this does not apply.
+                The table is read-only while this does not apply.
                 {rowsWithData > 0 && ` It still has data in ${rowsWithData} row${rowsWithData === 1 ? '' : 's'}; acknowledging clears it.`}
               </p>
             )}
