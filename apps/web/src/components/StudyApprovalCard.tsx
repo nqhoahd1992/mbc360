@@ -73,13 +73,9 @@ export default function StudyApprovalCard({
         </span>
       }
     >
-      <Alert
-        type="info"
-        showIcon
-        style={{ marginBottom: 12 }}
-        title="Roles, not named individuals"
-        description="The Independent Reviewer must belong to a different department than the Study Author (conflict-of-interest control). Each person's department comes from their account."
-      />
+      <p style={{ margin: '0 0 12px', fontSize: 12, color: TEXT.secondary }}>
+        Roles, not named individuals: the Independent Reviewer must belong to a different department than the Study Author (conflict-of-interest control). Each person&apos;s department comes from their account.
+      </p>
       {sameDepartment && (
         <Alert
           type="error"

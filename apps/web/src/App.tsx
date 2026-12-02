@@ -456,7 +456,18 @@ export default function App() {
   // antd derives links from colorInfo, not colorPrimary. styles/concept.css
   // --c-primary must match.
   return (
-    <ConfigProvider theme={{ token: { colorPrimary: '#ad203a', colorInfo: '#ad203a', colorLink: '#ad203a', borderRadius: 6 } }}>
+    // The focus ring of a text field is a neutral slate, not the brand red: a red ring around a field reads as a validation error.
+    <ConfigProvider
+      theme={{
+        token: { colorPrimary: '#ad203a', colorInfo: '#ad203a', colorLink: '#ad203a', borderRadius: 6 },
+        components: {
+          Input: { activeBorderColor: '#475569', hoverBorderColor: '#94a3b8', activeShadow: '0 0 0 2px rgba(71, 85, 105, 0.15)' },
+          InputNumber: { activeBorderColor: '#475569', hoverBorderColor: '#94a3b8', activeShadow: '0 0 0 2px rgba(71, 85, 105, 0.15)' },
+          Select: { activeBorderColor: '#475569', hoverBorderColor: '#94a3b8', activeOutlineColor: 'rgba(71, 85, 105, 0.15)' },
+          DatePicker: { activeBorderColor: '#475569', hoverBorderColor: '#94a3b8', activeShadow: '0 0 0 2px rgba(71, 85, 105, 0.15)' },
+        },
+      }}
+    >
       {/* antd's `App` component (2026-08-26, fixes "[antd: Modal] Static
           function can not consume context like dynamic theme"): the static
           Modal.confirm/message/notification functions render outside React's

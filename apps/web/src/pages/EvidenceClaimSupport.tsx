@@ -60,6 +60,21 @@ export default function EvidenceClaimSupport() {
       <ClosingLayout>
 
       {/* Each table is closed at its OWN gate(s), so each has its own closing block directly under it (SW-36). */}
+      <nav aria-label="Tables on this page" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', marginBottom: 12, fontSize: 13 }}>
+        <span style={{ color: 'var(--text-secondary, #666)' }}>On this page:</span>
+        {[evidencePlanProspective, evidenceTestProtocol, claimEvidenceTraceability, evidenceTransferability].map((c) => (
+          <a
+            key={c.key}
+            href={`#${c.key}`}
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById(`evidence-table-${c.key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+          >
+            {c.title}
+          </a>
+        ))}
+      </nav>
       {[
         { config: evidencePlanProspective, readOnly: lockedPlan },
         { config: evidenceTestProtocol, readOnly: lockedProtocol },
@@ -68,7 +83,7 @@ export default function EvidenceClaimSupport() {
       ].map(({ config, readOnly }) => {
         const spec = registerReviewSpec(config);
         return (
-          <div key={config.key}>
+          <div key={config.key} id={`evidence-table-${config.key}`}>
             <DynamicTable
               config={config}
               rows={project.registers[config.key] ?? []}
