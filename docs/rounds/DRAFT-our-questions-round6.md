@@ -1208,3 +1208,11 @@ The claim-use decisions are recorded at Gates 3 and 10, and the sheet is read-on
 **(a)** Must every intended channel have its claim-use decision by Gate 10 (what the application does now, naming the Backtrack in its message)?
 
 **(b)** Or may a new channel be added at Gate 11 without going back, with its own sign-off at that gate?
+
+## Question 56 — Who completes the Regulatory checks on the artwork checklist, and what is a claim's first revision?
+
+*Where in the application:* Artwork / Label Review Checklist, and the "claim revisions approved" line on an approved artwork record.
+
+**(a)** The checks you gave to Regulatory (compliance at Gate 10, the proprietary-extract tags) sit on a sheet whose important cells can be changed only by the people assigned to the sheet (here Packaging), so the Regulatory person could not record a status. The application now lets the Regulatory person record the evidence, status and not-applicable reason on any check of this sheet. Is that right, or only on the checks Regulatory owns?
+
+**(b)** An approved artwork records the revision of each claim it carries. A claim whose revision was never set read "r?". The application now treats it as revision 1. Is a claim's first revision 1, or must it always be set explicitly?

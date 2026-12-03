@@ -1775,11 +1775,13 @@ export const artworkLabelReviewChecklist: RegisterConfig = {
   columns: [
     { key: 'reviewItem', label: 'Review item', type: 'text', width: 190, editable: false },
     { key: 'requirement', label: 'Requirement', type: 'text', width: 380, editable: false, sheetRefs: true },
-    { key: 'evidenceLink', label: 'Evidence link', type: 'text', width: 140 },
+    // The Regulatory-owned checks (Gate 10 compliance, the proprietary-extract tags) are completed by the person who holds the Regulatory area, who is not the
+    // register's own assigned person (Packaging). A holder of the area may therefore record the evidence, the status and the reason on any check. [ASSUMPTION: R6-Q56]
+    { key: 'evidenceLink', label: 'Evidence link', type: 'text', width: 140, accountableFunctions: ['regulatory'] },
     { key: 'owner', label: 'Owner', type: 'text', width: 140, editable: false },
-    { key: 'status', label: 'Status', type: 'select', width: 130, options: SHEET_STATUS_OPTIONS },
+    { key: 'status', label: 'Status', type: 'select', width: 130, options: SHEET_STATUS_OPTIONS, accountableFunctions: ['regulatory'] },
     // A check that does not apply says why and who reviewed that (Round 5 question 40(b): "Conditional N/A needs rationale and appropriate reviewer").
-    { key: 'naRationale', label: 'Why it does not apply', type: 'textarea', width: 200, requiredWhen: { column: 'status', values: ['Not Applicable'] }, shownWhen: { column: 'status', values: ['Not Applicable'] } },
+    { key: 'naRationale', label: 'Why it does not apply', type: 'textarea', width: 200, accountableFunctions: ['regulatory'], requiredWhen: { column: 'status', values: ['Not Applicable'] }, shownWhen: { column: 'status', values: ['Not Applicable'] } },
     { key: 'naReviewer', label: 'Reviewed by (Not Applicable)', type: 'user', width: 140, selfAttest: true, requiredWhen: { column: 'status', values: ['Not Applicable'] }, shownWhen: { column: 'status', values: ['Not Applicable'] } },
     // On the proprietary-extract tag row: what the label must print for this formula, from the company list (derived), and the revision of that list the check was
     // completed against (written by the server when the row becomes Complete).
@@ -2997,7 +2999,7 @@ export const releasedLabelRegister: RegisterConfig = {
     { key: 'formulaVersion', label: 'Formula version', type: 'text', width: 110, gate: '11' },
     // "A Yes and actual market-release date are recorded after deployment, not required before first-launch authorisation." Gate 11 never reads them;
     // the two go together once deployed.
-    { key: 'newLabelReleased', label: 'New label released to market?', type: 'select', width: 120, options: YNNA_LABEL },
+    { key: 'newLabelReleased', label: 'New label released to market?', type: 'select', width: 120, options: YNNA_LABEL, help: 'Choose Y only once the label is on sale. From then on this row is a controlled baseline: changing it needs an open Artwork or Packaging change.' },
     { key: 'marketReleaseDate', label: 'Market release date', type: 'date', width: 130, requiredWhen: { column: 'newLabelReleased', values: ['Yes'] } },
     { key: 'marketsAffected', label: 'Markets affected', type: 'markets', width: 190 },
     { key: 'assetExists', label: '3D asset exists?', type: 'select', width: 110, options: YNNA_LABEL },

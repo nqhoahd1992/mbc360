@@ -83,6 +83,15 @@ t('a function holder still cannot add a row', registerAccessViolations(withHolde
   t('the Regulatory person may record the Gate 10 verification of the market pack requirements', registerAccessViolations(reg, pack, packRow, verified({ complianceStatus: 'Compliant', verifiedBy: 'Chi Chu' }), who('Chi Chu')).length === 0);
   t('...a stranger may not', registerAccessViolations(reg, pack, packRow, verified({ complianceStatus: 'Compliant', verifiedBy: 'Sam Stranger' }), who('Sam Stranger')).length >= 1);
 }
+// The Artwork / Label Review Checklist's Regulatory checks are completed by the Regulatory person, who is not the sheet's assigned person (R6-Q56).
+{
+  const lbl = REGISTER_CONFIGS.find((c) => c.key === 'artworkLabelReviewChecklist')!;
+  const lblRows = [{ reviewItem: 'Claims and benefit wording', owner: 'Marketing / Regulatory', status: 'In Progress', evidenceLink: '' }] as never[];
+  const done = (patch: Record<string, unknown>) => [{ ...(lblRows[0] as object), ...patch }] as never[];
+  const reg2 = { ...withHolders, identity: { ...withHolders.identity, reviewers: { ...withHolders.identity.reviewers, regulatory: 'Chi Chu', packaging: 'Lily' } } } as typeof withHolders;
+  t('the Regulatory person may complete a check on the artwork checklist', registerAccessViolations(reg2, lbl, lblRows, done({ status: 'Complete', evidenceLink: 'https://x/e' }), who('Chi Chu')).length === 0);
+  t('...a stranger may not', registerAccessViolations(reg2, lbl, lblRows, done({ status: 'Complete' }), who('Sam Stranger')).length >= 1);
+}
 // The claim-use register's two approvals are the function holders' too (found walking Gate 10: the Technical Claims holder could not record his own approval).
 {
   const sku = REGISTER_CONFIGS.find((c) => c.key === 'skuClaimsPifRegister')!;

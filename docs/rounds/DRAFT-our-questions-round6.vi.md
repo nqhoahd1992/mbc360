@@ -1207,3 +1207,11 @@ Quyết định claim-use được ghi ở Gate 3 và 10, và sổ chỉ đọc 
 **(a)** Mọi kênh dự định phải có quyết định claim-use trước Gate 10 (ứng dụng đang làm vậy, và thông báo nêu rõ phải Backtrack)?
 
 **(b)** Hay một kênh mới được thêm ở Gate 11 mà không phải quay lại, với chữ ký riêng ở gate đó?
+
+## Câu 56 — Ai hoàn tất các kiểm tra của Regulatory trên checklist artwork, và revision đầu của một claim là gì?
+
+*Vị trí trong ứng dụng:* Artwork / Label Review Checklist, và dòng "claim revisions approved" của một bản ghi artwork đã duyệt.
+
+**(a)** Các kiểm tra anh/chị giao cho Regulatory (tuân thủ ở Gate 10, các tag chiết xuất độc quyền) nằm trên một sổ mà các ô quan trọng chỉ người được giao sổ (ở đây là Packaging) mới sửa được, nên người của Regulatory không ghi được trạng thái. Ứng dụng giờ cho người giữ vai Regulatory ghi bằng chứng, trạng thái và lý do "không áp dụng" của bất kỳ kiểm tra nào trên sổ này. Như vậy có đúng không, hay chỉ trên các kiểm tra Regulatory sở hữu?
+
+**(b)** Artwork đã duyệt ghi revision của từng claim nó mang. Một claim chưa bao giờ đặt revision từng hiện "r?". Ứng dụng giờ coi đó là revision 1. Revision đầu của một claim là 1, hay luôn phải đặt tường minh?

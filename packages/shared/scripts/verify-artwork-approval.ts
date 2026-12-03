@@ -66,6 +66,12 @@ t('whether the label was already released, and when, is not read at Gate 11', !g
   t('a ticked row keeps its confirmation', stampArtworkClaimRevisions(project([], []), [], [none({ noProductClaim: true, noProductClaimConfirmedBy: 'Anna' })])[0].noProductClaimConfirmedBy === 'Anna');
 }
 
+// R6-Q56: a claim whose revision was never set is on its first one, so the approval does not read "r?".
+{
+  const p = project([], [], [claim({ claimId: 'CLM-001', revision: undefined })]);
+  t('a claim with no revision set is stamped as revision 1', stampArtworkClaimRevisions(p, [], [art({ claimIds: 'CLM-001' })])[0].approvedClaimRevisions === 'CLM-001 r1');
+}
+
 // R6-Q53: Gate 10 needs an Approved artwork record that covers each market, so a market cannot reach Gate 11 with nothing to release.
 {
   const two = (artwork: RegisterRow[]) => { const p = project(artwork, []); p.identity.markets = ['Vietnam', 'Australia']; return p; };

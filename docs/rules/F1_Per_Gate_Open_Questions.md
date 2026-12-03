@@ -3176,3 +3176,13 @@ Bản gửi đi: [`../rounds/DRAFT-our-questions-round6.md`](../rounds/DRAFT-our
 **Câu hỏi:** (a) mọi kênh dự định phải có quyết định claim-use từ Gate 10 (cách đọc hiện tại), hay (b) một kênh mới ở Gate 11 được thêm quyết định claim-use mà không phải Backtrack (thì sổ cần thuộc cả Gate 11, và Gate 11 ký thêm một lần đóng sổ).
 
 **Nếu trả lời (b):** `gate` của `skuClaimsPifRegister` và `rowsOpenToLaterGates` (`config/registers.ts`), cột `gate` của các cột đã khóa ở Gate 10; mục đọc của Gate 11 để sổ có lần đóng thứ hai [ASSUMPTION: R6-Q55].
+
+#### R6-Q56 · Checklist artwork: ai hoàn tất các kiểm tra của Regulatory, và revision đầu của một claim 🟡
+
+**Lộ ra 03/12/2026, khi đi thử Gates 10–11 bằng giao diện.** (a) Các kiểm tra của Artwork / Label Review Checklist mà SME giao cho Regulatory (tuân thủ ở Gate 10, dòng tag chiết xuất độc quyền) nằm trên một sổ mà quyền sửa ô quan trọng (SW-34) chỉ dành cho người được giao sổ — ở đây là Packaging — nên người giữ vai Regulatory không ghi được trạng thái. (b) Một claim chưa bao giờ đặt số revision làm dấu duyệt artwork ghi "CLM-001 r?".
+
+**Cách đọc của ta:** (a) người giữ vai Regulatory của dự án được ghi bằng chứng, trạng thái, lý do "không áp dụng" của MỌI kiểm tra trên sổ này (cấp cột, không phân biệt dòng nào là của Regulatory); (b) một claim chưa đặt revision đang ở revision 1.
+
+**Câu hỏi:** (a) có đúng không, hay chỉ các dòng Regulatory sở hữu mới do Regulatory ghi; (b) revision đầu tiên của một claim là 1 hay phải được đặt tường minh.
+
+**Nếu trả lời khác:** `accountableFunctions` trên bốn cột của `artworkLabelReviewChecklist` (`config/registers.ts`); `stampOf` (`utils/artworkApproval.ts`) [ASSUMPTION: R6-Q56].

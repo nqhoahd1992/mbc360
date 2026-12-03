@@ -18,10 +18,10 @@ const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : v === u
 const same = (a: unknown, b: unknown) => text(a).toLowerCase() === text(b).toLowerCase();
 const ids = (v: unknown) => text(v).split(',').map((x) => x.trim()).filter(Boolean);
 
-// The claims an artwork row names, with the revision each stood at: "CLM-001 r2, CLM-002 r1".
+// The claims an artwork row names, with the revision each stood at: "CLM-001 r2, CLM-002 r1". A claim whose revision was never set is on its first one. [ASSUMPTION: R6-Q56]
 function stampOf(claimIds: string[], claims: RegisterRow[]): string {
   const byId = new Map(claims.map((c) => [text(c.claimId), c]));
-  return claimIds.map((id) => `${id} r${text(byId.get(id)?.revision) || '?'}`).join(', ');
+  return claimIds.map((id) => `${id} r${text(byId.get(id)?.revision) || '1'}`).join(', ');
 }
 
 // When an artwork row is APPROVED, the server records the revision of every claim it names, as it stood then. Carried over by Artwork ID otherwise; a value the
