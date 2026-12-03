@@ -26,7 +26,7 @@ export function registerContentStillStands(project: ProjectData, registerKey: st
   const current = registerContentHashOf(project, registerKey, gateId);
   if (current === storedHash) return true;
   const config = getRegisterConfig(registerKey);
-  if (!config || config.mode !== 'register' || closureMembers(registerKey).length > 0) return false;
+  if (!config || config.mode !== 'register' || !config.rowsOpenToLaterGates || closureMembers(registerKey).length > 0) return false;
   const gates = registerClosureGateIds(config);
   if (gates.length < 2 || gates[gates.length - 1] === gateId) return false;
   const rows = project.registers[registerKey] ?? [];

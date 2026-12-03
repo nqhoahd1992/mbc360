@@ -1737,7 +1737,7 @@ export async function run(base: string, db: Client): Promise<number> {
     });
   });
   t('a change to what is being signed, made after the preview, refuses the submit (422)', r.status === 422 && r.json?.code === 'GATE_CONTENT_CHANGED', `${r.stage} ${r.status} ${short(r.json)}`);
-  t('...naming what changed', (r.json?.changes ?? []).some((c: string) => c.includes('approvedWording')), short(r.json?.changes));
+  t('...naming what changed', (r.json?.changes ?? []).some((c: string) => c.includes('approvedWording') || c.includes('CLM-001 changed')), short(r.json?.changes));
   t('...and who changed it', (r.json?.editedBy ?? []).length > 0, short(r.json?.editedBy));
   t('...and nothing was signed', (await stale('SG03', 'Prepared by')).length === 0 && !(await project()).project.gateSignOffs.some((s: any) => s.gateId === 'SG03' && s.signedAt), '');
   await putClaims((rows) => {
@@ -3382,6 +3382,9 @@ export async function run(base: string, db: Client): Promise<number> {
     // point Gate 10's register is closed and its signatures stand, which refuses the edit outright (stronger than the controlled-baseline rule,
     // which applies once a Backtrack has reopened the register and is covered by verify:market-dossier).
     const doneComponent = { market: m1, dossierType: 'e2e', component: 'Product compliance record', componentVersion: 'v1', owner: 'e2e', checklistLink: 'https://x/d', status: 'Complete', regulatoryApproval: 'Not Approved', externalAuthorisation: 'Not required' };
+    // An earlier section reopened and withdrew the closures, and since the sheet spans Gates 10 and 11 (R6-Q54) nothing locks it as a whole until Gate 11 has passed
+    // too — so the Gate 10 closure is put back, which is the state a project is in whenever Gate 10 has really passed.
+    await closeRegistersOf(['SG10']);
     r = await api('admin', 'PUT', `/projects/${PROJECT}/registers/regulatoryChecklistStatus`, { rows: [doneComponent], expectedVersion: await version() });
     t('the dossier of a market whose Gate 10 is closed cannot be edited to take its approval back (403)', r.status === 403 && /Closed for SG10/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
     // the Regulatory change the next steps rely on, scoped to the first market

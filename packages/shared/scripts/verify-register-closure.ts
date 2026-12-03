@@ -130,6 +130,11 @@ t(`a free-form register (${free.key}) with one closure cannot gain a row while i
   t('a new row may carry a value in a column the closure locks (it was never attested)', registerLockViolations(pm, multi, saved, [...saved, { artworkId: '', [lockedKey]: 'v0' } as never]).length === 0, lockedKey);
   t('...while changing that column on a saved row is still refused', registerLockViolations(pm, multi, saved, [{ ...saved[0], [lockedKey]: 'changed' } as never, saved[1]]).length === 1);
   t('a saved row may not be removed', registerLockViolations(pm, multi, saved, [saved[0]]).length === 1);
+  // A ledger with several closures (claims, raw materials) keeps the deliberate freeze: a new row after its gate means going back.
+  const ledger = cfg('claimEvidenceTraceability');
+  const pl = make();
+  sign(pl, ledger.key, registerClosureGateIds(ledger)[0], false);
+  t('a claims ledger closed at its first gate still freezes its rows outright', registerLocks(pl, ledger).rows !== undefined && registerLocks(pl, ledger).rowsKept === undefined);
   sign(pm, multi.key, gates[gates.length - 1], false);
   const fl = registerLocks(pm, multi);
   t('once the final closure stands the rows are frozen outright', fl.rows !== undefined && fl.rowsKept === undefined);

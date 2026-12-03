@@ -267,6 +267,10 @@ export interface RegisterConfig {
   approvalRoute?: string;
   // A register whose saved rows are never removed — a record of what happened is closed, not deleted. The text says why, where the Remove button is.
   neverRemoveRows?: string;
+  // A free-form register that a later gate legitimately adds rows to — one per market, say, as a market is added after the first closure: a closing
+  // signature at an EARLIER gate (not the register's last) then keeps the saved rows but lets new ones be added. Without it a closure freezes the rows
+  // for good, which is deliberate for a ledger such as claims or raw materials (a new one after its gate means going back). SW-72.
+  rowsOpenToLaterGates?: boolean;
   // Round 5 question 11: this register is a VIEW of the Change Control log — its rows are master change records of one kind with an overlay of
   // this register's own fields; the `base` columns are read from the master record and never stored here. See utils/changeViews.ts.
   changeView?: ChangeViewConfig;
@@ -1716,6 +1720,8 @@ export const packagingSpecsArtwork: RegisterConfig = {
   sheetName: 'Packaging_Specs_Artwork',
   description: 'Use for planned package/artwork evidence. Use Artwork_Change_Control only when a released or controlled version changes.',
   mode: 'register',
+  // A market added after Gate 6 needs its own approved artwork record at Gate 10, so rows stay open to the later gates (SW-72).
+  rowsOpenToLaterGates: true,
   // Columns the readiness of Gate 6 (specification) and Gate 10 (artwork approval and claims) demand carry their
   // own gate; Gate 11 is part of the list because the label is still being finished there.
   gate: '06/10/11',

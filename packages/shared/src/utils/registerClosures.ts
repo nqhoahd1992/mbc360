@@ -194,7 +194,7 @@ export function registerLocks(project: ProjectData, config: RegisterConfig): Reg
     if (!hasStandingClosureSignature(closureStateAt(project, signedOn.key, gate))) continue;
     for (const key of closureColumns(config, gate)) if (!columns.has(key)) columns.set(key, gate);
     if (config.mode === 'register') {
-      if (gate === lastClosureGate) rows ??= gate;
+      if (gate === lastClosureGate || !config.rowsOpenToLaterGates) rows ??= gate;
       else rowsKept ??= gate;
     }
   }
