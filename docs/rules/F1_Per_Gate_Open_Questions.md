@@ -3166,3 +3166,13 @@ Bản gửi đi: [`../rounds/DRAFT-our-questions-round6.md`](../rounds/DRAFT-our
 **Câu hỏi:** (a) thông báo / cho phép của cơ quan quản lý được ghi và đóng ở Gate 11, đúng không; (b) phần Notes có nên ở Gate 10 hay 11.
 
 **Nếu trả lời khác:** `gate` của `regulatoryChecklistStatus` và cột `gate` của ba cột trên (`config/registers.ts`) [ASSUMPTION: R6-Q54].
+
+#### R6-Q55 · Một kênh công bố mới sau Gate 10 cần quyết định claim-use, nhưng sổ đã khóa (Vòng 5 câu 17) 🟡
+
+**Lộ ra 03/12/2026, khi đi thử Gate 11 bằng giao diện.** Sổ SKU Claims / PIF Register (một dòng cho mỗi claim × SKU × thị trường × kênh) thuộc Gate 3 và 10 và chỉ đọc sau khi Gate 10 passed. Thông tin công bố (Publication Approval) thuộc Gate 10 và 11, nên ở Gate 11 có thể xuất hiện một kênh mới (trang web, mạng xã hội…) mà claim chưa có quyết định claim-use cho kênh đó — và không có chỗ nào để thêm nó, ngoài Backtrack Gate 10.
+
+**Hiện chạy theo (chưa quyết, nên giữ hành vi cũ):** thông báo chặn nói rõ lý do và đường đi (Backtrack về Gate 10). Không có thay đổi luật.
+
+**Câu hỏi:** (a) mọi kênh dự định phải có quyết định claim-use từ Gate 10 (cách đọc hiện tại), hay (b) một kênh mới ở Gate 11 được thêm quyết định claim-use mà không phải Backtrack (thì sổ cần thuộc cả Gate 11, và Gate 11 ký thêm một lần đóng sổ).
+
+**Nếu trả lời (b):** `gate` của `skuClaimsPifRegister` và `rowsOpenToLaterGates` (`config/registers.ts`), cột `gate` của các cột đã khóa ở Gate 10; mục đọc của Gate 11 để sổ có lần đóng thứ hai [ASSUMPTION: R6-Q55].

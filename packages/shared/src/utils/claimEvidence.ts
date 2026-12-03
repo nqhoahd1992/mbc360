@@ -356,11 +356,14 @@ export function claimUseBlocker(
   const market = text(use.market);
   if (market === '') return undefined;
   const rows = skuClaimRows.filter((r) => text(r.claimId) === id && text(r.market) === market);
-  if (rows.length === 0) return `claim ${id} is not approved for ${market} on the SKU claim register`;
+  // The SKU Claims / PIF Register belongs to Gates 3 and 10 and is read-only once Gate 10 has passed, so a use that was not recorded there by then needs a
+  // Backtrack to Gate 10 — said where the person is blocked. Whether a later gate may add a channel is asked as R6-Q55. [ASSUMPTION: R6-Q55]
+  const lateNote = ' — the SKU Claims / PIF Register is read-only once Gate 10 has passed, so a use recorded after that needs a Backtrack to Gate 10';
+  if (rows.length === 0) return `claim ${id} is not approved for ${market} on the SKU claim register${lateNote}`;
   const channel = text(use.channel);
   // One row per channel: a use names the channel it goes out on, and only a decision recorded for that channel counts.
   const forChannel = channel === '' ? rows : rows.filter((r) => text(r.intendedChannel) === channel);
-  if (forChannel.length === 0) return `claim ${id} is not approved for the "${channel}" channel in ${market}`;
+  if (forChannel.length === 0) return `claim ${id} is not approved for the "${channel}" channel in ${market}${lateNote}`;
   const refusals = forChannel.map((r) => claimUseRowRefusal(r, claim));
   if (refusals.some((r) => r === undefined)) return undefined;
   return `claim ${id} is not approved for ${market}${channel ? ` on the "${channel}" channel` : ''}: ${refusals[0]}`;

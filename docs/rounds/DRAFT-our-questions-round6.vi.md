@@ -1197,3 +1197,13 @@ Anh/chị đã nói phê duyệt nội bộ của Regulatory và thông báo / c
 **(a)** Như vậy có đúng không — thông báo được ghi và ký ở Gate 11?
 
 **(b)** Cột Notes tự do nên chốt ở Gate 10 hay Gate 11?
+
+## Câu 55 — Một kênh công bố chỉ cần đến sau Gate 10: còn thêm được quyết định claim-use không?
+
+*Vị trí trong ứng dụng:* SKU Claims / PIF Register (một dòng cho mỗi claim, SKU, thị trường và kênh) và Published Information Approval.
+
+Quyết định claim-use được ghi ở Gate 3 và 10, và sổ chỉ đọc sau khi Gate 10 passed. Thông tin công bố được duyệt ở Gate 10 và 11, nên một kênh không ai dự tính (ví dụ một trang web) có thể xuất hiện ở Gate 11 mà không có quyết định claim-use và không có chỗ thêm, trừ khi quay lại Gate 10.
+
+**(a)** Mọi kênh dự định phải có quyết định claim-use trước Gate 10 (ứng dụng đang làm vậy, và thông báo nêu rõ phải Backtrack)?
+
+**(b)** Hay một kênh mới được thêm ở Gate 11 mà không phải quay lại, với chữ ký riêng ở gate đó?

@@ -1198,3 +1198,13 @@ The application now lets Gate 10 settle the dossier and the internal decision, a
 **(a)** Is that right — the notification is recorded and signed off at Gate 11?
 
 **(b)** Should the free Notes column be settled at Gate 10 or at Gate 11?
+
+## Question 55 — A publication channel first needed after Gate 10: may its claim-use decision still be added?
+
+*Where in the application:* SKU Claims / PIF Register (one row per claim, SKU, market and channel) and Published Information Approval.
+
+The claim-use decisions are recorded at Gates 3 and 10, and the sheet is read-only once Gate 10 has passed. Published information is approved at Gates 10 and 11, so a channel nobody planned for (a website page, say) can appear at Gate 11 with no claim-use decision for it and no place to add one except by going back to Gate 10.
+
+**(a)** Must every intended channel have its claim-use decision by Gate 10 (what the application does now, naming the Backtrack in its message)?
+
+**(b)** Or may a new channel be added at Gate 11 without going back, with its own sign-off at that gate?
