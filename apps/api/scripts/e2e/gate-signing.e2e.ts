@@ -623,176 +623,6 @@ export async function run(base: string, db: Client): Promise<number> {
   }
 
   // ============================================================ register closing: review before signing
-  console.log('\n--- register closing: the closer reads the register first, and the signature is bound to what they read');
-  {
-    // A free-form register (so a row can be added), owned by a person one of our accounts IS, and used
-    // late enough that nothing else in this run touches it.
-    const reviewerRows = (await db.query(`SELECT "roleKey", name FROM project_reviewers WHERE "projectId" = $1`, [PROJECT])).rows as {
-      roleKey: string;
-      name: string;
-    }[];
-    const nameOf = (roleKey: string) => reviewerRows.find((r) => r.roleKey === roleKey)?.name;
-    const accountName: Record<string, string> = {};
-    for (const key of ['tuan', 'sekar', 'admin']) {
-      accountName[key] = (await db.query(`SELECT "displayName" FROM users WHERE id = $1`, [sessions[key].id])).rows[0]?.displayName;
-    }
-    let pick: { registerKey: string; gateId: string; signer: string; textColumn: string } | undefined;
-    for (const cfg of REGISTER_CONFIGS) {
-      const spec = rc.registerReviewSpec(cfg);
-      if (cfg.mode !== 'register' || !spec) continue;
-      const gateId = rc.registerClosureGateIds(cfg).find((g: string) => Number(g.slice(2)) >= 8);
-      if (!gateId) continue;
-      const owner = nameOf(registerClosureSignerRole(spec, 'Review owner'));
-      const signer = Object.keys(accountName).find((k) => accountName[k] === owner);
-      // A column this gate closes: it is what the closure will lock.
-      const textColumn = rc.closureColumns(cfg, gateId).find((k: string) => cfg.columns.find((c: any) => c.key === k)?.type === 'text');
-      if (signer && textColumn) {
-        pick = { registerKey: cfg.key, gateId, signer, textColumn };
-        break;
-      }
-    }
-    t('a free-form register whose Review owner is one of our accounts exists', !!pick, short(reviewerRows.slice(0, 3)));
-    if (pick) {
-      const { registerKey, gateId, signer, textColumn } = pick;
-      const base = `/projects/${PROJECT}/registers/${registerKey}/close`;
-      const signed = async (): Promise<boolean> =>
-        (
-          await db.query(
-            `SELECT count(*)::int AS n FROM register_closure_sign_offs s JOIN register_closures c ON c.id = s."closureId"
-              WHERE c."projectId" = $1 AND c."registerKey" = $2 AND c."gateId" = $3 AND s.role = 'Review owner' AND s."signedAt" IS NOT NULL`,
-            [PROJECT, registerKey, gateId],
-          )
-        ).rows[0].n === 1;
-      const addRow = async (text: string) => {
-        const cur = (await project()).project.registers[registerKey] ?? [];
-        return api('admin', 'PUT', `/projects/${PROJECT}/registers/${registerKey}`, {
-          rows: [...cur.map((x: any) => ({ ...x })), { [textColumn]: text }],
-          expectedVersion: await version(),
-        });
-      };
-
-      let pv = (await api(signer, 'GET', `${base}/preview?gateId=${gateId}`)).json;
-      t('the closing preview carries the register title, its columns, its rows and a 64-character hash',
-        typeof pv.hash === 'string' && pv.hash.length === 64 && Array.isArray(pv.columns) && pv.columns.length > 0 && Array.isArray(pv.rows) && typeof pv.title === 'string',
-        short(Object.keys(pv)));
-      const pv2 = (await api(signer, 'GET', `${base}/preview?gateId=${gateId}`)).json;
-      t('two previews of an unchanged register give the same hash', pv.hash === pv2.hash);
-
-      let r: any = await api(signer, 'POST', `${base}/step-up`, { gateId, role: 'Review owner', code: '000000' });
-      t('a step-up with no hash is refused (400)', r.status === 400, `${r.status} ${short(r.json)}`);
-      r = await api(signer, 'POST', `${base}/sign`, { gateId, role: 'Review owner', stepUpToken: 'x' });
-      t('a sign with no hash is refused (400)', r.status === 400, `${r.status} ${short(r.json)}`);
-
-      // Round 5 question 13(c): at a critical gate, one person as both the Review owner and the Co-sign blocks the closing until a distinct
-      // reviewer is assigned. The Co-sign is set to the owner for the length of the check, then put back.
-      {
-        const regCfg = REGISTER_CONFIGS.find((c: any) => c.key === registerKey);
-        const regSpec = rc.registerReviewSpec(regCfg);
-        const coKey = registerClosureSignerRole(regSpec, 'Co-sign');
-        const ownerNow = nameOf(registerClosureSignerRole(regSpec, 'Review owner'));
-        const saved = (await db.query(`SELECT name, "userId" FROM project_reviewers WHERE "projectId" = $1 AND "roleKey" = $2`, [PROJECT, coKey])).rows[0];
-        if (saved && coKey !== registerClosureSignerRole(regSpec, 'Review owner')) {
-          await db.query(`UPDATE project_reviewers SET name = $3 WHERE "projectId" = $1 AND "roleKey" = $2`, [PROJECT, coKey, ownerNow]);
-          const blocked = await api(signer, 'POST', `${base}/step-up`, { gateId, role: 'Review owner', code: '000000', expectedHash: pv.hash });
-          t('the Review owner and the Co-sign being one person blocks the closing at a critical gate (400)', blocked.status === 400 && /independent reviewer/.test(String(blocked.json?.message)), `${blocked.status} ${short(blocked.json)}`);
-          await db.query(`UPDATE project_reviewers SET name = $3, "userId" = $4 WHERE "projectId" = $1 AND "roleKey" = $2`, [PROJECT, coKey, saved.name, saved.userId]);
-        }
-        // At a gate that needs no independent review the owner alone closes it, so there is no Co-sign role to sign.
-        const briefGate = rc.registerClosureGateIds(REGISTER_CONFIGS.find((c: any) => c.key === 'developmentBrief'))[0];
-        const coAtBrief = await api('admin', 'POST', `/projects/${PROJECT}/registers/developmentBrief/close/step-up`, { gateId: briefGate, role: 'Co-sign', code: '000000', expectedHash: 'f'.repeat(64) });
-        t('at a gate that needs no independent review there is no Co-sign role to sign (400)', coAtBrief.status === 400 && /not a signing role/.test(String(coAtBrief.json?.message)), `${coAtBrief.status} ${short(coAtBrief.json)}`);
-      }
-
-      // A stale preview must be refused BEFORE the one-time code is spent, so the same code still works.
-      const oneCode = await code(signer);
-      r = await api(signer, 'POST', `${base}/step-up`, { gateId, role: 'Review owner', code: oneCode, expectedHash: 'f'.repeat(64) });
-      t('a step-up bound to a hash the register does not have is refused (422, REGISTER_CONTENT_CHANGED)',
-        r.status === 422 && r.json?.code === 'REGISTER_CONTENT_CHANGED', `${r.status} ${short(r.json)}`);
-      r = await api(signer, 'POST', `${base}/step-up`, { gateId, role: 'Review owner', code: oneCode, expectedHash: pv.hash });
-      t('...and that refusal did not spend the code: the same code then works with the right hash', r.status < 300 && !!r.json?.stepUpToken, `${r.status} ${short(r.json)}`);
-      const staleToken = r.json?.stepUpToken;
-
-      // Somebody else edits the register after the closer opened the preview.
-      r = await addRow('edited while the closer was reading');
-      t('another person edits the register after the preview', r.status < 300, `${r.status} ${short(r.json)}`);
-      r = await api(signer, 'POST', `${base}/sign`, { gateId, role: 'Review owner', stepUpToken: staleToken, expectedHash: pv.hash });
-      t('signing with the old hash is refused (422, REGISTER_CONTENT_CHANGED)', r.status === 422 && r.json?.code === 'REGISTER_CONTENT_CHANGED', `${r.status} ${short(r.json)}`);
-      t('...and nothing was signed', !(await signed()));
-
-      // Reviewing again gives a new hash, and that one signs.
-      const pv3 = (await api(signer, 'GET', `${base}/preview?gateId=${gateId}`)).json;
-      t('the new preview has a different hash and shows the new row', pv3.hash !== pv.hash && pv3.rows.length === pv.rows.length + 1, `${pv.rows.length} -> ${pv3.rows.length}`);
-      const su = await api(signer, 'POST', `${base}/step-up`, { gateId, role: 'Review owner', code: await code(signer), expectedHash: pv3.hash });
-      t('a step-up bound to the new hash is accepted', su.status < 300 && !!su.json?.stepUpToken, `${su.status} ${short(su.json)}`);
-      r = await api(signer, 'POST', `${base}/sign`, { gateId, role: 'Review owner', stepUpToken: su.json?.stepUpToken, expectedHash: pv3.hash });
-      t('signing with the hash of what was just reviewed succeeds', r.status < 300, `${r.status} ${short(r.json)}`);
-      t('...and the signature is recorded', await signed());
-
-      // ---- while a closing signature stands the register is LOCKED; stale only catches what got past that ----
-      {
-        const closureRow = async () =>
-          ((await project()).project.registerClosures[`${registerKey}|${gateId}`]?.signOffs ?? []).find((x: any) => x.role === 'Review owner');
-        const dbHash = async (): Promise<string | null> =>
-          (
-            await db.query(
-              `SELECT s."contentHash" FROM register_closure_sign_offs s JOIN register_closures c ON c.id = s."closureId"
-                WHERE c."projectId" = $1 AND c."registerKey" = $2 AND c."gateId" = $3 AND s.role = 'Review owner'`,
-              [PROJECT, registerKey, gateId],
-            )
-          ).rows[0]?.contentHash ?? null;
-        // A change nobody can make through the API (somebody with database access, a bug, an old import):
-        // the only way a signed register can now differ from what was signed.
-        const outOfBandEdit = async (text: string) =>
-          db.query(
-            `UPDATE register_rows SET data = jsonb_set(data, ARRAY[$3], to_jsonb($4::text))
-              WHERE id = (SELECT id FROM register_rows WHERE "projectId" = $1 AND "registerKey" = $2 ORDER BY "rowOrder" LIMIT 1)`,
-            [PROJECT, registerKey, textColumn, text],
-          );
-        t('right after signing, the signature stored the hash of what was shown and is not stale',
-          (await dbHash()) === pv3.hash && !(await closureRow())?.stale, `${await dbHash()} ${short(await closureRow())}`);
-        r = await addRow('changed AFTER the Review owner signed');
-        t('while ONE of the two closing signatures stands, the register gains no row (403)',
-          r.status === 403 && String(r.json?.message).includes('Rows cannot be added'), `${r.status} ${short(r.json)}`);
-        t('...and the signature is still current', !(await closureRow())?.stale, short(await closureRow()));
-
-        await outOfBandEdit('changed out of band, after the Review owner signed');
-        t('a change that got past the lock (out of band) makes the signature stale', (await closureRow())?.stale === true, short(await closureRow()));
-        t('...the stale flag was computed, not stored: the stored hash is still the one that was signed', (await dbHash()) === pv3.hash, String(await dbHash()));
-
-        const pv4 = (await api(signer, 'GET', `${base}/preview?gateId=${gateId}`)).json;
-        const su4 = await api(signer, 'POST', `${base}/step-up`, { gateId, role: 'Review owner', code: await code(signer), expectedHash: pv4.hash });
-        r = await api(signer, 'POST', `${base}/sign`, { gateId, role: 'Review owner', stepUpToken: su4.json?.stepUpToken, expectedHash: pv4.hash });
-        t('a stale signature is replaced by signing again, without withdrawing first', r.status < 300, `${r.status} ${short(r.json)}`);
-        t('...after which it counts again and carries the new hash', !(await closureRow())?.stale && (await dbHash()) === pv4.hash, short(await closureRow()));
-
-        // A signature recorded before hashes existed has nothing to compare with: unknown is never stale.
-        await db.query(
-          `UPDATE register_closure_sign_offs SET "contentHash" = NULL
-            WHERE role = 'Review owner' AND "closureId" IN (SELECT id FROM register_closures WHERE "projectId" = $1 AND "registerKey" = $2 AND "gateId" = $3)`,
-          [PROJECT, registerKey, gateId],
-        );
-        await outOfBandEdit('changed out of band again, after a signature that has no stored hash');
-        t('a signature recorded without a hash is never marked stale', !(await closureRow())?.stale, short(await closureRow()));
-      }
-      // Put a hash back, so that "withdrawing clears it" below proves something (the legacy case left it NULL).
-      await db.query(
-        `UPDATE register_closure_sign_offs SET "contentHash" = 'to-be-cleared'
-          WHERE role = 'Review owner' AND "closureId" IN (SELECT id FROM register_closures WHERE "projectId" = $1 AND "registerKey" = $2 AND "gateId" = $3)`,
-        [PROJECT, registerKey, gateId],
-      );
-      // The project version moved while the closer read; the signature never depended on it.
-      r = await api(signer, 'POST', `${base}/withdraw`, { gateId, role: 'Review owner', reason: 'e2e cleanup', expectedVersion: await version() });
-      t('the signer withdraws it again (leaves the register as it was)', r.status < 300 && !(await signed()), `${r.status} ${short(r.json)}`);
-      t('...and withdrawing clears the stored hash', (
-        await db.query(
-          `SELECT s."contentHash" FROM register_closure_sign_offs s JOIN register_closures c ON c.id = s."closureId"
-            WHERE c."projectId" = $1 AND c."registerKey" = $2 AND c."gateId" = $3 AND s.role = 'Review owner'`,
-          [PROJECT, registerKey, gateId],
-        )
-      ).rows[0]?.contentHash == null);
-    }
-  }
-
   // ============================================================ signature cell: review before signing
   console.log('\n--- a signature cell: the signer reads the row first, and the signature is bound to what they read');
   {
@@ -2686,6 +2516,183 @@ export async function run(base: string, db: Client): Promise<number> {
 
   // ============================================================ SG09
   console.log('\n--- SG09 (the scale-up assessment is Gate 9 data; the formula properties are Gate 5 data)');
+  console.log('\n--- register closing: the closer reads the register first, and the signature is bound to what they read');
+  {
+    // A free-form register (so a row can be added), owned by a person one of our accounts IS, and used
+    // late enough that nothing else in this run touches it.
+    const reviewerRows = (await db.query(`SELECT "roleKey", name FROM project_reviewers WHERE "projectId" = $1`, [PROJECT])).rows as {
+      roleKey: string;
+      name: string;
+    }[];
+    const nameOf = (roleKey: string) => reviewerRows.find((r) => r.roleKey === roleKey)?.name;
+    const accountName: Record<string, string> = {};
+    for (const key of ['tuan', 'sekar', 'admin']) {
+      accountName[key] = (await db.query(`SELECT "displayName" FROM users WHERE id = $1`, [sessions[key].id])).rows[0]?.displayName;
+    }
+    // A close-out is signed only once its gate is open for work, so this runs when SG09 is the open gate. The register is free-form (a row can be added)
+    // and owned by a person one of our accounts IS.
+    const dueGate = 'SG09';
+    let pick: { registerKey: string; gateId: string; signer: string; textColumn: string; ownerRole: string } | undefined;
+    for (const key of ['microPetEvidence']) {
+      const cfg = REGISTER_CONFIGS.find((c: any) => c.key === key);
+      const spec = cfg && rc.registerReviewSpec(cfg);
+      if (!cfg || cfg.mode !== 'register' || !spec) continue;
+      const gateId = rc.registerClosureGateIds(cfg).find((g: string) => g === dueGate);
+      if (!gateId) continue;
+      const textColumn = rc.closureColumns(cfg, gateId).find((k: string) => cfg.columns.find((c: any) => c.key === k)?.type === 'text');
+      if (!textColumn) continue;
+      const ownerName = nameOf(registerClosureSignerRole(spec, 'Review owner'));
+      const signer = Object.keys(accountName).find((k) => accountName[k] === ownerName);
+      if (!signer) continue;
+      pick = { registerKey: cfg.key, gateId, signer, textColumn, ownerRole: registerClosureSignerRole(spec, 'Review owner') };
+      break;
+    }
+    const rowIdsBefore = pick ? ((await db.query(`SELECT id FROM register_rows WHERE "projectId" = $1 AND "registerKey" = $2`, [PROJECT, pick.registerKey])).rows as { id: string }[]).map((x) => x.id) : [];
+    t('a free-form register whose Review owner is one of our accounts exists', !!pick, short(reviewerRows.slice(0, 3)));
+    if (pick) {
+      const { registerKey, gateId, signer, textColumn } = pick;
+      const base = `/projects/${PROJECT}/registers/${registerKey}/close`;
+      const signed = async (): Promise<boolean> =>
+        (
+          await db.query(
+            `SELECT count(*)::int AS n FROM register_closure_sign_offs s JOIN register_closures c ON c.id = s."closureId"
+              WHERE c."projectId" = $1 AND c."registerKey" = $2 AND c."gateId" = $3 AND s.role = 'Review owner' AND s."signedAt" IS NOT NULL`,
+            [PROJECT, registerKey, gateId],
+          )
+        ).rows[0].n === 1;
+      const addRow = async (text: string) => {
+        const cur = (await project()).project.registers[registerKey] ?? [];
+        return api('admin', 'PUT', `/projects/${PROJECT}/registers/${registerKey}`, {
+          rows: [...cur.map((x: any) => ({ ...x })), { [textColumn]: text }],
+          expectedVersion: await version(),
+        });
+      };
+
+      let pv = (await api(signer, 'GET', `${base}/preview?gateId=${gateId}`)).json;
+      t('the closing preview carries the register title, its columns, its rows and a 64-character hash',
+        typeof pv.hash === 'string' && pv.hash.length === 64 && Array.isArray(pv.columns) && pv.columns.length > 0 && Array.isArray(pv.rows) && typeof pv.title === 'string',
+        short(Object.keys(pv)));
+      const pv2 = (await api(signer, 'GET', `${base}/preview?gateId=${gateId}`)).json;
+      t('two previews of an unchanged register give the same hash', pv.hash === pv2.hash);
+
+      let r: any = await api(signer, 'POST', `${base}/step-up`, { gateId, role: 'Review owner', code: '000000' });
+      t('a step-up with no hash is refused (400)', r.status === 400, `${r.status} ${short(r.json)}`);
+      r = await api(signer, 'POST', `${base}/sign`, { gateId, role: 'Review owner', stepUpToken: 'x' });
+      t('a sign with no hash is refused (400)', r.status === 400, `${r.status} ${short(r.json)}`);
+
+      // Round 5 question 13(c): at a critical gate, one person as both the Review owner and the Co-sign blocks the closing until a distinct
+      // reviewer is assigned. The Co-sign is set to the owner for the length of the check, then put back.
+      {
+        const regCfg = REGISTER_CONFIGS.find((c: any) => c.key === registerKey);
+        const regSpec = rc.registerReviewSpec(regCfg);
+        const coKey = registerClosureSignerRole(regSpec, 'Co-sign');
+        const ownerNow = nameOf(registerClosureSignerRole(regSpec, 'Review owner'));
+        const saved = (await db.query(`SELECT name, "userId" FROM project_reviewers WHERE "projectId" = $1 AND "roleKey" = $2`, [PROJECT, coKey])).rows[0];
+        if (saved && coKey !== registerClosureSignerRole(regSpec, 'Review owner')) {
+          await db.query(`UPDATE project_reviewers SET name = $3 WHERE "projectId" = $1 AND "roleKey" = $2`, [PROJECT, coKey, ownerNow]);
+          const blocked = await api(signer, 'POST', `${base}/step-up`, { gateId, role: 'Review owner', code: '000000', expectedHash: pv.hash });
+          t('the Review owner and the Co-sign being one person blocks the closing at a critical gate (400)', blocked.status === 400 && /independent reviewer/.test(String(blocked.json?.message)), `${blocked.status} ${short(blocked.json)}`);
+          await db.query(`UPDATE project_reviewers SET name = $3, "userId" = $4 WHERE "projectId" = $1 AND "roleKey" = $2`, [PROJECT, coKey, saved.name, saved.userId]);
+        }
+        // At a gate that needs no independent review the owner alone closes it, so there is no Co-sign role to sign.
+        const briefGate = rc.registerClosureGateIds(REGISTER_CONFIGS.find((c: any) => c.key === 'developmentBrief'))[0];
+        const coAtBrief = await api('admin', 'POST', `/projects/${PROJECT}/registers/developmentBrief/close/step-up`, { gateId: briefGate, role: 'Co-sign', code: '000000', expectedHash: 'f'.repeat(64) });
+        t('at a gate that needs no independent review there is no Co-sign role to sign (400)', coAtBrief.status === 400 && /not a signing role/.test(String(coAtBrief.json?.message)), `${coAtBrief.status} ${short(coAtBrief.json)}`);
+      }
+
+      // A stale preview must be refused BEFORE the one-time code is spent, so the same code still works.
+      const oneCode = await code(signer);
+      r = await api(signer, 'POST', `${base}/step-up`, { gateId, role: 'Review owner', code: oneCode, expectedHash: 'f'.repeat(64) });
+      t('a step-up bound to a hash the register does not have is refused (422, REGISTER_CONTENT_CHANGED)',
+        r.status === 422 && r.json?.code === 'REGISTER_CONTENT_CHANGED', `${r.status} ${short(r.json)}`);
+      r = await api(signer, 'POST', `${base}/step-up`, { gateId, role: 'Review owner', code: oneCode, expectedHash: pv.hash });
+      t('...and that refusal did not spend the code: the same code then works with the right hash', r.status < 300 && !!r.json?.stepUpToken, `${r.status} ${short(r.json)}`);
+      const staleToken = r.json?.stepUpToken;
+
+      // Somebody else edits the register after the closer opened the preview.
+      r = await addRow('edited while the closer was reading');
+      t('another person edits the register after the preview', r.status < 300, `${r.status} ${short(r.json)}`);
+      r = await api(signer, 'POST', `${base}/sign`, { gateId, role: 'Review owner', stepUpToken: staleToken, expectedHash: pv.hash });
+      t('signing with the old hash is refused (422, REGISTER_CONTENT_CHANGED)', r.status === 422 && r.json?.code === 'REGISTER_CONTENT_CHANGED', `${r.status} ${short(r.json)}`);
+      t('...and nothing was signed', !(await signed()));
+
+      // Reviewing again gives a new hash, and that one signs.
+      const pv3 = (await api(signer, 'GET', `${base}/preview?gateId=${gateId}`)).json;
+      t('the new preview has a different hash and shows the new row', pv3.hash !== pv.hash && pv3.rows.length === pv.rows.length + 1, `${pv.rows.length} -> ${pv3.rows.length}`);
+      const su = await api(signer, 'POST', `${base}/step-up`, { gateId, role: 'Review owner', code: await code(signer), expectedHash: pv3.hash });
+      t('a step-up bound to the new hash is accepted', su.status < 300 && !!su.json?.stepUpToken, `${su.status} ${short(su.json)}`);
+      r = await api(signer, 'POST', `${base}/sign`, { gateId, role: 'Review owner', stepUpToken: su.json?.stepUpToken, expectedHash: pv3.hash });
+      t('signing with the hash of what was just reviewed succeeds', r.status < 300, `${r.status} ${short(r.json)}`);
+      t('...and the signature is recorded', await signed());
+
+      // ---- while a closing signature stands the register is LOCKED; stale only catches what got past that ----
+      {
+        const closureRow = async () =>
+          ((await project()).project.registerClosures[`${registerKey}|${gateId}`]?.signOffs ?? []).find((x: any) => x.role === 'Review owner');
+        const dbHash = async (): Promise<string | null> =>
+          (
+            await db.query(
+              `SELECT s."contentHash" FROM register_closure_sign_offs s JOIN register_closures c ON c.id = s."closureId"
+                WHERE c."projectId" = $1 AND c."registerKey" = $2 AND c."gateId" = $3 AND s.role = 'Review owner'`,
+              [PROJECT, registerKey, gateId],
+            )
+          ).rows[0]?.contentHash ?? null;
+        // A change nobody can make through the API (somebody with database access, a bug, an old import):
+        // the only way a signed register can now differ from what was signed.
+        const outOfBandEdit = async (text: string) =>
+          db.query(
+            `UPDATE register_rows SET data = jsonb_set(data, ARRAY[$3], to_jsonb($4::text))
+              WHERE id = (SELECT id FROM register_rows WHERE "projectId" = $1 AND "registerKey" = $2 ORDER BY "rowOrder" LIMIT 1)`,
+            [PROJECT, registerKey, textColumn, text],
+          );
+        t('right after signing, the signature stored the hash of what was shown and is not stale',
+          (await dbHash()) === pv3.hash && !(await closureRow())?.stale, `${await dbHash()} ${short(await closureRow())}`);
+        r = await addRow('changed AFTER the Review owner signed');
+        t('while ONE of the two closing signatures stands, the register gains no row (403)',
+          r.status === 403 && String(r.json?.message).includes('Rows cannot be added'), `${r.status} ${short(r.json)}`);
+        t('...and the signature is still current', !(await closureRow())?.stale, short(await closureRow()));
+
+        await outOfBandEdit('changed out of band, after the Review owner signed');
+        t('a change that got past the lock (out of band) makes the signature stale', (await closureRow())?.stale === true, short(await closureRow()));
+        t('...the stale flag was computed, not stored: the stored hash is still the one that was signed', (await dbHash()) === pv3.hash, String(await dbHash()));
+
+        const pv4 = (await api(signer, 'GET', `${base}/preview?gateId=${gateId}`)).json;
+        const su4 = await api(signer, 'POST', `${base}/step-up`, { gateId, role: 'Review owner', code: await code(signer), expectedHash: pv4.hash });
+        r = await api(signer, 'POST', `${base}/sign`, { gateId, role: 'Review owner', stepUpToken: su4.json?.stepUpToken, expectedHash: pv4.hash });
+        t('a stale signature is replaced by signing again, without withdrawing first', r.status < 300, `${r.status} ${short(r.json)}`);
+        t('...after which it counts again and carries the new hash', !(await closureRow())?.stale && (await dbHash()) === pv4.hash, short(await closureRow()));
+
+        // A signature recorded before hashes existed has nothing to compare with: unknown is never stale.
+        await db.query(
+          `UPDATE register_closure_sign_offs SET "contentHash" = NULL
+            WHERE role = 'Review owner' AND "closureId" IN (SELECT id FROM register_closures WHERE "projectId" = $1 AND "registerKey" = $2 AND "gateId" = $3)`,
+          [PROJECT, registerKey, gateId],
+        );
+        await outOfBandEdit('changed out of band again, after a signature that has no stored hash');
+        t('a signature recorded without a hash is never marked stale', !(await closureRow())?.stale, short(await closureRow()));
+      }
+      // Put a hash back, so that "withdrawing clears it" below proves something (the legacy case left it NULL).
+      await db.query(
+        `UPDATE register_closure_sign_offs SET "contentHash" = 'to-be-cleared'
+          WHERE role = 'Review owner' AND "closureId" IN (SELECT id FROM register_closures WHERE "projectId" = $1 AND "registerKey" = $2 AND "gateId" = $3)`,
+        [PROJECT, registerKey, gateId],
+      );
+      // The project version moved while the closer read; the signature never depended on it.
+      r = await api(signer, 'POST', `${base}/withdraw`, { gateId, role: 'Review owner', reason: 'e2e cleanup', expectedVersion: await version() });
+      t('the signer withdraws it again (leaves the register as it was)', r.status < 300 && !(await signed()), `${r.status} ${short(r.json)}`);
+      t('...and withdrawing clears the stored hash', (
+        await db.query(
+          `SELECT s."contentHash" FROM register_closure_sign_offs s JOIN register_closures c ON c.id = s."closureId"
+            WHERE c."projectId" = $1 AND c."registerKey" = $2 AND c."gateId" = $3 AND s.role = 'Review owner'`,
+          [PROJECT, registerKey, gateId],
+        )
+      ).rows[0]?.contentHash == null);
+      // Leave the register as it was, so the walk that follows is not affected by this section.
+      await db.query(`DELETE FROM register_rows WHERE "projectId" = $1 AND "registerKey" = $2 AND NOT (id = ANY($3::text[]))`, [PROJECT, registerKey, rowIdsBefore]);
+    }
+  }
+
+
   await nominate('SG09');
   // Round 5 question 7: the scale-up assessment is a list, one entry per affected area.
   const scaleEntry = (over: Record<string, unknown> = {}) => ({
