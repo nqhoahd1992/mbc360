@@ -54,7 +54,7 @@ export const REGISTER_APPLICABILITY: Record<string, RegisterApplicabilitySpec> =
   releasedLabelRegister: R('Gate 11 initial approved baseline; record comparison and subsequent market reconciliation. "No previous label" is valid for first launch.', undefined, []),
 
   // ---- Group A2 — 1 register ---------------------------------------------------------------------------------------------------------------
-  regulatoryChecklistStatus: { rule: 'Required', note: 'Required per-market conclusion. Gate 10. Non-ASEAN components use this register. ASEAN can link the shared PIF checklist/map, with country-specific confirmation and local additions; no duplicate checklist solely for form.', decisions: [], ownRecord: 'regulatoryChecklistStatus' },
+  regulatoryChecklistStatus: { rule: 'Required', note: 'Required per-market conclusion. Gate 10 settles the dossier and the internal decision; Gate 11 enters the authority\'s own notification or authorisation. Non-ASEAN components use this register. ASEAN can link the shared PIF checklist/map, with country-specific confirmation and local additions; no duplicate checklist solely for form.', decisions: [], ownRecord: 'regulatoryChecklistStatus' },
 
   // ---- Group B — 2 registers (claims) ------------------------------------------------------------------------------------------------------
   claimEvidenceTraceability: { rule: 'Conditional', note: 'Gate 3 onwards if claims proposed; explicit reviewed "no claims" permits no claim rows.', decisions: ['na'] },

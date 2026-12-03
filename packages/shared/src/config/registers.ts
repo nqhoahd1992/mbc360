@@ -1722,6 +1722,7 @@ export const packagingSpecsArtwork: RegisterConfig = {
   mode: 'register',
   // A market added after Gate 6 needs its own approved artwork record at Gate 10, so rows stay open to the later gates (SW-72).
   rowsOpenToLaterGates: true,
+  listColumns: ['market', 'approval', 'noProductClaim'],
   // Columns the readiness of Gate 6 (specification) and Gate 10 (artwork approval and claims) demand carry their
   // own gate; Gate 11 is part of the list because the label is still being finished there.
   gate: '06/10/11',
@@ -1963,8 +1964,9 @@ const regulatoryChecklistStatus: RegisterConfig = {
   title: 'Regulatory Checklist Status (per market)',
   sheetName: 'PIF_Checklist_ASEAN',
   description:
-    'One row per market that has no built-in dossier profile in MBc360 yet (rule E2). Regulatory may point at an approved external checklist here; Gate 10 will not pass while a non-ASEAN market on this project has no row, or has one that is incomplete. Markets covered by the ASEAN PIF checklist below do not need a row.',
+    'One row per market that has no built-in dossier profile in MBc360 yet (rule E2). Regulatory may point at an approved external checklist here; Gate 10 will not pass while a non-ASEAN market on this project has no row, or has one that is incomplete. Markets covered by the ASEAN PIF checklist below do not need a row. The authority\'s own notification or authorisation is recorded here at Gate 11, after the internal decision; one that is required and not yet made holds Gate 11.',
   mode: 'register',
+  listColumns: ['market', 'externalAuthorisation', 'regulatoryApproval'],
   // Gate 10 settles the dossier and the internal decision; Gate 11 owns the authority's own notification, because that is made AFTER the internal
   // approval and before launch (found walking a project to Gate 11: with the whole register closed at Gate 10, a required notification could never be
   // recorded as made). The columns say which gate enters them below. [ASSUMPTION: R6-Q54]
