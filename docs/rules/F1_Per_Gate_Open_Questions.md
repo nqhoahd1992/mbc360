@@ -3156,3 +3156,13 @@ Bản gửi đi: [`../rounds/DRAFT-our-questions-round6.md`](../rounds/DRAFT-our
 **Câu hỏi:** (a) mỗi thị trường cần một bản ghi artwork đã duyệt ở Gate 10, hay một bản ghi dùng chung cho nhiều thị trường là đủ (cột Market trống)? (b) nếu thị trường dùng nguyên artwork của thị trường khác, có cần ghi rõ điều đó không.
 
 **Nếu trả lời khác:** `marketsWithoutApprovedArtwork` (`utils/artworkApproval.ts`), mục `sg10-artwork` (`config/gateReadiness.ts`) [ASSUMPTION: R6-Q53].
+
+#### R6-Q54 · Thông báo / cho phép từ cơ quan quản lý ghi ở Gate 11, không đóng cùng sổ ở Gate 10 (Vòng 5 câu 20) 🟡
+
+**Lộ ra 03/12/2026, khi đi thử Gate 11 bằng giao diện.** Sổ Regulatory Checklist Status thuộc Gate 10 và đóng băng khi Gate 10 passed, còn Gate 11 chỉ *đọc* nó. Nhưng SME nói thông báo / cho phép của cơ quan quản lý là việc riêng, làm **sau** phê duyệt nội bộ và phải xong trước khi ra mắt, và một thông báo bắt buộc mà chưa làm thì giữ Gate 11 chứ không giữ Gate 10. Sổ đã khóa thì không ai ghi được "Đã thông báo" — Gate 11 của thị trường đó không bao giờ qua được, chỉ Backtrack Gate 10 mới gỡ.
+
+**Cách đọc của ta (chủ dự án chốt 03/12/2026, theo hướng sửa app):** sổ thuộc Gate 10 và 11; các cột của quyết định nội bộ (thành phần, trạng thái, phê duyệt, điều kiện, N/A) do Gate 10 chốt; hai cột `externalAuthorisation` và `externalEvidenceLink` (và Notes) do Gate 11 nhập, nên Gate 11 có thêm một lần đóng sổ cho phần này.
+
+**Câu hỏi:** (a) thông báo / cho phép của cơ quan quản lý được ghi và đóng ở Gate 11, đúng không; (b) phần Notes có nên ở Gate 10 hay 11.
+
+**Nếu trả lời khác:** `gate` của `regulatoryChecklistStatus` và cột `gate` của ba cột trên (`config/registers.ts`) [ASSUMPTION: R6-Q54].

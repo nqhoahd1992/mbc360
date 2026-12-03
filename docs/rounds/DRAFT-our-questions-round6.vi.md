@@ -1185,3 +1185,15 @@ Anh/chị đã nói mỗi thị trường có artwork version riêng. Từ trư�
 **(a)** Như vậy có đúng không, hay một bản ghi dùng chung nhiều thị trường chỉ đủ khi nó ghi rõ điều đó?
 
 **(b)** Khi một thị trường dùng nguyên artwork của thị trường khác, bản ghi có cần ghi rõ cho thị trường đó không?
+
+## Câu 54 — Thông báo / cho phép của cơ quan quản lý ghi ở Gate 10 hay Gate 11?
+
+*Vị trí trong ứng dụng:* Regulatory Checklist Status (per market), các trường "External notification / authorisation".
+
+Anh/chị đã nói phê duyệt nội bộ của Regulatory và thông báo / cho phép của chính cơ quan quản lý là hai việc riêng, và một thông báo bắt buộc mà chưa làm thì giữ Gate 11 chứ không giữ Gate 10. Trong ứng dụng, sổ này thuộc Gate 10 và bị khóa khi Gate 10 passed, nên thông báo làm giữa hai gate không thể ghi lại và Gate 11 không qua được.
+
+Ứng dụng giờ để Gate 10 chốt hồ sơ và quyết định nội bộ, còn Gate 11 nhập và ký các trường thông báo (một chữ ký đóng sổ thứ hai).
+
+**(a)** Như vậy có đúng không — thông báo được ghi và ký ở Gate 11?
+
+**(b)** Cột Notes tự do nên chốt ở Gate 10 hay Gate 11?

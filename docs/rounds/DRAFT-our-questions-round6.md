@@ -1186,3 +1186,15 @@ The application now asks, at Gate 10, for at least one **Approved** artwork reco
 **(a)** Is that right, or is one approved record shared by several markets enough only when it says so?
 
 **(b)** When a market uses another market's artwork unchanged, should the record say so for that market?
+
+## Question 54 — Where is the authority's own notification recorded: Gate 10 or Gate 11?
+
+*Where in the application:* Regulatory Checklist Status (per market), the "External notification / authorisation" fields.
+
+You said the internal regulatory approval and the authority's own notification or authorisation are separate, and that a required notification not yet made holds Gate 11 but not Gate 10. In the application the sheet belonged to Gate 10 and was locked once Gate 10 passed, so a notification made between the two gates could never be recorded and Gate 11 could not pass.
+
+The application now lets Gate 10 settle the dossier and the internal decision, and Gate 11 enter and sign off the notification fields (a second closing signature on the sheet).
+
+**(a)** Is that right — the notification is recorded and signed off at Gate 11?
+
+**(b)** Should the free Notes column be settled at Gate 10 or at Gate 11?

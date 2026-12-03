@@ -1959,9 +1959,10 @@ const regulatoryChecklistStatus: RegisterConfig = {
   description:
     'One row per market that has no built-in dossier profile in MBc360 yet (rule E2). Regulatory may point at an approved external checklist here; Gate 10 will not pass while a non-ASEAN market on this project has no row, or has one that is incomplete. Markets covered by the ASEAN PIF checklist below do not need a row.',
   mode: 'register',
-  gate: '10',
-  // Gate 11 only READS it: the conditions a component carries must be met, and a required external notification made, before launch.
-  referenceGates: '11',
+  // Gate 10 settles the dossier and the internal decision; Gate 11 owns the authority's own notification, because that is made AFTER the internal
+  // approval and before launch (found walking a project to Gate 11: with the whole register closed at Gate 10, a required notification could never be
+  // recorded as made). The columns say which gate enters them below. [ASSUMPTION: R6-Q54]
+  gate: '10/11',
   columns: [
     // Round 5 question 20: "Allow several dossier/compliance components per market, each with a component/dossier type, version and unique ID;
     // assess all applicable components. Keep one derived market summary." So a market has one row per component (the generated ID is the
@@ -1996,7 +1997,7 @@ const regulatoryChecklistStatus: RegisterConfig = {
     { key: 'externalAuthorisation', label: 'External notification / authorisation', type: 'select', width: 220, options: [...EXTERNAL_AUTHORISATION_OPTIONS] },
     { key: 'externalEvidenceLink', label: 'External evidence link', type: 'text', width: 200, shownWhen: { column: 'externalAuthorisation', values: [EXTERNAL_NOTIFIED, EXTERNAL_AUTHORISED] } },
     { key: 'notes', label: 'Notes', type: 'textarea', width: 180 },
-  ],
+  ].map((c) => ({ ...c, gate: c.key === 'externalAuthorisation' || c.key === 'externalEvidenceLink' || c.key === 'notes' ? '11' : '10' })) as RegisterColumn[],
   drawerSections: [
     { title: 'Component', columns: ['componentId', 'market', 'dossierType', 'component', 'componentVersion', 'owner', 'checklistLink', 'otherMarketName'] },
     { title: 'Internal regulatory decision', columns: ['status', 'regulatoryApproval', 'approvalConditions', 'conditionTiming', 'conditionActionId', 'naRationale', 'naReviewer'] },
