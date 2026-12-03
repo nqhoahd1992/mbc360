@@ -84,7 +84,7 @@ import {
 import { impactHolds } from './impactAssessments';
 import { pendingPreWork } from './preWork';
 import { RELEASE_AUTHORISATION_REGISTER, marketsWithoutReleaseAuthorisation } from './releaseAuthorisation';
-import { RELEASED_LABEL_REGISTER, releasedLabelApprovalGaps } from './artworkApproval';
+import { ARTWORK_REGISTER, RELEASED_LABEL_REGISTER, marketsWithoutApprovedArtwork, releasedLabelApprovalGaps } from './artworkApproval';
 import { releasedLabelChangeGaps } from './artworkChangeLinks';
 import { ARTWORK_CHECKLIST_REGISTER, artworkChecklistGaps } from './artworkChecklist';
 import { decisionSubstitutes, noClaimsVerified, registerApplicable } from './registerApplicability';
@@ -1421,6 +1421,8 @@ export function evaluateReadinessCheck(
       return { evaluable: true, satisfied: marketsWithoutReleaseAuthorisation(project, market).length === 0 };
     case 'releasedLabelMatchesApproval':
       return { evaluable: true, satisfied: releasedLabelApprovalGaps(project, market).length === 0 };
+    case 'artworkApprovedForMarket':
+      return { evaluable: true, satisfied: marketsWithoutApprovedArtwork(project, market).length === 0 };
     case 'releasedLabelChangeLinks':
       return { evaluable: true, satisfied: releasedLabelChangeGaps(project, market, check.mode).length === 0 };
     case 'artworkChecklist':
@@ -2136,6 +2138,8 @@ function resolveCheckLink(gateId: string, check: ReadinessCheck): GateBlockerLin
       return { href: '/post-market' };
     case 'marketReleaseAuthorised':
       return { href: `/registers/reg/${RELEASE_AUTHORISATION_REGISTER}` };
+    case 'artworkApprovedForMarket':
+      return { href: `/registers/reg/${ARTWORK_REGISTER}` };
     case 'releasedLabelMatchesApproval':
     case 'releasedLabelChangeLinks':
       return { href: `/registers/reg/${RELEASED_LABEL_REGISTER}` };

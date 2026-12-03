@@ -109,10 +109,32 @@ t('an unchanged save is always fine', registerLockViolations(p2, watch, rows, ro
 t('a fixed register keeps its rows: no row lock is imposed on it', locks.rows === undefined);
 
 // A free-form register locks its rows once a closure stands.
-const free = REGISTER_CONFIGS.find((c) => c.mode === 'register' && registerClosureGateIds(c).length > 0)!;
+const free = REGISTER_CONFIGS.find((c) => c.mode === 'register' && registerClosureGateIds(c).length === 1)!;
 const p3 = make();
 sign(p3, free.key, registerClosureGateIds(free)[0], false);
-t(`a free-form register (${free.key}) cannot gain a row while a closure stands`, registerLockViolations(p3, free, [], [{ id: 'x' } as never]).length === 1);
+t(`a free-form register (${free.key}) with one closure cannot gain a row while it stands`, registerLockViolations(p3, free, [], [{ id: 'x' } as never]).length === 1);
+
+// SW-72: a free-form register closed at an earlier gate with a later closure still to come keeps its saved rows but may gain new ones — a market added
+// later (found walking a two-market project to Gate 11) needs its own artwork record, and the Gate 6 closure used to forbid that for good.
+{
+  const multi = cfg('packagingSpecsArtwork');
+  const gates = registerClosureGateIds(multi);
+  t('Packaging Specs & Artwork is closed at several gates', gates.length >= 2, gates.join(','));
+  const pm = make();
+  sign(pm, multi.key, gates[0], false);
+  const lk = registerLocks(pm, multi);
+  t('an earlier closure with a later one to come keeps the saved rows but does not freeze rows outright', lk.rows === undefined && lk.rowsKept === gates[0]);
+  const saved = [{ artworkId: 'ART-001' }, { artworkId: 'ART-002' }] as never[];
+  t('a new row may be added', registerLockViolations(pm, multi, saved, [...saved, { artworkId: '' } as never]).length === 0);
+  const lockedKey = [...lk.columns.keys()][0];
+  t('a new row may carry a value in a column the closure locks (it was never attested)', registerLockViolations(pm, multi, saved, [...saved, { artworkId: '', [lockedKey]: 'v0' } as never]).length === 0, lockedKey);
+  t('...while changing that column on a saved row is still refused', registerLockViolations(pm, multi, saved, [{ ...saved[0], [lockedKey]: 'changed' } as never, saved[1]]).length === 1);
+  t('a saved row may not be removed', registerLockViolations(pm, multi, saved, [saved[0]]).length === 1);
+  sign(pm, multi.key, gates[gates.length - 1], false);
+  const fl = registerLocks(pm, multi);
+  t('once the final closure stands the rows are frozen outright', fl.rows !== undefined && fl.rowsKept === undefined);
+  t('...and a new row is refused again', registerLockViolations(pm, multi, saved, [...saved, { artworkId: '' } as never]).length === 1);
+}
 
 // --- fully closed ----------------------------------------------------------------------------------
 const p4 = make();

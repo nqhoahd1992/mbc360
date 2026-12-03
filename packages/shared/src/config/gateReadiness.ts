@@ -406,6 +406,8 @@ export type ReadinessCheck =
   | { kind: 'marketReleaseAuthorised' }
   // Round 5 question 29: every released-label row of the market names an approved artwork record and matches it (version, file, market, formula).
   | { kind: 'releasedLabelMatchesApproval' }
+  // Round 4 question 18 (E3(a)): every active market (or the one lane asked about) has an Approved artwork record that covers it. [ASSUMPTION: R6-Q53]
+  | { kind: 'artworkApprovedForMarket' }
   // Round 5 question 38(c): every change linked from a released-label row — `stand`: it is a change that still counts; `closed`: it is Completed with its
   // final disposition. [ASSUMPTION: R6-Q45]
   | { kind: 'releasedLabelChangeLinks'; mode: 'stand' | 'closed' }
@@ -2991,7 +2993,18 @@ export const GATE_READINESS: Record<string, ReadinessRequirement[]> = {
       // on this register is sg06-pack-spec at an EARLIER gate, so this item's
       // own satisfied flag was vacuously true if viewed before Gate 06 is
       // actually passed (found 2026-07-28 — same class as the Gate 06 fix).
-      check: { kind: 'registerRowsComplete', register: 'packagingSpecsArtwork', columns: ['approval'] },
+      //
+      // Per market since 2026-12-03 (found walking a two-market project to Gate 11): the item passed for a market that had no artwork record at all, and
+      // Gate 11's released-label check then could never be met for it, because the artwork register is closed once Gate 10 has passed. E3(a) says each
+      // market carries its own artwork version, so a lane needs an Approved record that covers it. [ASSUMPTION: R6-Q53]
+      check: {
+        kind: 'allOf',
+        checks: [
+          { kind: 'registerRowsComplete', register: 'packagingSpecsArtwork', columns: ['approval'] },
+          { kind: 'artworkApprovedForMarket' },
+        ],
+      },
+      assumption: 'R6-Q53',
     },
     {
       // Round 4 question 30(c), 2026-08-29. The artwork approval record must link

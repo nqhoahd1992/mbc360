@@ -8,7 +8,7 @@ import { registerLockReason, registerLocks } from '@mbc360/shared/utils/register
 // Save. A column that only a later gate settles stays open.
 export function useRegisterFreeze(project: ProjectData | undefined, config: RegisterConfig) {
   return useMemo(() => {
-    const locks = project ? registerLocks(project, config) : { columns: new Map<string, string>(), rows: undefined };
+    const locks = project ? registerLocks(project, config) : { columns: new Map<string, string>(), rows: undefined, rowsKept: undefined };
     return {
       // The gate whose closure locks this column, or undefined while it is open.
       frozenBy: (columnKey: string) => locks.columns.get(columnKey),

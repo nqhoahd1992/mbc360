@@ -22,7 +22,7 @@ import {
   signatureColumns,
   signatureFieldKeys,
 } from '@mbc360/shared/config/registers';
-import { registerContentHashOf, registerRowContentHashOf } from './content-hash';
+import { registerContentHashOf, registerContentStillStands, registerRowContentHashOf } from './content-hash';
 import { closureKey } from '@mbc360/shared/utils/registerClosures';
 import { deriveRegisterRows } from '@mbc360/shared/utils/registerDerived';
 import { marketRegulatorySummary } from '@mbc360/shared/utils/marketDossier';
@@ -1154,7 +1154,7 @@ function annotateStaleSignatures(p: ProjectWithAll, project: ProjectData): void 
     if (!state) continue;
     const current = registerContentHashOf(project, closure.registerKey, closure.gateId);
     closure.signOffs.forEach((s, i) => {
-      if (s.signedAt && s.contentHash && current && s.contentHash !== current) state.signOffs[i].stale = true;
+      if (s.signedAt && s.contentHash && current && s.contentHash !== current && !registerContentStillStands(project, closure.registerKey, closure.gateId, s.contentHash)) state.signOffs[i].stale = true;
     });
   }
   for (const config of REGISTER_CONFIGS) {

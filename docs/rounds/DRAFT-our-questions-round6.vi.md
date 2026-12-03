@@ -1173,3 +1173,15 @@ Các bạn nói thay đổi ở danh sách công ty mở một đánh giá tác 
 
 **(a)** Đọc vậy có đúng không, hay ngay cả phân loại đầu tiên không cờ cũng phải được các dự án dùng nguyên liệu đó đánh giá?
 
+
+## Câu 53 — Gate 10 có cần artwork đã duyệt riêng cho từng thị trường không?
+
+*Vị trí trong ứng dụng:* Packaging Specs & Artwork Evidence (phê duyệt artwork) và mục "Label and artwork review" của Gate 10, theo từng thị trường.
+
+Anh/chị đã nói mỗi thị trường có artwork version riêng. Từ trước đến nay Gate 10 chỉ đòi mọi dòng artwork được duyệt, chứ không đòi mỗi thị trường có một dòng. Một dự án hai thị trường có thể qua Gate 10 khi chỉ một thị trường có artwork đã duyệt, rồi đến Gate 11, nơi nhãn phát hành của một thị trường phải nêu một bản ghi artwork đã duyệt cho thị trường đó. Lúc ấy sổ artwork đã đóng nên không thể thêm bản ghi nữa.
+
+Ứng dụng giờ đòi, ở Gate 10, ít nhất một bản ghi artwork **Approved** phủ từng thị trường (bản ghi không ghi thị trường thì phủ mọi thị trường).
+
+**(a)** Như vậy có đúng không, hay một bản ghi dùng chung nhiều thị trường chỉ đủ khi nó ghi rõ điều đó?
+
+**(b)** Khi một thị trường dùng nguyên artwork của thị trường khác, bản ghi có cần ghi rõ cho thị trường đó không?

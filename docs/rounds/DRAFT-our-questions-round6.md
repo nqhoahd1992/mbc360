@@ -1174,3 +1174,15 @@ You said a change to a company list opens an impact review on the projects that 
 
 **(a)** Is that right, or should even a first, flag-free classification be reviewed by the projects that use the material?
 
+
+## Question 53 — Does each market need its own approved artwork at Gate 10?
+
+*Where in the application:* Packaging Specs & Artwork Evidence (the artwork approval) and the "Label and artwork review" item of Gate 10, per market.
+
+You said each market carries its own applicable artwork version. Until now Gate 10 only asked that every artwork row be approved, not that every market had one. A project with two markets could pass Gate 10 with approved artwork for one market only, and then reach Gate 11, where a market's released label must name an approved artwork record for that market. By then the artwork sheet is closed, so the record could no longer be added.
+
+The application now asks, at Gate 10, for at least one **Approved** artwork record that covers each market (a record with no market stated covers every market).
+
+**(a)** Is that right, or is one approved record shared by several markets enough only when it says so?
+
+**(b)** When a market uses another market's artwork unchanged, should the record say so for that market?

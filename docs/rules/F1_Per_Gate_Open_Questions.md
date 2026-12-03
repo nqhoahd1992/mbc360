@@ -3146,3 +3146,13 @@ Bản gửi đi: [`../rounds/DRAFT-our-questions-round6.md`](../rounds/DRAFT-our
 
 **Nếu trả lời khác:** bỏ điều kiện `firstWithoutFlags` và `needsSignal` [ASSUMPTION: R6-Q52].
 
+
+#### R6-Q53 · Gate 10 cần artwork đã duyệt cho TỪNG thị trường (Vòng 4 câu 18 / E3(a)) 🟡
+
+**Lộ ra 03/12/2026, khi đi thử Gate 11 bằng giao diện với dự án hai thị trường.** Mục "Label and artwork review" (`sg10-artwork`) chỉ đòi mọi dòng của sổ Packaging Specs & Artwork Evidence được duyệt, không đòi mỗi thị trường có một bản ghi artwork. Dự án Vietnam + Australia qua Gate 10 với hai bản ghi chỉ cho Vietnam; sang Gate 11, mục "Approved artwork version" của Australia cần một bản ghi artwork đã duyệt cho Australia, mà sổ đã đóng lúc Gate 10 passed nên nút thêm dòng bị khoá — kẹt, chỉ Backtrack Gate 10 mới gỡ được.
+
+**Cách đọc của ta (chủ dự án chốt 03/12/2026):** E3(a) của SME nói mỗi thị trường có artwork version riêng, nên lane Gate 10 của một thị trường cần ít nhất một bản ghi artwork Approved phủ thị trường đó (cột Market để trống = mọi thị trường). Mục `sg10-artwork` thêm check `artworkApprovedForMarket` và nằm trong danh sách chấm theo lane. Một dự án đã passed Gate 10 mà thiếu bản ghi cho một thị trường sẽ không còn tính là passed (đúng như mọi mục mới thêm).
+
+**Câu hỏi:** (a) mỗi thị trường cần một bản ghi artwork đã duyệt ở Gate 10, hay một bản ghi dùng chung cho nhiều thị trường là đủ (cột Market trống)? (b) nếu thị trường dùng nguyên artwork của thị trường khác, có cần ghi rõ điều đó không.
+
+**Nếu trả lời khác:** `marketsWithoutApprovedArtwork` (`utils/artworkApproval.ts`), mục `sg10-artwork` (`config/gateReadiness.ts`) [ASSUMPTION: R6-Q53].

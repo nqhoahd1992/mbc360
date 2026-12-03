@@ -9,6 +9,7 @@
 // artwork file, covering the market, same formula version; the claim revisions an approval stood on are stamped by the server when it is given and the
 // approval is stale if a claim has moved on since; "released to market" and its date are never read before Gate 12.
 import type { ProjectData, RegisterRow } from '../types';
+import { activeMarkets } from './postLaunch';
 
 export const ARTWORK_REGISTER = 'packagingSpecsArtwork';
 export const RELEASED_LABEL_REGISTER = 'releasedLabelRegister';
@@ -55,6 +56,17 @@ export function artworkClaimRevisionDrift(artworkRows: RegisterRow[], claimRows:
     }
   }
   return out;
+}
+
+// Round 4 question 18 / E3(a): each market carries its own applicable artwork version, so Gate 10 needs an APPROVED artwork record that covers the market
+// (a blank Market means every market). Without it the released-label check at Gate 11 can never be met for that market, and by then the artwork register is
+// closed, so the gap has to be found at Gate 10. With a market it names that market when it has none; without one, every active market is checked.
+// [ASSUMPTION: R6-Q53]
+export function marketsWithoutApprovedArtwork(project: ProjectData, market?: string): string[] {
+  const approved = (project.registers[ARTWORK_REGISTER] ?? []).filter((r) => text(r.approval) === 'Approved');
+  const covers = (m: string) => approved.some((r) => { const named = ids(r.market); return named.length === 0 || named.includes(m); });
+  const wanted = market ? [market] : activeMarkets(project);
+  return wanted.filter((m) => !covers(m));
 }
 
 // What stands between a Released Label Control row and the approved artwork record it releases; empty = the proposed release matches the approval.

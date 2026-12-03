@@ -1,7 +1,7 @@
 // Round 5 question 29: the approved artwork record (Packaging Specs & Artwork Evidence) and the release history (Released Label Control), and what Gate 11
 // confirms between them. Pure functions on the real rule code. Run: npm run verify:artwork-approval
 import { createEmptyProject } from '../../../apps/web/src/store/factory';
-import { artworkClaimRevisionDrift, releasedLabelApprovalGaps, stampArtworkClaimRevisions } from '../src/utils/artworkApproval';
+import { artworkClaimRevisionDrift, marketsWithoutApprovedArtwork, releasedLabelApprovalGaps, stampArtworkClaimRevisions } from '../src/utils/artworkApproval';
 import { artworkClaimBlockers } from '../src/utils/claimEvidence';
 import { gateBlockers } from '../src/utils/gateProgress';
 import type { ProjectData, RegisterRow } from '../src/types';
@@ -64,6 +64,18 @@ t('whether the label was already released, and when, is not read at Gate 11', !g
   const unticked = stampArtworkClaimRevisions(project([], []), [], [none({ noProductClaim: false, noProductClaimConfirmedBy: 'Anna' })]);
   t('unticking withdraws the confirmation, so ticking again asks again', unticked[0].noProductClaimConfirmedBy === '');
   t('a ticked row keeps its confirmation', stampArtworkClaimRevisions(project([], []), [], [none({ noProductClaim: true, noProductClaimConfirmedBy: 'Anna' })])[0].noProductClaimConfirmedBy === 'Anna');
+}
+
+// R6-Q53: Gate 10 needs an Approved artwork record that covers each market, so a market cannot reach Gate 11 with nothing to release.
+{
+  const two = (artwork: RegisterRow[]) => { const p = project(artwork, []); p.identity.markets = ['Vietnam', 'Australia']; return p; };
+  const gate10 = (p: ProjectData, market?: string) => gateBlockers(p, 'SG10', 'Proceed with Conditions', market).some((b) => b.id === 'sg10-artwork');
+  t('an approved record with no market stated covers every market', marketsWithoutApprovedArtwork(two([art()])).length === 0);
+  t('a record approved for Vietnam only leaves Australia uncovered', marketsWithoutApprovedArtwork(two([art({ market: 'Vietnam' })])).join() === 'Australia');
+  t('a record that is not Approved covers nothing', marketsWithoutApprovedArtwork(two([art({ approval: 'Needs Review' })])).length === 2);
+  t('asked about one lane, only that market is judged', marketsWithoutApprovedArtwork(two([art({ market: 'Vietnam' })]), 'Vietnam').length === 0 && marketsWithoutApprovedArtwork(two([art({ market: 'Vietnam' })]), 'Australia').length === 1);
+  t('a market named among several is covered', marketsWithoutApprovedArtwork(two([art({ market: 'Vietnam, Australia' })])).length === 0);
+  t('Gate 10 holds the lane with no artwork of its own and not the one that has it', gate10(two([art({ market: 'Vietnam' })]), 'Australia') && !gate10(two([art({ market: 'Vietnam' })]), 'Vietnam'));
 }
 
 console.log(bad === 0 ? '\nall passed' : `\n${bad} FAILED`);

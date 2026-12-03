@@ -679,6 +679,8 @@ function sourcesOf(check: ReadinessCheck): EvidenceSource[] {
     case 'releasedLabelChangeLinks':
     case 'releasedLabelMatchesApproval':
       return [registerSource('releasedLabelRegister'), registerSource('packagingSpecsArtwork')];
+    case 'artworkApprovedForMarket':
+      return [registerSource('packagingSpecsArtwork')];
     case 'noUnresolvedDeviation':
     case 'deviationsReviewed':
     case 'noCriticalDeviation':

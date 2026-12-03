@@ -172,22 +172,38 @@ export function registerApprovalRequirement(config: RegisterConfig): RegisterApp
 export interface RegisterLocks {
   // Column key -> the gate whose standing closure locks it (the earliest).
   columns: Map<string, string>;
-  // The earliest gate whose standing closure keeps rows from being added or removed (free-form registers only).
+  // The earliest gate whose standing closure keeps rows from being added or removed (free-form registers only). Set only when that closure is the
+  // register's LAST one: nothing later is left to enter, so the rows are final.
   rows?: string;
+  // A free-form register closed at an earlier gate that still has a later closure to come: its rows can be ADDED (the later gate has more to record, for
+  // example a market's own artwork record) but a row that was there when the earlier closure was signed cannot be removed. The gate of that earlier closure.
+  // SW-72.
+  rowsKept?: string;
 }
 
 export function registerLocks(project: ProjectData, config: RegisterConfig): RegisterLocks {
   const columns = new Map<string, string>();
   let rows: string | undefined;
+  let rowsKept: string | undefined;
   // A member is locked by its anchor's signature; its own closure never exists.
   const anchor = config.closedWith ? REGISTER_CONFIGS.find((c) => c.key === config.closedWith) : undefined;
   const signedOn = anchor ?? config;
-  for (const gate of registerClosureGateIds(signedOn)) {
+  const closureGates = registerClosureGateIds(signedOn);
+  const lastClosureGate = closureGates[closureGates.length - 1];
+  for (const gate of closureGates) {
     if (!hasStandingClosureSignature(closureStateAt(project, signedOn.key, gate))) continue;
     for (const key of closureColumns(config, gate)) if (!columns.has(key)) columns.set(key, gate);
-    if (config.mode === 'register' && rows === undefined) rows = gate;
+    if (config.mode === 'register') {
+      if (gate === lastClosureGate) rows ??= gate;
+      else rowsKept ??= gate;
+    }
   }
-  return { columns, rows };
+  // Once the final closure stands the rows are fully frozen, whatever an earlier one allowed.
+  return { columns, rows, rowsKept: rows ? undefined : rowsKept };
+}
+
+export function registerRowsKeptReason(gateId: string): string {
+  return `A row that was there when this register was closed for ${gateId} cannot be removed (a later gate may still add rows). Withdraw the signature (with a reason), or Backtrack, to remove it.`;
 }
 
 export function registerLockReason(gateId: string): string {
@@ -205,8 +221,9 @@ export function registerLockViolations(
   incoming: RegisterRow[],
 ): string[] {
   const locks = registerLocks(project, config);
-  if (locks.columns.size === 0 && !locks.rows) return [];
+  if (locks.columns.size === 0 && !locks.rows && !locks.rowsKept) return [];
   const problems: string[] = [];
+  if (locks.rowsKept && incoming.length < committed.length) problems.push(`Rows cannot be removed: ${registerRowsKeptReason(locks.rowsKept)}`);
   if (locks.rows && incoming.length !== committed.length) {
     problems.push(`Rows cannot be ${incoming.length > committed.length ? 'added' : 'removed'}: ${registerLockReason(locks.rows)}`);
   }

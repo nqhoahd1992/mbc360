@@ -56,7 +56,7 @@ import {
 import RowRefSelect from './RowRefSelect';
 import RegisterSignatureCell from './RegisterSignatureCell';
 import { columnOwnerGateIds, spansSeveralGates } from '@mbc360/shared/utils/registerColumnGates';
-import { registerLockReason, registerLocks } from '@mbc360/shared/utils/registerClosures';
+import { registerLockReason, registerLocks, registerRowsKeptReason } from '@mbc360/shared/utils/registerClosures';
 import { useAppStore } from '../store/useAppStore';
 import { useRegisterAccess } from '../hooks/useRegisterAccess';
 import '../styles/concept.css';
@@ -235,7 +235,7 @@ export default function DynamicTable({
   const project = useAppStore((s) => s.projects.find((p) => p.identity.id === projectId));
   // SW-36: the locks are the consequence of closing signatures standing on this register — never of a gate passing by itself.
   const locks = useMemo(
-    () => (project ? registerLocks(project, config) : { columns: new Map<string, string>(), rows: undefined }),
+    () => (project ? registerLocks(project, config) : { columns: new Map<string, string>(), rows: undefined, rowsKept: undefined }),
     [project, config],
   );
   const frozenBy = (columnKey: string) => locks.columns.get(columnKey);
@@ -253,6 +253,8 @@ export default function DynamicTable({
     (config.neverRemoveRows && idColumn && rows.some((r) => text(r[idColumn.key]) !== '' && text(r[idColumn.key]) === text(row[idColumn.key])) ? config.neverRemoveRows : undefined) ??
     viewReason ??
     removeBlockedReason?.(row) ??
+    // SW-72: closed at an earlier gate with a later closure still to come — rows may be added, but a saved row stays (a row not saved yet has no id).
+    (locks.rowsKept && (!idColumn || text(row[idColumn.key]) !== '') ? registerRowsKeptReason(locks.rowsKept) : undefined) ??
     (rowsFrozen ? rowsFrozenReason(rowsFrozen) : access.canChangeRows ? undefined : access.reason);
   const [openIndex, setOpenRaw] = useState<number | null>(null);
   // The row "Add row" just created, until the drawer moves off it. Closing the
@@ -386,7 +388,8 @@ export default function DynamicTable({
     // Before the custom renderer on purpose: a register with its own cell editors
     // (Supplier & RM Evidence, Published Info) falls back to the generic read-only cell
     // when told `readOnly`, so a frozen cell is reported to it the same way.
-    const frozenGate = readOnly ? undefined : frozenBy(column.key);
+    // SW-72: a row that has not been saved yet was never part of what a closing signature attested, so none of its columns is locked by one.
+    const frozenGate = readOnly || index >= rows.length ? undefined : frozenBy(column.key);
     const custom = renderCell?.(column, row, index, {
       patch: (key, v) => patch(index, key, v),
       patchRow: (values) => update((prev) => patchArray(prev, index, values)),
