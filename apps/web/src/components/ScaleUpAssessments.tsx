@@ -304,7 +304,11 @@ export default function ScaleUpAssessments({ project }: { project: ProjectData }
                             <span key={r.field} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                               <b>{r.label}</b>
                               {by ? (
-                                <span className="c-tag c-tag-ok">Confirmed by {by}</span>
+                                (project.scaleUpAssessments ?? []).find((x) => x.id === e.id)?.[r.field]?.trim() === by ? (
+                                  <span className="c-tag c-tag-ok">Confirmed by {by}</span>
+                                ) : (
+                                  <span className="c-tag c-tag-warn">Confirmed by {by} — press Save to record it</span>
+                                )
                               ) : (
                                 <Button
                                   size="small"

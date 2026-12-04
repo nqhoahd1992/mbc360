@@ -1966,7 +1966,7 @@ const regulatoryChecklistStatus: RegisterConfig = {
   title: 'Regulatory Checklist Status (per market)',
   sheetName: 'PIF_Checklist_ASEAN',
   description:
-    'One row per market that has no built-in dossier profile in MBc360 yet (rule E2). Regulatory may point at an approved external checklist here; Gate 10 will not pass while a non-ASEAN market on this project has no row, or has one that is incomplete. Markets covered by the ASEAN PIF checklist below do not need a row. The authority\'s own notification or authorisation is recorded here at Gate 11, after the internal decision; one that is required and not yet made holds Gate 11.',
+    'One row per dossier component of each market the project is pursued in, ASEAN markets included (rules E2 and R5 question 20). Regulatory may point at an approved external checklist here; Gate 10 will not pass while such a market has no row, or has a row that is incomplete. The ASEAN PIF checklist is shared evidence and does not replace a market\'s own rows. The authority\'s own notification or authorisation is recorded here at Gate 11, after the internal decision; one that is required and not yet made holds Gate 11.',
   mode: 'register',
   listColumns: ['market', 'externalAuthorisation', 'regulatoryApproval'],
   // Gate 10 settles the dossier and the internal decision; Gate 11 owns the authority's own notification, because that is made AFTER the internal

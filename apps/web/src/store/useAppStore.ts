@@ -775,9 +775,13 @@ export const useAppStore = create<AppState>()(
           for (const r of records) {
             if (r.projectId && byProject.has(r.projectId)) byProject.get(r.projectId)!.push(r);
           }
+          // Only a project whose own records differ is written: saving one change must not rewrite every other project's list
+          // (a stale version on an unrelated project would otherwise refuse the save).
+          const was = get().changes;
+          const changed = [...byProject].filter(([pid, rows]) => JSON.stringify(rows) !== JSON.stringify(was.filter((c) => c.projectId === pid)));
           set({ changes: records });
           return Promise.all(
-            [...byProject].map(([pid, rows]) =>
+            changed.map(([pid, rows]) =>
               tryWriteSection(pid, (v) => projectsApi.setChanges(pid, rows, v)),
             ),
           ).then((results) => results.every(Boolean));

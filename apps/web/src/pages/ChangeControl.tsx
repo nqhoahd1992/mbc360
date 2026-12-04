@@ -190,12 +190,15 @@ export default function ChangeControl() {
     };
     // Closes only once the server has the record; a refused write keeps the drawer open with the input.
     setCreating(true);
+    const knownIds = new Set(allChanges.map((c) => c.changeId));
     try {
       if (!(await addChange(record))) return;
     } finally {
       setCreating(false);
     }
-    message.success(`Change ${record.changeId} opened`);
+    // The server may have numbered the record differently (a change id is unique across all projects), so say the number it holds now.
+    const saved = useAppStore.getState().changes.find((c) => c.projectId === record.projectId && !knownIds.has(c.changeId));
+    message.success(`Change ${saved?.changeId ?? record.changeId} opened`);
     setOpen(false);
     form.resetFields();
   };
