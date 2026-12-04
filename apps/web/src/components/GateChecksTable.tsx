@@ -169,11 +169,11 @@ export default function GateChecksTable({
                   style={{ width: '100%' }}
                   value={r.date ? dayjs(r.date) : null}
                   disabled={locked}
-                  onChange={(d) => patch(i, { date: d ? d.format('YYYY-MM-DD') : undefined })}
+                  onChange={(d) => patchShown(i, { date: d ? d.format('YYYY-MM-DD') : undefined })}
                 />
               </RecordField>
               <RecordField label="Initials">
-                <Input value={r.initials} disabled={locked || !r.done} onChange={(e) => patch(i, { initials: e.target.value })} />
+                <Input value={r.initials} disabled={locked || !r.done} onChange={(e) => patchShown(i, { initials: e.target.value })} />
               </RecordField>
               <RecordField label="Evidence / reference" wide>
                 <Input
@@ -181,14 +181,14 @@ export default function GateChecksTable({
                   value={r.evidenceRef}
                   disabled={locked || !r.done}
                   placeholder={r.done ? 'Link or reference' : 'Tick Done to record evidence'}
-                  onChange={(e) => patch(i, { evidenceRef: e.target.value })}
+                  onChange={(e) => patchShown(i, { evidenceRef: e.target.value })}
                 />
               </RecordField>
               <RecordField label="Method ref" wide>
-                <Input value={r.methodRef} disabled={locked || !r.done} onChange={(e) => patch(i, { methodRef: e.target.value })} />
+                <Input value={r.methodRef} disabled={locked || !r.done} onChange={(e) => patchShown(i, { methodRef: e.target.value })} />
               </RecordField>
               <RecordField label="Notes / action" wide>
-                <Input.TextArea autoSize={{ minRows: 2 }} value={r.notes} disabled={locked} onChange={(e) => patch(i, { notes: e.target.value })} />
+                <Input.TextArea autoSize={{ minRows: 2 }} value={r.notes} disabled={locked} onChange={(e) => patchShown(i, { notes: e.target.value })} />
               </RecordField>
             </div>
           </section>

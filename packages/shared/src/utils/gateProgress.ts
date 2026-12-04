@@ -930,11 +930,14 @@ export function gateSignOffStaleChanges(
 // whose evidence has since changed (a stale one) holds nothing, exactly as the server's
 // `assertSignedContentUnchanged` reads it. The UI uses this to show the gate's own evidence as read-only,
 // so a person is not offered an edit the server will refuse with a 403.
-export function isGateSignedStanding(project: ProjectData, gateId: string): boolean {
+// With `market`, only that market's lane counts: a row that belongs to one market of a per-market gate (Gates 10-12) is signed only by
+// that market's lane, so another market's signature does not freeze it (the server already judges this per lane).
+export function isGateSignedStanding(project: ProjectData, gateId: string, market?: string): boolean {
   return project.gateSignOffs.some(
     (s) =>
       s.gateId === gateId &&
       !!s.signedAt &&
+      (!market || (s.market ?? undefined) === market) &&
       // An older formula version's per-market lanes do not hold the current gate.
       (!s.market || s.formulaVersion === project.formulaVersion) &&
       gateSignOffStaleChanges(project, gateId, s.market, s.role).length === 0,

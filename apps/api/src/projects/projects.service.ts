@@ -7278,6 +7278,22 @@ export class ProjectsService {
       }
       // A change id is the record's reference everywhere and is unique across ALL projects: refuse a repeat with a
       // message instead of letting the database answer 500 (SW-55).
+      // A brand-new record is numbered by the browser from this project's own list, so the first change of a second project asks for CHG-001 again.
+      // The number is only a label until it is saved: give such a record the next number nobody holds, so a project is never stuck unable to
+      // open a change because another project got there first.
+      {
+        const known = new Set(project.changes.map((c) => c.changeId));
+        const fresh = records.filter((c) => !known.has(c.changeId));
+        if (fresh.length > 0) {
+          const taken = new Set((await tx.changeRecord.findMany({ where: { changeId: { startsWith: 'CHG-' } }, select: { changeId: true } })).map((c) => c.changeId));
+          for (const c of records) taken.add(c.changeId);
+          let top = 0;
+          for (const t of taken) top = Math.max(top, Number(/^CHG-(\d+)$/.exec(t)?.[1] ?? 0));
+          const clash = await tx.changeRecord.findMany({ where: { changeId: { in: fresh.map((c) => c.changeId) }, OR: [{ projectId: null }, { projectId: { not: id } }] }, select: { changeId: true } });
+          const clashing = new Set(clash.map((c) => c.changeId));
+          for (const c of fresh) if (clashing.has(c.changeId)) c.changeId = `CHG-${String(++top).padStart(3, '0')}`;
+        }
+      }
       const seenIds = new Set<string>();
       for (const c of records) {
         if (seenIds.has(c.changeId)) throw new BadRequestException(`${c.changeId}: this change id appears twice in the list`);

@@ -296,7 +296,11 @@ export default function PhasePage() {
   // server enforces. A section is owned by its LAST gate (as the snapshot reads it); a row by its own gate number.
   const signedGates = new Set(GATES.filter((g) => isGateSignedStanding(project, g.id)).map((g) => g.id));
   const gateOfNumber = (n: string | undefined) => GATES.find((g) => g.number === n)?.id;
-  const rowSigned = (n: string | undefined) => signedGates.has(gateOfNumber(n) ?? '');
+  const rowSigned = (n: string | undefined, rowMarket?: string) => {
+    const id = gateOfNumber(n) ?? '';
+    // A row that belongs to one market of a per-market gate is frozen only by that market's own lane.
+    return rowMarket ? isGateSignedStanding(project, id, rowMarket) : signedGates.has(id);
+  };
   const sectionSigned = (ref: string | undefined) => {
     const ids = gateRefGateIds(ref);
     return signedGates.has(ids.length ? ids[ids.length - 1] : (gateOfNumber(ref) ?? ''));
@@ -682,7 +686,7 @@ export default function PhasePage() {
                 title="Key Gate Checks — all gates"
                 checks={keyChecks}
                 currentGateNumber={currentGateNum}
-                isRowLocked={(check) => isGateRefLocked(project, check.gate) || rowSigned(check.gate)}
+                isRowLocked={(check) => isGateRefLocked(project, check.gate) || rowSigned(check.gate, check.market)}
                 market={market}
                 exemptionOf={(check) => gateCheckExemption(project, check.gate, check.check)}
               />
@@ -853,7 +857,7 @@ export default function PhasePage() {
                   showGate={false}
                   checks={keyChecks}
                   currentGateNumber={currentGateNum}
-                  isRowLocked={(check) => isGateRefLocked(project, check.gate) || rowSigned(check.gate)}
+                  isRowLocked={(check) => isGateRefLocked(project, check.gate) || rowSigned(check.gate, check.market)}
                 market={market}
                   exemptionOf={(check) => gateCheckExemption(project, check.gate, check.check)}
                 />
