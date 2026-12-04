@@ -823,7 +823,10 @@ export const POST_MARKET_FINDING_CATEGORIES = [
   'Regulator request',
   'Substantiated claim challenge',
   'Performance or packaging concern',
+  // Not one of the SME's six: a review that found nothing still has to record one entry (answered No), and none of the six describes "nothing". [ASSUMPTION: R6-Q57]
+  'No finding — the review found nothing',
 ] as const;
+export const POST_MARKET_NO_FINDING = 'No finding — the review found nothing';
 export const HUMAN_STUDY_PLANNED_OPTIONS = ['Yes', 'No', 'Undecided'] as const;
 // Round 5 question 1(d): "Maternal/infant exclusions must consider intended and reasonably foreseeable contact, not only marketing
 // ticks." The answer to "is contact with this group reasonably foreseeable?", given by a person; blank and Pending are both "not yet

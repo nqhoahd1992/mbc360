@@ -1215,3 +1215,15 @@ Quyết định claim-use được ghi ở Gate 3 và 10, và sổ chỉ đọc 
 **(a)** Các kiểm tra anh/chị giao cho Regulatory (tuân thủ ở Gate 10, các tag chiết xuất độc quyền) nằm trên một sổ mà các ô quan trọng chỉ người được giao sổ (ở đây là Packaging) mới sửa được, nên người của Regulatory không ghi được trạng thái. Ứng dụng giờ cho người giữ vai Regulatory ghi bằng chứng, trạng thái và lý do "không áp dụng" của bất kỳ kiểm tra nào trên sổ này. Như vậy có đúng không, hay chỉ trên các kiểm tra Regulatory sở hữu?
 
 **(b)** Artwork đã duyệt ghi revision của từng claim nó mang. Một claim chưa bao giờ đặt revision từng hiện "r?". Ứng dụng giờ coi đó là revision 1. Revision đầu của một claim là 1, hay luôn phải đặt tường minh?
+
+## Câu 57 — Một lần review không thấy gì: bản ghi mang nhóm nguồn nào?
+
+*Ở đâu trong ứng dụng:* Gate 12, "Change Control required for the post-market finding?".
+
+Anh/chị nói khi một review không thấy finding nào thì ghi một mục, trả lời No, kèm người review, ngày và lý do. Nhưng mục nào cũng phải có nhóm nguồn trong sáu nhóm của anh/chị, và không nhóm nào nói "không có gì", nên người ghi buộc chọn một nhóm không đúng (ví dụ "Individual complaint or adverse event").
+
+Ứng dụng hiện thêm lựa chọn thứ bảy "No finding — the review found nothing", chỉ trả lời được No. Sáu nhóm của anh/chị giữ nguyên.
+
+**(a)** Review không thấy gì có nên ghi như vậy không, hay anh/chị muốn để trống nhóm?
+
+**(b)** Khi một review chung nhiều thị trường không thấy gì, một mục nêu tên tất cả các thị trường có đủ không? (Hiện ứng dụng đòi một mục cho mỗi thị trường.)

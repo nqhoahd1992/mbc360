@@ -1216,3 +1216,15 @@ The claim-use decisions are recorded at Gates 3 and 10, and the sheet is read-on
 **(a)** The checks you gave to Regulatory (compliance at Gate 10, the proprietary-extract tags) sit on a sheet whose important cells can be changed only by the people assigned to the sheet (here Packaging), so the Regulatory person could not record a status. The application now lets the Regulatory person record the evidence, status and not-applicable reason on any check of this sheet. Is that right, or only on the checks Regulatory owns?
 
 **(b)** An approved artwork records the revision of each claim it carries. A claim whose revision was never set read "r?". The application now treats it as revision 1. Is a claim's first revision 1, or must it always be set explicitly?
+
+## Question 57 — A review that found nothing: which source category does the record carry?
+
+*Where in the application:* Gate 12, "Change Control required for the post-market finding?".
+
+You said that when a review finds nothing, one entry is recorded, answered No, with the reviewer, the date and the reason. Every entry must also carry a source category from your six, and none of them says "nothing", so the person recording it had to pick one that was untrue (for example "Individual complaint or adverse event").
+
+The application now offers a seventh choice, "No finding — the review found nothing", which can only be answered No. Your six are unchanged.
+
+**(a)** Is that how a review with no finding should be recorded, or would you rather the category be left blank?
+
+**(b)** When one review covers several markets and finds nothing, is one entry naming all of them enough? (The application currently asks for an entry for each market.)

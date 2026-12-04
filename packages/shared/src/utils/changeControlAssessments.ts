@@ -19,7 +19,7 @@
 // ONE function decides what is wrong with an entry, read by the Gate 12 block (to show it and to disable Save) and by the API
 // (to refuse it), so the two can never disagree.
 import type { ChangeControlAssessment } from '../types';
-import { CHANGE_CONTROL_REQUIRED_OPTIONS, POST_MARKET_FINDING_CATEGORIES, RISK_LEVELS } from '../types';
+import { CHANGE_CONTROL_REQUIRED_OPTIONS, POST_MARKET_FINDING_CATEGORIES, POST_MARKET_NO_FINDING, RISK_LEVELS } from '../types';
 
 const text = (v: string | undefined) => (v ?? '').trim();
 
@@ -61,6 +61,9 @@ export function changeControlAssessmentProblems(
     if (!text(e.category)) problems.push(`${n}: Source / category is required`);
     else if (!(POST_MARKET_FINDING_CATEGORIES as readonly string[]).includes(text(e.category))) {
       problems.push(`${n}: "${text(e.category)}" is not one of the finding categories`);
+    } else if (text(e.category) === POST_MARKET_NO_FINDING && answer !== 'No') {
+      // [ASSUMPTION: R6-Q57] "No finding" records that nothing needed a change control, so it can only be answered No.
+      problems.push(`${n}: "${POST_MARKET_NO_FINDING}" can only be answered No`);
     }
     if (text(e.severity) && !(RISK_LEVELS as readonly string[]).includes(text(e.severity))) {
       problems.push(`${n}: "${text(e.severity)}" is not one of ${RISK_LEVELS.join(' / ')}`);

@@ -3186,3 +3186,13 @@ Bản gửi đi: [`../rounds/DRAFT-our-questions-round6.md`](../rounds/DRAFT-our
 **Câu hỏi:** (a) có đúng không, hay chỉ các dòng Regulatory sở hữu mới do Regulatory ghi; (b) revision đầu tiên của một claim là 1 hay phải được đặt tường minh.
 
 **Nếu trả lời khác:** `accountableFunctions` trên bốn cột của `artworkLabelReviewChecklist` (`config/registers.ts`); `stampOf` (`utils/artworkApproval.ts`) [ASSUMPTION: R6-Q56].
+
+#### R6-Q57 · Một lần review không thấy finding nào vẫn phải chọn nhóm nguồn (Vòng 5 câu 2) 🟡
+
+**Lộ ra 04/12/2026, khi đi thử Gate 12 bằng giao diện.** SME nói một review không có finding thì ghi MỘT mục trả lời No, kèm người review, ngày và lý do. Nhưng mục nào cũng bắt buộc chọn "Source / category" trong sáu nhóm của SME, và không nhóm nào nói "không có gì" — người ghi buộc chọn một nhóm sai nghĩa (ví dụ "Individual complaint or adverse event") cho một review không thấy khiếu nại nào.
+
+**Cách đọc của ta (chủ dự án đồng ý 04/12/2026):** thêm một lựa chọn thứ bảy "No finding — the review found nothing", chỉ hợp lệ khi câu trả lời là No; sáu nhóm của SME giữ nguyên.
+
+**Câu hỏi:** (a) một review không thấy gì có ghi bằng lựa chọn "không có finding" như vậy, hay SME muốn cách khác (ví dụ để trống nhóm); (b) có cần một mục cho từng thị trường khi review chung nhiều thị trường không thấy gì, hay một mục nêu nhiều thị trường là đủ (hiện app đòi mục riêng cho mỗi thị trường).
+
+**Nếu trả lời khác:** `POST_MARKET_FINDING_CATEGORIES` / `POST_MARKET_NO_FINDING` (`types/index.ts`), `changeControlAssessmentProblems` (`utils/changeControlAssessments.ts`) [ASSUMPTION: R6-Q57].
