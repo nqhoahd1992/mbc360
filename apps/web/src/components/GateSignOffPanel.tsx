@@ -45,6 +45,7 @@ import { blockedPeopleFor, gateNeedsThreeDistinctSigners, type SignerSlots } fro
 import { useAppStore } from '../store/useAppStore';
 import { useAllowSameSigner } from '../hooks/useAllowSameSigner';
 import { EMPTY_GRANTS, hasCapability } from '../utils/permissions';
+import { OWNER_NOMINATES, canNominateGateSigner, gateOwnerName } from '@mbc360/shared/utils/projectAuthority';
 import { useSession } from '../auth/useSession';
 import { usePickerUsers } from '../hooks/useUserOptions';
 import { getMySignature, getMyTotpStatus } from '../api/accountApi';
@@ -147,6 +148,10 @@ export default function GateSignOffPanel({
       .reverse();
   const anySigned = project.gateSignOffs.some((s) => s.gateId === gateId && !!s.signedAt);
   const isLead = project.identity.projectLead === session.user?.displayName;
+  // Who nominates which signature: the gate's Owner nominates Prepared and Reviewed, the Lead (or an administrator) any of the three.
+  const actor = { displayName: session.user?.displayName ?? '', isAdmin: session.isAdmin };
+  const mayNominate = (role: GateSignOffRole) => !archived && canNominateGateSigner(project, gateId, role, actor);
+  const ownerName = gateOwnerName(project, gateId);
   const critical = CRITICAL_GATES.includes(gateId);
   const independent = INDEPENDENT_FUNCTION_BY_GATE[gateId];
 
@@ -171,7 +176,11 @@ export default function GateSignOffPanel({
       return "Signing opens once the Phase Gate Flow is saved as complete and nothing else is blocking this gate — see the readiness list.";
     }
     const row = findGateSignOff(project, gateId, market, role);
-    if (!row?.assignedToUserId) return "No signer nominated yet — the project's Lead nominates one";
+    if (!row?.assignedToUserId) {
+      return OWNER_NOMINATES.includes(role)
+        ? "No signer nominated yet — the gate's Owner (or the project's Lead) nominates one"
+        : "No signer nominated yet — the project's Lead nominates one";
+    }
     if (row.assignedToUserId !== session.user?.id) return `Nominated to ${row.assignedToName ?? 'somebody else'}`;
     const previous = previousGateSignOffRole(role);
     if (previous && !findGateSignOff(project, gateId, market, previous)?.signedAt) {
@@ -423,6 +432,14 @@ export default function GateSignOffPanel({
             {/* Question 29(4): the reviewer must differ from the preparer. Shown
                 in the picker rather than only when the nominee reaches the
                 authenticator prompt — the server refuses it at nomination too. */}
+            {/* Who picks whom: said once, where the pickers are, so a person who cannot nominate a row knows who can. */}
+            {(isLead || session.isAdmin || ownerName) && (
+              <p className="gso-muted" style={{ margin: '0 0 8px', padding: '8px 20px 0' }}>
+                {ownerName
+                  ? `Gate Owner ${ownerName} nominates "Prepared by" and "Reviewed by"; the project Lead nominates "Approved by"${critical ? ' and names the independent-function representative' : ''}. The Lead can nominate any of them.`
+                  : 'Until the gate has an Owner (Phase Gate Flow), the project Lead nominates all three signers.'}
+              </p>
+            )}
             {rows.map((r, i) => {
               // Round 5 question 23(a): who may not take this slot because they already hold another one on this gate.
               const heldBy: SignerSlots = {};
@@ -436,9 +453,13 @@ export default function GateSignOffPanel({
               const isTurn = !r.signedAt && rows.slice(0, i).every((p) => p.signedAt);
               const mine = r.assignedToUserId === session.user?.id;
               const waitText = !r.assignedToUserId
-                ? isLead && !archived
+                ? mayNominate(r.role)
                   ? null
-                  : 'Waiting for the project Lead to nominate a signer'
+                  : OWNER_NOMINATES.includes(r.role)
+                    ? ownerName
+                      ? `Waiting for the gate's Owner (${ownerName}) or the project Lead to nominate a signer`
+                      : 'Waiting for the project Lead to nominate a signer — the gate has no Owner saved yet'
+                    : 'Waiting for the project Lead to nominate a signer'
                 : isTurn && mine
                   ? why
                   : r.assignedToUserId !== session.user?.id && isTurn
@@ -469,7 +490,7 @@ export default function GateSignOffPanel({
                         </>
                       ) : critical && (r.role === 'Reviewed by' || r.role === 'Approved by') && representativeMissingReason(project, gateId, market) ? (
                         <span className="gso-muted">Name the function representative first</span>
-                      ) : isLead && !archived ? (
+                      ) : mayNominate(r.role) ? (
                         <Select
                           allowClear
                           showSearch

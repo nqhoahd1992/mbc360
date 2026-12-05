@@ -17,6 +17,7 @@ import './ProductFeedback.css';
 
 import FormDrawer from '../components/FormDrawer';
 import UserSelect from '../components/UserSelect';
+import { projectLabel } from '../utils/projectLabel';
 // Panel feedback on development samples (Phase 3, Gates 07-08) — internal
 // pre-launch testing, not post-market consumer feedback.
 //
@@ -307,7 +308,7 @@ export default function ProductFeedback() {
         <div style={{ minWidth: 0 }}>
           <h1 className="au-title">Product / Sample Feedback</h1>
           <p className="au-meta">
-            {id} · {project.identity.productSku} · Phase 3 · Gates 07–08
+            {projectLabel(id, project.identity.productSku)} · Phase 3 · Gates 07–08
           </p>
           <p className="au-desc">
             Internal panel testing of development samples before launch — not consumer feedback after launch (that is

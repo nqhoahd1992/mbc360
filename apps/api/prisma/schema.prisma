@@ -139,7 +139,8 @@ model Project {
   // URL, so keeping them identical avoids a second lookup key. `@default(cuid())`
   // remains only as a fallback for a caller that omits it.
   id               String   @id @default(cuid())
-  productCode      String   @unique
+  // Optional since 2026-12-05: filled in after the project is opened. NULL, never '', so the unique index holds.
+  productCode      String?  @unique
   projectLead      String
   productGroup     String
   brandCustomer    String

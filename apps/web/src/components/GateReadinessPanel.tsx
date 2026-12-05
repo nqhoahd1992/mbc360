@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import dayjs from 'dayjs';
 import { Button, Tooltip } from 'antd';
-import { CheckCircleFilled, CloseCircleFilled, DownOutlined, ExclamationCircleFilled, ExportOutlined, RightOutlined } from '@ant-design/icons';
+import { CheckCircleFilled, CloseCircleFilled, DownOutlined, ExclamationCircleFilled, ExportOutlined, MinusCircleOutlined, RightOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import type { ReadinessTier } from '@mbc360/shared/config/gateReadiness';
 import type { GateReadinessItem, GateReadinessPart } from '@mbc360/shared/utils/gateProgress';
+import { useUiOrder } from '../hooks/useUiOrder';
 import GateReadinessListModal from './GateReadinessListModal';
 import ClampedText from './ClampedText';
 import '../styles/concept.css';
@@ -33,7 +34,7 @@ const READINESS_TIER_DEFINITIONS: Record<ReadinessTier, string> = {
 // that need explaining.
 export default function GateReadinessPanel({
   gateNumber,
-  items,
+  items: workItems,
   projectId,
   currentPath,
   showSatisfied,
@@ -55,6 +56,8 @@ export default function GateReadinessPanel({
   // Id of the item that only signing can satisfy; listed under "Signatures", not "Before sign-off".
   signatureItemId?: string;
 }) {
+  // The items whose section is on this page, in the order the page shows them.
+  const items = useUiOrder(workItems, `SG${gateNumber}`, projectId, currentPath);
   // The item whose list (e.g. the registers still to close) is open in the modal.
   const [listFor, setListFor] = useState<GateReadinessItem | null>(null);
   // Items whose condition list is open. Collapsed by default: the list is the
@@ -70,7 +73,11 @@ export default function GateReadinessPanel({
   // The sign-off item is only satisfied BY signing, so when the caller names it, it is listed apart from what has
   // to be done before signing and is not part of that count.
   const signatures = blocking.filter((i) => i.id === signatureItemId);
-  const beforeSignOff = signatureItemId ? blocking.filter((i) => i.id !== signatureItemId) : blocking;
+  // The Phase Gate Flow card is its own step, not one more requirement: it is filled in and saved once the work above is done, and it is
+  // what opens the signatures. Listed apart, between the requirements and the signatures (project owner, 2026-12-06).
+  const isFlowItem = (i: GateReadinessItem) => i.id.endsWith('-gate-flow');
+  const flowBlocking = signatureItemId ? blocking.filter(isFlowItem) : [];
+  const beforeSignOff = signatureItemId ? blocking.filter((i) => i.id !== signatureItemId && !isFlowItem(i)) : blocking;
   const toConfirm = items.filter((i) => !i.satisfied && !i.hardBlock);
   const satisfied = items.filter((i) => i.satisfied);
 
@@ -191,6 +198,17 @@ export default function GateReadinessPanel({
             )}
           </div>
           {item.detail && !item.satisfied && <div className="grp-detail">{item.detail}</div>}
+          {/* Where it is done, as a link that looks like one (the title is a link too, but reads as plain text until hovered). */}
+          {item.action && !item.satisfied && targetHref &&
+            (isSamePage ? (
+              <Link to={targetHref} className="grp-action">
+                {item.action} <RightOutlined />
+              </Link>
+            ) : (
+              <a href={`#${targetHref}`} target="_blank" rel="noopener noreferrer" className="grp-action">
+                {item.action} <ExportOutlined />
+              </a>
+            ))}
           {item.parts && !item.satisfied && (
             <>
               <Button
@@ -202,13 +220,17 @@ export default function GateReadinessPanel({
                 onClick={() => toggleParts(item.id)}
                 aria-expanded={openParts.has(item.id)}
               >
-                {item.parts.filter((p) => p.satisfied).length}/{item.parts.length} steps done
+                {item.parts.filter((p) => p.satisfied && !p.emptyNote).length}/{item.parts.filter((p) => !(p.satisfied && p.emptyNote)).length} steps done
+                {item.parts.some((p) => p.satisfied && p.emptyNote) && ` · ${item.parts.filter((p) => p.satisfied && p.emptyNote).length} with nothing to check yet`}
               </Button>
               {openParts.has(item.id) && (
                 <ul className="grp-parts">
                   {item.parts.map((part) => (
-                    <li key={part.label} className={part.satisfied ? 'grp-part-met' : 'grp-part-open'}>
-                      <span className="grp-part-icon">{part.satisfied ? <CheckCircleFilled /> : <CloseCircleFilled />}</span>
+                    // A step that is only "met" because its register has no rows is not done, only idle: a grey dash, not a green tick.
+                    <li key={part.label} className={part.satisfied ? (part.emptyNote ? 'grp-part-idle' : 'grp-part-met') : 'grp-part-open'}>
+                      <span className="grp-part-icon">
+                        {part.satisfied ? part.emptyNote ? <MinusCircleOutlined /> : <CheckCircleFilled /> : <CloseCircleFilled />}
+                      </span>
                       <span>
                         {renderPartLabel(part)}
                         {part.emptyNote && <span className="grp-part-empty">{part.emptyNote}</span>}
@@ -254,6 +276,7 @@ export default function GateReadinessPanel({
         </div>
       )}
       {group(signatureItemId ? 'Before sign-off' : 'Blocking now', beforeSignOff)}
+      {group('Phase Gate Flow', flowBlocking)}
       {group('Signatures', signatures)}
       {group('Will not block, but confirm', toConfirm)}
       {satisfied.length > 0 && (

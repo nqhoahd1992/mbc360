@@ -1,5 +1,6 @@
 /* Gate readiness list (2026-10-02): neutral text, the state on the icon only. */
-.grp { display: grid; gap: 12px; color: var(--c-text); font-size: 13px; }
+/* minmax(0, 1fr): a single `1fr`-less grid column grows to its widest unbreakable content (a nowrap button), pushing the list past its card and clipping the text. */
+.grp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; color: var(--c-text); font-size: 13px; }
 .grp-summary { font-weight: 600; color: var(--c-ok); }
 .grp-summary-bad { color: var(--c-bad); }
 .grp-group { display: grid; gap: 6px; }
@@ -29,7 +30,7 @@
 .grp-part-met { color: var(--c-text-3); }
 .grp-part-met .grp-part-icon { color: var(--c-ok-dot); }
 .grp-part-empty { display: block; font-style: italic; color: var(--c-text-3); }
-.grp-parts-toggle { display: block; margin-top: 2px; font-size: 12px; color: var(--c-text-3); } .grp-parts-toggle .anticon { font-size: 9px; }
+.grp-parts-toggle { display: block; height: auto; margin-top: 2px; font-size: 12px; color: var(--c-text-3); white-space: normal; text-align: left; } .grp-parts-toggle .anticon { font-size: 9px; }
 
 .grp-ack-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .grp-ack-history { display: grid; gap: 2px; margin: 2px 0 0; padding: 0 0 0 4px; list-style: none; color: var(--c-text-3); font-size: 12px; }
@@ -39,3 +40,11 @@
 
 /* The sentences under an item's label: why it blocks and where to fix it, one per line. */
 .grp-detail { margin-top: 2px; color: var(--c-text-3); font-size: 13px; white-space: pre-line; }
+
+/* A link under an item that goes to where it is done. */
+.grp-action { display: inline-block; margin-top: 4px; color: var(--c-link); font-size: 13px; }
+.grp-action:hover { text-decoration: underline; }
+
+/* A step met only because its register is empty: nothing to check yet, not done. */
+.grp-part-idle { color: var(--c-text-3); }
+.grp-part-idle .grp-part-icon { color: var(--c-text-3); }

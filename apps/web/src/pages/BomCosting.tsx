@@ -37,6 +37,7 @@ import ReferenceSource from '../components/ReferenceSource';
 import NextActionSelect from '../components/NextActionSelect';
 import ChangeRefSelect from '../components/ChangeRefSelect';
 import SelfAttestField from '../components/SelfAttestField';
+import { projectLabel } from '../utils/projectLabel';
 
 // Formula BOM's own review-owner combo (workbook): Formulation owner, Quality
 // co-review (Formula BOM & sensory testing), Project Manager co-sign (appended
@@ -470,7 +471,7 @@ export default function BomCosting() {
           {showFormula && <span className="c-tag">Formula {project.formulaVersion}</span>}
         </div>
         <p className="bom-meta">
-          {id} · {project.identity.productSku}
+          {projectLabel(id, project.identity.productSku)}
         </p>
         {showFormula && formulaReviewOwner && <ReviewOwnerLine text={formulaReviewOwner} />}
         {showFormula && (
@@ -607,7 +608,7 @@ export default function BomCosting() {
             saveDisabled={bomSaveDisabled}
             saveDisabledReason={formulaLocked ? LOCK_REASON : 'Resolve the issue(s) flagged above before saving.'}
             readOnly={formulaLocked}
-            title={<>Formula BOM — {project.identity.productSku}</>}
+            title={<>{project.identity.productSku ? `Formula BOM — ${project.identity.productSku}` : 'Formula BOM'}</>}
             count={`${draftBom.length} line${draftBom.length === 1 ? '' : 's'}`}
             rows={draftBom}
             rowKey={(l) => String(l.line)}

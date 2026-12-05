@@ -46,23 +46,27 @@ export default function ProjectIdentificationCard({
   const locked = isGateRefLocked(project, '01');
   const editing = !!editableMarkets && !project.identity.archived;
 
-  const save = () => {
-    setMarkets(identity.id, draft);
-    markSaved();
+  const save = async () => {
+    if (await setMarkets(identity.id, draft)) markSaved();
   };
 
   return (
     <Card size="small" title="Project Identification" className="pic-card ph-card">
       <Descriptions size="small" column={{ xs: 1, sm: 2, md: 3 }}>
+        {/* In the order of the New Project form. Everything here is read; it is changed with Edit project on the Overview. */}
         <Descriptions.Item label="Project ID">{identity.id}</Descriptions.Item>
-        <Descriptions.Item label="Product Code">{identity.productCode}</Descriptions.Item>
-        <Descriptions.Item label="Project Lead">{identity.projectLead}</Descriptions.Item>
+        <Descriptions.Item label="Product Code/SKU">
+          {identity.productCode || <span style={{ color: '#999' }}>Not set yet</span>}
+        </Descriptions.Item>
+        <Descriptions.Item label="Product Name">
+          {identity.productSku || <span style={{ color: '#999' }}>Not set yet</span>}
+        </Descriptions.Item>
         <Descriptions.Item label="Product Group">{identity.productGroup}</Descriptions.Item>
-        <Descriptions.Item label="Brand / Customer">{identity.brandCustomer}</Descriptions.Item>
-        <Descriptions.Item label="Product / SKU">{identity.productSku}</Descriptions.Item>
-        <Descriptions.Item label="Date Opened">{identity.dateOpened}</Descriptions.Item>
-        <Descriptions.Item label="Target Launch">{identity.targetLaunchDate}</Descriptions.Item>
+        <Descriptions.Item label="Project Lead">{identity.projectLead}</Descriptions.Item>
         <Descriptions.Item label="Department">{identity.ownerDepartment}</Descriptions.Item>
+        <Descriptions.Item label="Brand / Customer">{identity.brandCustomer}</Descriptions.Item>
+        <Descriptions.Item label="Target Launch">{identity.targetLaunchDate}</Descriptions.Item>
+        <Descriptions.Item label="Date Opened">{identity.dateOpened}</Descriptions.Item>
       </Descriptions>
       <div className="pic-markets">
         <div className="pic-markets-label" id="pic-markets-label">

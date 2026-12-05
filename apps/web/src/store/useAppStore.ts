@@ -232,7 +232,7 @@ interface AppState {
   // reason on a critical readiness item (acknowledged, or not with a reason),
   // editing the one row in place. The wording and the actor are the server's.
   // Who holds each function (Safety / Scientific Review, …) — set by the project's Lead or an administrator.
-  setFunctionAssignees: (id: string, assignments: { roleKey: string; userId: string | null }[]) => Promise<void>;
+  setFunctionAssignees: (id: string, assignments: { roleKey: string; userId: string | null }[]) => Promise<boolean>;
   acknowledgeReadinessItem: (
     id: string,
     gateId: string,
@@ -265,8 +265,9 @@ interface AppState {
   setFormulaProperties: (id: string, patch: ProjectData['formulaProperties']) => void;
   setAssessments: (id: string, patch: ProjectData['assessments']) => Promise<boolean>;
   // Gate 1 opportunity capture (B1/B2/B3) — only those 8 fields are writable.
-  setIdentity: (id: string, patch: Partial<ProjectData['identity']>) => void;
-  setMarkets: (id: string, markets: string[]) => void;
+  // Resolve to whether the server accepted the write (a refusal is already toasted and the project reloaded).
+  setIdentity: (id: string, patch: Partial<ProjectData['identity']>) => Promise<boolean>;
+  setMarkets: (id: string, markets: string[]) => Promise<boolean>;
   setPackagingBomBulk: (id: string, lines: PackagingBomLine[]) => void;
 
   // Integrations (decision A3): Power Apps hosts the "create new raw
@@ -704,7 +705,7 @@ export const useAppStore = create<AppState>()(
         setPifRevisionStatus: (id, revisionId, body) => tryWriteSection(id, (v) => projectsApi.setPifRevisionStatus(id, revisionId, body, v)),
         suspendMarketApproval: (id, market, body) => tryWriteSection(id, (v) => projectsApi.suspendMarketApproval(id, market, body, v)),
         setFunctionAssignees: (id, assignments) =>
-          writeSection(id, (v) => projectsApi.setFunctionAssignees(id, assignments, v)),
+          tryWriteSection(id, (v) => projectsApi.setFunctionAssignees(id, assignments, v)),
         acknowledgeReadinessItem: (id, gateId, itemId, functionKey, confirmClear = false) =>
           writeSection(id, (v) => projectsApi.acknowledgeReadinessItem(id, gateId, itemId, functionKey, confirmClear, v)),
 
@@ -724,8 +725,8 @@ export const useAppStore = create<AppState>()(
 
         setAssessments: (id, patch) =>
           tryWriteSection(id, (v) => projectsApi.setAssessments(id, patch, v)),
-        setIdentity: (id, patch) => writeSection(id, (v) => projectsApi.setIdentity(id, patch, v)),
-        setMarkets: (id, markets) => writeSection(id, (v) => projectsApi.setMarkets(id, markets, v)),
+        setIdentity: (id, patch) => tryWriteSection(id, (v) => projectsApi.setIdentity(id, patch, v)),
+        setMarkets: (id, markets) => tryWriteSection(id, (v) => projectsApi.setMarkets(id, markets, v)),
         setPackagingBomBulk: (id, lines) =>
           writeSection(id, (v) => projectsApi.setPackagingBom(id, lines, v)),
         setRegisterRowsBulk: (id, registerKey, rows) =>

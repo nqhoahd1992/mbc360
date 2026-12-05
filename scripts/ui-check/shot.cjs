@@ -7,7 +7,7 @@
 //   then:      node scripts/ui-check/shot.cjs "<hash route>" <outPrefix> "<selector>" ["<selector>" ...]
 //   example:   node scripts/ui-check/shot.cjs "/projects/SEED-SHOWCASE-X/phase/4?gate=SG10&market=Philippines" shots/q12 "#sec-market-assessment" "#sec-market-tracking"
 //
-// Signs in with the dev-login endpoint (app.admin@maxbiocare.com — the API refuses it in production). Env: UI_CHECK_URL (default
+// Signs in with a session cookie minted by apps/api/scripts/session-cookie.ts (app.admin@maxbiocare.com; localhost databases only — there is no dev login). Env: UI_CHECK_URL (default
 // http://localhost:5199), UI_CHECK_EMAIL, UI_CHECK_CHROME (a chrome executable, otherwise the newest Playwright chromium found).
 const { chromium } = require('playwright-core');
 const fs = require('fs');
@@ -30,8 +30,9 @@ function findChrome() {
   const base = process.env.UI_CHECK_URL || 'http://localhost:5199';
   const browser = await chromium.launch({ executablePath: findChrome(), headless: true });
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  const res = await context.request.post(`${base}/api/auth/dev-login`, { data: { email: process.env.UI_CHECK_EMAIL || 'app.admin@maxbiocare.com' } });
-  if (!res.ok()) throw new Error('dev-login failed ' + res.status());
+  const email = process.env.UI_CHECK_EMAIL || 'app.admin@maxbiocare.com';
+  const token = require('child_process').execFileSync('npx', ['tsx', 'scripts/session-cookie.ts', email], { cwd: path.resolve(__dirname, '../../apps/api'), encoding: 'utf8' }).trim();
+  await context.addCookies([{ name: 'mbc360_session', value: token, url: base }]);
   const page = await context.newPage();
   page.on('pageerror', (e) => console.log('PAGE ERROR:', e.message));
   await page.goto(`${base}/#${route}`, { waitUntil: 'networkidle' });

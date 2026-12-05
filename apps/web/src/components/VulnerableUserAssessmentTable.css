@@ -17,6 +17,7 @@
 .vua-opt:focus-visible { outline: 0; border-color: var(--c-primary); box-shadow: 0 0 0 3px rgb(9 88 217 / 20%); }
 .vua-opt[aria-checked='true'] { border-color: var(--c-primary); background: var(--c-primary-light); }
 .vua-opt:disabled { cursor: default; }
+.vua-opt:disabled:not([aria-checked='true']) { opacity: 0.55; }
 .vua-dot { width: 18px; height: 18px; margin-top: 2px; border: 1px solid var(--c-border); border-radius: 50%; background: var(--c-surface); }
 .vua-opt[aria-checked='true'] .vua-dot { border: 5px solid var(--c-primary); }
 .vua-opt b { display: block; font-size: 14px; font-weight: 600; }
@@ -59,3 +60,6 @@
 .vua-lock { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--c-border-2); border-radius: 8px; background: var(--c-surface-2); color: var(--c-text-2); font-size: 13px; }
 .vua-lock > .anticon { margin-top: 3px; color: var(--c-text-3); }
 
+
+/* The picker that names a group the target users do not imply. */
+.vua-add { padding: 16px 20px 0; }

@@ -1,16 +1,16 @@
 import { sameSignerAllowed } from '../projects/dev-flags';
 import {
-  Body,
   Controller,
   Get,
   NotFoundException,
   Post,
   Query,
+  Req,
   Res,
 } from '@nestjs/common';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
-import { SESSION_COOKIE, sessionCookieOptions } from './auth-config';
+import { OIDC_TRANSIENT_COOKIE, SESSION_COOKIE, sessionCookieOptions } from './auth-config';
 import { CurrentUser } from './current-user.decorator';
 import { AllowWithoutRole, Public } from './public.decorator';
 import type { SessionUser } from './session-user';
@@ -29,7 +29,10 @@ export class AuthController {
   @Get('options')
   options() {
     const { hubUrl, hubApp } = this.auth.config;
-    return { microsoft: !!(hubUrl && hubApp), allowSameSigner: sameSignerAllowed() };
+    // `appsMenu`: the AppHub "Apps" button is only drawn (and GET /api/hub/menu only asked) when AppHub is fully set up — the same test
+    // as that endpoint, so a deployment signing in with Microsoft directly never calls AppHub and the browser logs no 404.
+    const appsMenu = !!(hubUrl && hubApp && (process.env.HUB_SECRET_NEXT || process.env.HUB_SECRET));
+    return { microsoft: !!(hubUrl && hubApp), appsMenu, direct: this.auth.config.oidcEnabled, allowSameSigner: sameSignerAllowed() };
   }
 
   // Browser navigation target ("Sign in with Microsoft 365" button href).
@@ -54,16 +57,38 @@ export class AuthController {
     res.redirect(`${hubUrl}/launch/${encodeURIComponent(hubApp)}${safeNext ? `?${new URLSearchParams({ next: safeNext })}` : ''}`);
   }
 
-  // Dev-mode stand-in for local testing (404 otherwise).
+  // The fallback way in (2026-12-05, like Procurement's own Microsoft sign-in): Microsoft 365 signed in by THIS server,
+  // for local development without AppHub and for when AppHub is down. Browser navigation target; 404 unless
+  // AUTH_TENANT_ID / AUTH_CLIENT_ID / AUTH_CLIENT_SECRET are set. Looks the person up and never creates an account.
   @Public()
-  @Post('dev-login')
-  async devLogin(
-    @Body() body: { email?: string },
-    @Res({ passthrough: true }) res: Response,
-  ) {
-    const session = await this.auth.devLogin(body?.email ?? '');
-    res.cookie(SESSION_COOKIE, session, this.cookieOptions(this.auth.config.sessionTtlSeconds * 1000));
-    return { ok: true };
+  @Get('microsoft')
+  async microsoft(@Query('prompt') prompt: string | undefined, @Res() res: Response): Promise<void> {
+    const { authorizationUrl, transientJwt } = await this.auth.startOidcLogin(prompt === 'select_account');
+    res.cookie(OIDC_TRANSIENT_COOKIE, transientJwt, this.cookieOptions(10 * 60 * 1000));
+    res.redirect(authorizationUrl);
+  }
+
+  // Microsoft sends the browser back here. Anything that goes wrong becomes a redirect to the sign-in screen with the
+  // reason in the address — a token error is never rendered to the browser.
+  @Public()
+  @Get('callback')
+  async callback(@Req() req: Request, @Res() res: Response): Promise<void> {
+    const base = this.auth.config.appBaseUrl;
+    const transient = (req.cookies as Record<string, string> | undefined)?.[OIDC_TRANSIENT_COOKIE];
+    res.clearCookie(OIDC_TRANSIENT_COOKIE, { path: '/' });
+    try {
+      if (!this.auth.config.oidcEnabled) throw new NotFoundException();
+      const result = await this.auth.finishOidcLogin(new URL(req.originalUrl, this.auth.config.redirectUri), transient);
+      if ('refused' in result) {
+        res.redirect(`${base}/?auth_error=${result.refused}${result.email ? `&as=${encodeURIComponent(result.email)}` : ''}`);
+        return;
+      }
+      res.cookie(SESSION_COOKIE, result.session, this.cookieOptions(this.auth.config.sessionTtlSeconds * 1000));
+      res.redirect(base);
+    } catch (err) {
+      console.error('Microsoft sign-in failed:', err);
+      res.redirect(`${base}/?auth_error=error`);
+    }
   }
 
   // Clears the local session and returns where the browser goes next:
@@ -71,9 +96,9 @@ export class AuthController {
   // every app, of itself and of Microsoft); otherwise the app's own base URL.
   @AllowWithoutRole()
   @Post('logout')
-  logout(@Res({ passthrough: true }) res: Response) {
+  async logout(@Res({ passthrough: true }) res: Response) {
     res.clearCookie(SESSION_COOKIE, { path: '/' });
-    const redirectUrl = this.auth.logout();
+    const redirectUrl = await this.auth.logout();
     return { ok: true, redirectUrl };
   }
 

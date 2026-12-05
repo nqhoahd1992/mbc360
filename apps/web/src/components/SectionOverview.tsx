@@ -13,6 +13,7 @@ import { currentGateIndex, gateRefGateIds, isGateRefLocked } from '@mbc360/share
 import '../styles/concept.css';
 import '../pages/AdminUsers.css';
 import './SectionOverview.css';
+import { projectLabel } from '../utils/projectLabel';
 
 // The Overview of one "WORKBOOK BY RESPONSIBILITY" section (2026-10-02 redesign,
 // wireframe option A). It used to be a grid of cards that answered only "which
@@ -199,7 +200,7 @@ export default function SectionOverview({
       <header className="au-header">
         <h1 className="au-title">{group.title}</h1>
         <p className="au-meta">
-          {id} · {project.identity.productSku}
+          {projectLabel(id, project.identity.productSku)}
         </p>
         {reviewOwner && <ReviewOwnerLine text={reviewOwner} />}
         {group.description && <p className="au-desc">{group.description}</p>}

@@ -74,7 +74,7 @@ export class AdminUsersController {
 
   // Only the F6-confirmed real role list (`SSO_ROLES`) is offered here — the
   // `roles` table also carries the legacy `VIEW_ROLES` demo/"View as"
-  // simulator entries (needed for dev-login + the existing gate/phase
+  // simulator entries (needed for the existing gate/phase
   // keyword-match permission grants), which would otherwise show up
   // alongside these as confusing, oddly-labeled duplicates.
   @Get('roles')

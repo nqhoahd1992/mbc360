@@ -17,6 +17,7 @@ import {
   phaseCompletionChecklist,
   phaseProgress,
   requirementSectionLockedAsNotApplicable,
+  sortByWorkflow,
   skincareForTwoIncompleteSections,
   skincareForTwoTriggers,
   isPhaseDataLocked,
@@ -65,6 +66,7 @@ import ReviewOwnerLine from '../components/ReviewOwnerLine';
 import { composeReviewOwner } from '@mbc360/shared/config/reviewers';
 import { targetUsersPinnedByAssessment } from '@mbc360/shared/utils/vulnerableUsers';
 import { listMessage } from '@mbc360/shared/utils/messageList';
+import { projectLabel } from '../utils/projectLabel';
 
 // Transcribed verbatim from cell A20 of each phase's source workbook sheet
 // (PHASE1 G1-3 MKTG has no equivalent cell — its A20 is a table header, not a
@@ -504,16 +506,17 @@ export default function PhasePage() {
   const flowItem: GateReadinessItem = {
     id: `sg${tabGateNumber}-gate-flow`,
     label: flowMissing.length
-      ? `Phase Gate Flow — complete and save: ${flowMissing.join(' · ')}`
+      ? `Complete and save: ${flowMissing.join(' · ')}`
       : 'Phase Gate Flow complete',
     hardBlock: true,
     satisfied: flowMissing.length === 0,
     link: { href: `/phase/${phase}`, scrollToId: 'sec-gate-flow' },
   };
-  const readinessItems = [
+  // The Phase Gate Flow card is the last step before the signatures (it needs the work done), so it sorts with the engine's own items.
+  const readinessItems = sortByWorkflow(tab, [
     ...(tab === CLOSE_TAB ? [] : [flowItem]),
     ...readiness.map((i) => (i.id === signoffId ? { ...i, link: undefined } : i)),
-  ];
+  ]);
   const hardBlocking = readinessItems.filter((i) => !i.satisfied && i.hardBlock && i.id !== signoffId).length;
   // How many items hold each market's lane, for the switch: that lane's own items, the whole project's, and the Phase Gate Flow card.
   const laneBlocking: Record<string, number> = {};
@@ -615,7 +618,7 @@ export default function PhasePage() {
           {statusTag}
         </div>
         <p className="ph-meta">
-          {meta.name} · {project.identity.id} · {project.identity.productSku} · Responsible departments:{' '}
+          {meta.name} · {projectLabel(project.identity.id, project.identity.productSku)} · Responsible departments:{' '}
           {meta.department.split('/').map((d) => d.trim().charAt(0) + d.trim().slice(1).toLowerCase()).join(', ')}
         </p>
         {reviewOwnerText && <ReviewOwnerLine text={reviewOwnerText} />}

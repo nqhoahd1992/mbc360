@@ -79,14 +79,14 @@ const fakeResponse = () => {
 
 describe('GET /api/auth/options and /api/auth/login (Sign in with Microsoft 365 → AppHub)', () => {
   it('shows the Microsoft button only when HUB_URL and HUB_APP are both set', () => {
-    assert.deepEqual(new AuthController(authService()).options(), { microsoft: false });
+    assert.equal(new AuthController(authService()).options().microsoft, false);
     process.env.HUB_URL = 'https://hub.example.com/';
-    assert.deepEqual(new AuthController(authService()).options(), { microsoft: false });
+    assert.equal(new AuthController(authService()).options().microsoft, false);
     delete process.env.HUB_URL;
     process.env.HUB_APP = 'mbc360';
-    assert.deepEqual(new AuthController(authService()).options(), { microsoft: false });
+    assert.equal(new AuthController(authService()).options().microsoft, false);
     process.env.HUB_URL = 'https://hub.example.com/';
-    assert.deepEqual(new AuthController(authService()).options(), { microsoft: true });
+    assert.equal(new AuthController(authService()).options().microsoft, true);
   });
 
   it('sends the browser to {HUB_URL}/launch/{HUB_APP}', () => {
@@ -126,14 +126,14 @@ describe('GET /api/auth/options and /api/auth/login (Sign in with Microsoft 365 
     assert.throws(() => new AuthController(authService()).login(fakeResponse() as never), NotFoundException);
   });
 
-  it('has no Microsoft callback route any more (GET /api/auth/callback → 404)', () => {
+  it('exposes exactly the sign-in routes: AppHub login, the Microsoft fallback and its callback', () => {
     const routes = Object.getOwnPropertyNames(AuthController.prototype)
       .filter((name) => name !== 'constructor')
       .map((name) => (AuthController.prototype as unknown as Record<string, object>)[name])
       .filter((handler) => typeof handler === 'function' && Reflect.hasMetadata(PATH_METADATA, handler))
       .map((handler) => `${RequestMethod[Reflect.getMetadata(METHOD_METADATA, handler) as number]} ${Reflect.getMetadata(PATH_METADATA, handler) as string}`)
       .sort();
-    assert.deepEqual(routes, ['GET login', 'GET me', 'GET options', 'POST dev-login', 'POST logout']);
+    assert.deepEqual(routes, ['GET callback', 'GET login', 'GET me', 'GET microsoft', 'GET options', 'POST logout']);
   });
 });
 

@@ -617,6 +617,9 @@ export interface ReadinessRequirement {
   trigger?: ReadinessTrigger;
   // See `ReadinessSource` — omit for an item named in the F1 appendix itself.
   source?: ReadinessSource;
+  // One plain sentence saying what has to be true for the item to be met, shown under the item while it is not. For an item made of
+  // several conditions it is the whole requirement in one reading, where the steps list the conditions one by one (2026-12-06).
+  explain?: string;
   // Shown after the label when the app enforces only PART of what the rule says,
   // so a satisfied item never reads as "the whole rule is covered". Added
   // 2026-08-11 for C1, whose seven conditions include four the app cannot
@@ -847,6 +850,8 @@ export const GATE_READINESS: Record<string, ReadinessRequirement[]> = {
       // design, so an untouched register does not pass.
       id: 'sg02-brief',
       label: 'Approved development brief',
+      explain:
+        'Needs at least one brief marked Approved, with its owner, link and approval date filled in, and no brief left as Draft or In Review.',
       tier: 'Mandatory',
       check: {
         kind: 'allOf',

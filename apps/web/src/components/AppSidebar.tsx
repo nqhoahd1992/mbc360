@@ -31,6 +31,7 @@ import { globalNavFor, isReferenceEntry } from '../config/globalNav';
 import AppsMenuButton from '../apphub/AppsMenuButton';
 import SwitchOverlay from './SwitchOverlay';
 import './AppSidebar.css';
+import { projectLabel } from '../utils/projectLabel';
 
 // The main sidebar (2026-10-03 redesign, wireframe option B): a dark icon RAIL
 // for the app-level destinations, plus a light PANEL for whichever section is
@@ -273,7 +274,7 @@ function ProjectPanel() {
           menu={{
             selectable: true,
             selectedKeys: [projectId],
-            items: projects.map((p) => ({ key: p.identity.id, label: `${p.identity.id} — ${p.identity.productSku}` })),
+            items: projects.map((p) => ({ key: p.identity.id, label: projectLabel(p.identity.id, p.identity.productSku, ' — ') })),
             onClick: ({ key }) => switchProject(key),
             style: { maxHeight: 360, overflowY: 'auto' },
           }}

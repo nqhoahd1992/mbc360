@@ -84,8 +84,9 @@ export default function RegisterApplicabilityBlock({ registerKey, readOnly }: { 
   };
 
   const noClaimsLabel = isClaims ? '"No claims" record' : 'Applicability decision';
+  // No side padding: the strip sits flush with the page title or the card heading it belongs to (a 14px inset used to push it off that edge).
   return (
-    <div className="rt-note" style={{ margin: '0 0 8px', padding: '10px 14px 0' }}>
+    <div className="rt-note" style={{ margin: '0 0 8px', padding: '10px 0 0' }}>
       <p style={{ margin: 0 }}>
         <span className={`c-tag c-tag-dot ${tone}`}>{stateLabel}</span> <b>{spec.rule}</b> — {spec.note}
       </p>

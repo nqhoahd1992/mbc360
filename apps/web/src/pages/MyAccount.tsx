@@ -107,10 +107,10 @@ export default function MyAccount() {
           <p className="au-meta">
             {user?.email}
             {user?.department && ` · ${user.department}`} ·{' '}
-            {/* Not always SSO: the seeded …@demo.mbc360.local accounts come in
-                through dev-login, and claiming Microsoft 365 for one of those
-                would simply be false. */}
-            {user?.email.endsWith('@demo.mbc360.local') ? 'Dev login' : 'Microsoft 365'}
+            {/* Not always SSO: the seeded …@demo.mbc360.local accounts only get a
+                session from a dev tool, and claiming Microsoft 365 for one of
+                those would simply be false. */}
+            {user?.email.endsWith('@demo.mbc360.local') ? 'Seeded account' : 'Microsoft 365'}
           </p>
           <div className="ma-roles">
             {(user?.roles ?? []).map((r) => (

@@ -1,7 +1,7 @@
 // SW-37: who may decide a gate, backtrack and change market approvals on a project — assignment, not a role grid.
 // Run: npm run verify:project-authority
 import { createEmptyProject } from '../../../apps/web/src/store/factory';
-import { canChangeMarketTracks, canDecideGate, gateApproverNames } from '../src/utils/projectAuthority';
+import { canChangeMarketTracks, canDecideGate, canNominateGateSigner, gateApproverNames, gateNominationReason } from '../src/utils/projectAuthority';
 
 let bad = 0;
 const t = (name: string, ok: boolean) => {
@@ -33,6 +33,19 @@ t('the Lead does', canChangeMarketTracks(project, who('Lena Lead')));
 t('an administrator does', canChangeMarketTracks(project, who('Sam Stranger', true)));
 t('another review-area owner does not', !canChangeMarketTracks(project, who('Rick RI')));
 t('a stranger does not', !canChangeMarketTracks(project, who('Sam Stranger')));
+
+// Who nominates the signers of a gate (2026-12-06): the gate's Owner nominates Prepared and Reviewed; the Lead any of the three.
+const g7 = project.gates.find((g) => g.gateId === 'SG07')!;
+g7.owner = 'Olive Owner';
+t('the gate Owner nominates "Prepared by"', canNominateGateSigner(project, 'SG07', 'Prepared by', who('Olive Owner')));
+t('...and "Reviewed by"', canNominateGateSigner(project, 'SG07', 'Reviewed by', who(' olive owner ')));
+t('...but not "Approved by" (the approver decides the gate)', !canNominateGateSigner(project, 'SG07', 'Approved by', who('Olive Owner')));
+t('the Owner of SG07 has no say on SG05', !canNominateGateSigner(project, 'SG05', 'Prepared by', who('Olive Owner')));
+t('the Lead nominates all three', (['Prepared by', 'Reviewed by', 'Approved by'] as const).every((r) => canNominateGateSigner(project, 'SG07', r, who('Lena Lead'))));
+t('an administrator nominates all three', (['Prepared by', 'Reviewed by', 'Approved by'] as const).every((r) => canNominateGateSigner(project, 'SG07', r, who('Sam Stranger', true))));
+t('a stranger nominates none', (['Prepared by', 'Reviewed by', 'Approved by'] as const).every((r) => !canNominateGateSigner(project, 'SG07', r, who('Sam Stranger'))));
+t('a gate with no Owner saved: only the Lead and administrators', !canNominateGateSigner(project, 'SG05', 'Prepared by', who('')) && !canNominateGateSigner(project, 'SG05', 'Prepared by', who('Olive Owner')));
+t('the refusal names who may', /Owner \(Olive Owner\)/.test(gateNominationReason(project, 'SG07', 'Prepared by')) && /no Owner saved/.test(gateNominationReason(project, 'SG05', 'Prepared by')) && /Lena Lead/.test(gateNominationReason(project, 'SG07', 'Approved by')));
 
 console.log(bad === 0 ? '\nall passed' : `\n${bad} FAILED`);
 process.exit(bad === 0 ? 0 : 1);

@@ -210,7 +210,7 @@ import {
 } from '@mbc360/shared/utils/changeTriage';
 import { phaseSignContent } from '@mbc360/shared/utils/phaseSignContent';
 import { registerClosureContent, registerRowSignContent } from '@mbc360/shared/utils/registerClosureContent';
-import { canDecideGate as canDecideGateInProject, canChangeMarketTracks as canChangeMarketTracksInProject, gateDecisionReason, MARKET_TRACKS_REASON } from '@mbc360/shared/utils/projectAuthority';
+import { canDecideGate as canDecideGateInProject, canChangeMarketTracks as canChangeMarketTracksInProject, canNominateGateSigner, gateDecisionReason, gateNominationReason, MARKET_TRACKS_REASON } from '@mbc360/shared/utils/projectAuthority';
 import {
   closureKey,
   closureSignersAreNominated,
@@ -694,7 +694,7 @@ export class ProjectsService {
     });
     return rows.map((p) => ({
       id: p.id,
-      productCode: p.productCode,
+      productCode: p.productCode ?? '',
       productSku: p.productSku,
       productGroup: p.productGroup,
       projectLead: p.projectLead,
@@ -909,10 +909,10 @@ export class ProjectsService {
     const replayed = await this.idempotency.replay(scope, idempotencyKey);
     if (replayed) return replayed as ProjectEnvelope;
 
-    if (input.id && (await this.prisma.project.findUnique({ where: { id: input.id } }))) {
+    if (input.id && (await this.prisma.project.findFirst({ where: { id: { equals: input.id, mode: 'insensitive' } } }))) {
       throw new BadRequestException(`Project id "${input.id}" already exists`);
     }
-    if (await this.prisma.project.findUnique({ where: { productCode: input.productCode } })) {
+    if (input.productCode && (await this.prisma.project.findUnique({ where: { productCode: input.productCode } }))) {
       throw new BadRequestException(`Product code "${input.productCode}" already exists`);
     }
 
@@ -921,7 +921,7 @@ export class ProjectsService {
     const projectId = await this.prisma.$transaction(async (tx) => {
       const { projectId } = await createProjectWithScaffold(tx, input).catch((err: unknown) => {
         if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-          throw new ConflictException(`Project "${input.id ?? input.productCode}" already exists — it may have just been created`);
+          throw new ConflictException(`Project "${input.id ?? input.productCode ?? ''}" already exists — it may have just been created`);
         }
         throw err;
       });
@@ -2178,8 +2178,11 @@ export class ProjectsService {
   ): Promise<ProjectEnvelope> {
     return this.mutate(user, id, expectedVersion, 'gate_sign_off.assigned', async (tx, _row, project) => {
       this.assertGateLane(project, gateId, market);
-      if (project.identity.projectLead !== user.displayName && !this.permissions.isAdmin(user)) {
-        throw new ForbiddenException(`Only the project's Lead (${project.identity.projectLead}) may nominate signers`);
+      // Who nominates which signature (2026-12-06): the gate's Owner nominates Prepared and Reviewed; the Lead (or an administrator) any of the three.
+      const actor = { displayName: user.displayName, isAdmin: this.permissions.isAdmin(user) };
+      for (const role of Object.keys(assignees) as GateSignOffRole[]) {
+        if (!(GATE_SIGNOFF_ROLES as readonly string[]).includes(role)) continue; // reported below as an unknown role
+        if (!canNominateGateSigner(project, gateId, role, actor)) throw new ForbiddenException(gateNominationReason(project, gateId, role));
       }
       const existing = await this.loadGateSignOffs(tx, id, gateId, market);
 
@@ -5194,6 +5197,42 @@ export class ProjectsService {
     expectedVersion: number,
   ): Promise<ProjectEnvelope> {
     return this.mutate(user, id, expectedVersion, 'identity.updated', async (tx, _row, project) => {
+      // Product Code / SKU and Product Name are not gate-01 evidence: a project is opened without them (2026-12-05) and they are
+      // filled in whenever they become known, at any gate. Only an archived project (mutate) refuses them.
+      const data: Record<string, string | null> = {};
+      if ('productCode' in patch) {
+        const code = (patch.productCode ?? '').trim();
+        if (code) {
+          const taken = await tx.project.findFirst({ where: { productCode: code, NOT: { id } }, select: { id: true } });
+          if (taken) throw new BadRequestException(`Product code "${code}" is already used by project ${taken.id}`);
+        }
+        data.productCode = code || null;
+      }
+      if ('productSku' in patch) data.productSku = (patch.productSku ?? '').trim();
+      // The other fields of the project's declaration (Edit project on the Overview): the project's Lead or an administrator changes
+      // them. Not gate-01 locked — a target date and a department legitimately move later; a change is audited with the fields it touched.
+      const declared = ['projectLead', 'ownerDepartment', 'productGroup', 'brandCustomer'] as const;
+      const touchesDeclaration = declared.some((f) => f in patch) || 'targetLaunchDate' in patch;
+      if (touchesDeclaration && project.identity.projectLead.trim() !== user.displayName.trim() && !this.permissions.isAdmin(user)) {
+        throw new ForbiddenException(`Only the project's Lead (${project.identity.projectLead}) or an administrator may change the project's declaration`);
+      }
+      for (const field of declared) {
+        if (!(field in patch)) continue;
+        const value = (patch[field] ?? '').trim();
+        if (!value) throw new BadRequestException(`${field} cannot be empty`);
+        data[field] = value;
+      }
+      let launchDate: Date | undefined;
+      if ('targetLaunchDate' in patch) {
+        launchDate = new Date(patch.targetLaunchDate ?? '');
+        if (Number.isNaN(launchDate.getTime())) throw new BadRequestException('targetLaunchDate must be a date');
+      }
+      const requesterFields = ['requesterName', 'requesterDepartment', 'initialScope', 'initialTargetUsers'] as const;
+      if (!requesterFields.some((f) => f in patch)) {
+        if (Object.keys(data).length === 0 && !launchDate) return { fields: [] };
+        await tx.project.update({ where: { id }, data: { ...data, ...(launchDate ? { targetLaunchDate: launchDate } : {}) } });
+        return { fields: [...Object.keys(data), ...(launchDate ? ['targetLaunchDate'] : [])] };
+      }
       if (isGateRefLocked(project, '01')) {
         throw new ForbiddenException(
           'The opportunity and request record belongs to gate 01, which has passed — it is read-only (use Backtrack to reopen it).',
@@ -5208,13 +5247,12 @@ export class ProjectsService {
         'initialScope',
         'initialTargetUsers',
       ] as const;
-      const data: Record<string, string | null> = {};
       for (const field of writable) {
         if (field in patch) data[field] = (patch[field] ?? '').trim() || null;
       }
-      if (Object.keys(data).length === 0) return { fields: [] };
-      await tx.project.update({ where: { id }, data });
-      return { fields: Object.keys(data) };
+      if (Object.keys(data).length === 0 && !launchDate) return { fields: [] };
+      await tx.project.update({ where: { id }, data: { ...data, ...(launchDate ? { targetLaunchDate: launchDate } : {}) } });
+      return { fields: [...Object.keys(data), ...(launchDate ? ['targetLaunchDate'] : [])] };
     });
   }
 

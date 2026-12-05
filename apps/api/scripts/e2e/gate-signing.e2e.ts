@@ -1,12 +1,13 @@
 // Gate signing and the SW-4 / SW-5 freeze rules, end to end over real HTTP (see run.ts).
 //
-// Real dev-login sessions, real authenticator enrolment (codes generated with the repo's own TOTP
+// Real signed session cookies, real authenticator enrolment (codes generated with the repo's own TOTP
 // module), real step-up proofs and three real signatures per gate (per market at SG10-SG12) for SG01..SG12, then edits
 // through the API. The unit-level cases live in packages/shared/scripts/verify-register-freeze.ts;
 // this proves the SAME rules hold through the real HTTP, session, transaction and snapshot path,
 // which a unit test structurally cannot.
 import { join, resolve } from 'node:path';
 import type { Client } from 'pg';
+import { sign as signJwt } from 'jsonwebtoken';
 import { base32Decode, currentStep, hotp } from '../../src/verification/totp';
 
 const ROOT = resolve(__dirname, '..', '..', '..', '..');
@@ -76,13 +77,10 @@ export async function run(base: string, db: Client): Promise<number> {
     return { status: res.status, json };
   }
   async function login(key: string, email: string) {
-    const res = await fetch(`${base}/auth/dev-login`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ email }),
-    });
-    if (!res.ok) throw new Error(`login ${email}: ${res.status} ${await res.text()}`);
-    const cookie = (res.headers.getSetCookie() ?? []).map((c) => c.split(';')[0]).join('; ');
+    // No dev-login endpoint any more: sign the session the way the API would (same secret as run.ts gives the API).
+    const found = await db.query('SELECT id FROM users WHERE lower(email) = lower($1) AND active', [email]);
+    if (found.rows.length === 0) throw new Error(`login ${email}: no active user`);
+    const cookie = `mbc360_session=${signJwt({ sub: found.rows[0].id }, 'e2e-secret-e2e-secret-e2e-secret', { expiresIn: 3600 })}`;
     sessions[key] = { email, cookie, id: '', lastStep: 0 };
     sessions[key].id = (await api(key, 'GET', '/auth/me')).json?.id ?? '';
   }

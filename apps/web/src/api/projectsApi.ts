@@ -129,6 +129,7 @@ export function createProject(
     method: 'POST',
     headers: { 'Idempotency-Key': idempotencyKey },
     body: JSON.stringify({
+      // Blank = the server gives the next MBc-<year>-<sequence> (shared/utils/projectId.ts).
       id: identity.id,
       productCode: identity.productCode,
       projectLead: identity.projectLead,

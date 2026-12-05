@@ -1,4 +1,4 @@
-// Driver for the real UI: a user, a browser, screenshots. Nothing here talks to the API except dev-login (the session).
+// Driver for the real UI: a user, a browser, screenshots. Nothing here talks to the API; the session is a cookie minted by apps/api/scripts/session-cookie.ts.
 const { chromium } = require('c:/Users/HòaNguyễn/MBC Project/mbc360/mbc360-app/node_modules/playwright-core');
 const fs = require('fs'), path = require('path');
 const OUT = 'c:/Users/HòaNguyễn/MBC Project/mbc360/mbc360-app/shots/uitest';
@@ -9,8 +9,8 @@ const BASE = 'http://localhost:5198';
 async function open(email = 'app.admin@maxbiocare.com', width = 1440, height = 900) {
   const browser = await chromium.launch({ executablePath: path.join(root, d, 'chrome-win64', 'chrome.exe'), headless: true });
   const ctx = await browser.newContext({ viewport: { width, height } });
-  const r = await ctx.request.post(BASE + '/api/auth/dev-login', { data: { email } });
-  if (!r.ok()) throw new Error('dev-login ' + email + ' ' + r.status());
+  const token = require('child_process').execFileSync('npx', ['tsx', 'scripts/session-cookie.ts', email], { cwd: path.resolve(__dirname, '../../apps/api'), encoding: 'utf8' }).trim();
+  await ctx.addCookies([{ name: 'mbc360_session', value: token, url: BASE }]);
   const page = await ctx.newPage(); page.setDefaultTimeout(8000);
   page.on('pageerror', (e) => console.log('PAGE ERROR:', e.message));
   return { browser, ctx, page };

@@ -48,6 +48,7 @@ import { useExclusiveDrawer } from '../hooks/exclusiveDrawer';
 import '../styles/concept.css';
 import '../components/DynamicTable.css';
 import './GateRulesMap.css';
+import { projectLabel } from '../utils/projectLabel';
 
 // One-page map of the whole workbook against the two gate rules that govern
 // it (2026-07-25, user-requested):
@@ -622,7 +623,7 @@ export default function GateRulesMap() {
           {currentGate && <span className="c-tag c-tag-dot">Current: Gate {currentGate.meta.number}</span>}
         </div>
         <p className="grm-meta">
-          {id} · {project.identity.productSku} · lock state below is live for this project
+          {projectLabel(id, project.identity.productSku)} · lock state below is live for this project
         </p>
         <p className="grm-desc">
           Every workbook sheet against the two rules that control it — what a gate cannot pass without, and what stops

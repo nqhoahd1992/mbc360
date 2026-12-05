@@ -52,9 +52,12 @@
 .po-phase-head { display: grid; gap: 4px; margin-bottom: 12px; }
 .po-phase-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .po-phase-title { font-weight: 600; }
-.po-phase-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; color: var(--c-text-2); font-size: 13px; }
+/* The items under a phase title (its gates, gates passed, angles, approval) are separate facts: a thin divider between them, so they do not run together as one sentence. */
+.po-phase-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; color: var(--c-text-2); font-size: 13px; }
 .po-phase-meta b { color: var(--c-text); font-weight: 500; }
-.po-phase-meta > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.po-phase-meta > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 0 16px; min-height: 22px; border-left: 1px solid var(--c-border-2); }
+.po-phase-meta > span:first-child { padding-left: 0; border-left: 0; }
+.po-phase-meta > span:last-child { padding-right: 0; }
 .po-phase-meta .ant-tag { margin-inline-end: 0; }
 
 .po-gates { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
@@ -112,3 +115,12 @@
 .po-log-more { padding: 4px 8px; border-top: 1px solid var(--c-border-2); }
 .po-notice-link { align-self: center; margin-left: auto; color: var(--c-link); font-size: 13px; white-space: nowrap; }
 .po-notice-link:hover { text-decoration: underline; }
+
+/* A critical gate (the review team's seven, CRITICAL_GATES): a small primary-coloured tag after the state. */
+.po-crit { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 0 6px; border: 1px solid var(--c-primary); border-radius: 4px; color: var(--c-primary); font-size: 11px; font-weight: 500; line-height: 18px; vertical-align: 1px; }
+.po-legend .po-crit { margin-left: 0; }
+/* Narrow screens: the items wrap onto several lines, where a divider would stand at the start of a line — drop it and keep the gap. */
+@media (max-width: 640px) {
+  .po-phase-meta { gap: 6px 16px; }
+  .po-phase-meta > span { padding: 0; border-left: 0; }
+}

@@ -458,6 +458,16 @@ export default function App() {
   return (
     // The focus ring of a text field is a neutral slate, not the brand red: a red ring around a field reads as a validation error.
     <ConfigProvider
+      // A required field's asterisk goes AFTER the label text ("Project ID *"), like every other required mark in the app
+      // (as-req, pic-req, RequiredMark), instead of antd's default before it. One place for every Form.Item.
+      form={{
+        requiredMark: (label, { required }) => (
+          <>
+            {label}
+            {required && <span className="form-req">&nbsp;*</span>}
+          </>
+        ),
+      }}
       theme={{
         token: { colorPrimary: '#ad203a', colorInfo: '#ad203a', colorLink: '#ad203a', borderRadius: 6 },
         components: {

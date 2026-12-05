@@ -9,6 +9,7 @@ import type { ProjectData } from '@mbc360/shared/types';
 import { composeReviewOwner } from '@mbc360/shared/config/reviewers';
 import '../styles/concept.css';
 import './RegisterPageHeader.css';
+import { projectLabel } from '../utils/projectLabel';
 
 // Header of every single-register page (2026-10-02 concept): breadcrumb to the
 // responsibility group, title with gate + Open/Read-only tags, one meta line
@@ -53,7 +54,7 @@ export default function RegisterPageHeader({
           )}
         </div>
         <p className="rph-meta">
-          {project.identity.id} · {project.identity.productSku}
+          {projectLabel(project.identity.id, project.identity.productSku)}
         </p>
         {reviewOwnerText && <ReviewOwnerLine text={reviewOwnerText} />}
         {config.description && (
@@ -133,7 +134,7 @@ export function CompositePageHeader({
           <h1 className="rph-title">{title}</h1>
         </div>
         <p className="rph-meta">
-          {project.identity.id} · {project.identity.productSku}
+          {projectLabel(project.identity.id, project.identity.productSku)}
         </p>
         {reviewOwnerText && <ReviewOwnerLine text={reviewOwnerText} />}
         <p className="rph-desc">{linkSheetNames(description, project.identity.id)}</p>

@@ -399,8 +399,8 @@ async function seedRbac(): Promise<void> {
 // at the project owner's request: they sat in the Users list beside the real
 // people with names like "Quality Reviewer (demo)". The 13 workbook review
 // owners below (Chris, Tuan, George, …) still seed — they are the people the
-// demo project is assigned to. For dev-login, use one of those or a real
-// Microsoft 365 account that has signed in once.
+// demo project is assigned to. They cannot sign in themselves; for
+// local testing use your own Microsoft 365 email (add it in PINNED_ADMINS).
 
 // The 13 review areas each have a named owner in the source workbook (encoded
 // as the tab-name prefix: Tuan-, George-, ChiChu-, ...). Seeding them as real

@@ -6,6 +6,7 @@
 // It is DERIVED from the tables the rules themselves read (ACKNOWLEDGEMENT_FUNCTIONS, SUPERSESSION_FACTS, CHANGE_AREA_FUNCTIONS, IMPACT_FUNCTIONS, ...),
 // never retyped, so it cannot say something the rules do not. It lists the decisions that NAME a function; a function the rules do not name yet simply
 // has no line (the card says so), which is itself the honest answer. Review-role keys are those of config/reviewers.ts. [ASSUMPTION: R6-Q44]
+import { GATE_READINESS } from '../config/gateReadiness';
 import { REVIEW_ROLES } from '../config/reviewers';
 import { ACKNOWLEDGEMENT_FUNCTIONS } from './readinessAck';
 import { SUPERSESSION_COORDINATOR, SUPERSESSION_FACTS } from './formulaLifecycle';
@@ -19,11 +20,6 @@ import { TRANSFER_REVIEW_FUNCTION_KEYS } from './evidenceStandard';
 
 const GATE_OF_ITEM = /^sg(\d{2})-/;
 
-function gateNumbers(itemIds: string[]): string {
-  const numbers = [...new Set(itemIds.map((id) => GATE_OF_ITEM.exec(id)?.[1]).filter((n): n is string => !!n))].sort();
-  return numbers.map((n) => String(Number(n))).join(', ');
-}
-
 // Every decision that names this function, one short sentence each.
 export function functionAuthority(roleKey: string): string[] {
   const lines: string[] = [];
@@ -31,8 +27,11 @@ export function functionAuthority(roleKey: string): string[] {
   const acknowledged = Object.entries(ACKNOWLEDGEMENT_FUNCTIONS)
     .filter(([, slots]) => slots.some((slot) => slot.includes(roleKey)))
     .map(([item]) => item);
-  if (acknowledged.length > 0) {
-    lines.push(`Acknowledges the generated "not applicable" of ${acknowledged.length} gate item${acknowledged.length === 1 ? '' : 's'} (Gate ${gateNumbers(acknowledged)})`);
+  // One line per item, naming it, so the person sees WHICH "not applicable" they are answerable for, not just how many.
+  for (const itemId of acknowledged) {
+    const gate = GATE_OF_ITEM.exec(itemId)?.[1];
+    const label = Object.values(GATE_READINESS).flat().find((i) => i.id === itemId)?.label ?? itemId;
+    lines.push(`Acknowledges the generated "not applicable" of "${label}"${gate ? ` (Gate ${Number(gate)})` : ''}`);
   }
 
   const facts = SUPERSESSION_FACTS.filter((f) => f.functions.includes(roleKey));

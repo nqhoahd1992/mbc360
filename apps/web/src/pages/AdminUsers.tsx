@@ -459,8 +459,8 @@ export default function AdminUsers() {
               <dd>{open.department ?? '—'}</dd>
               <dt>Sign-in</dt>
               {/* Same test as My Account: the seeded …@demo.mbc360.local
-                  accounts only ever come in through dev-login. */}
-              <dd>{open.email.endsWith('@demo.mbc360.local') ? 'Seeded account (dev login)' : 'Microsoft 365'}</dd>
+                  accounts have no way to sign in (no dev login any more). */}
+              <dd>{open.email.endsWith('@demo.mbc360.local') ? 'Seeded account (cannot sign in)' : 'Microsoft 365'}</dd>
               <dt>Authenticator</dt>
               <dd>{open.totpEnrolled ? 'Set up' : 'Not set up'}</dd>
             </dl>

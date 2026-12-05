@@ -23,6 +23,7 @@ import { usePermissionView } from '../auth/previewMode';
 import { currentGateIndex, gateIndex, gateReadinessChecklist, isAwaitingDecision, isGatePassed, isGateSignedStanding } from '@mbc360/shared/utils/gateProgress';
 import { canDecideGate, gateDecisionReason } from '@mbc360/shared/utils/projectAuthority';
 import './GateFlowTable.css';
+import { suggestedGateOwner } from '@mbc360/shared/config/reviewers';
 import { patchArray, useDraft } from '../hooks/useDraft';
 import SaveBar from './SaveBar';
 import GateReadinessPanel from './GateReadinessPanel';
@@ -473,13 +474,28 @@ export default function GateFlowTable({
             title: 'Owner',
             width: 140,
             render: (_, r) => (
-              <UserSelect
-                hideSource
-                value={r.draftRecord.owner}
-                placeholder={r.meta.primaryOwner}
-                disabled={r.locked || r.signedLocked}
-                onChange={(v) => patch(r.draftIndex, { owner: v })}
-              />
+              <>
+                <UserSelect
+                  hideSource
+                  value={r.draftRecord.owner}
+                  // The Owner is a PERSON; the gate's usual function (Stage_Map's "Primary owner") is only a hint, shown under the field.
+                  placeholder="Choose a person"
+                  disabled={r.locked || r.signedLocked}
+                  onChange={(v) => patch(r.draftIndex, { owner: v })}
+                />
+                {/* Suggested, not filled in: the field is required and saved by a person, and a value nobody chose would also open the
+                    unsaved-changes prompt on every visit. One click puts the suggested person in. */}
+                {!r.draftRecord.owner && !r.locked && !r.signedLocked && (() => {
+                  const hint = suggestedGateOwner(r.meta.primaryOwner, project.identity.reviewers);
+                  return hint ? (
+                    <Button type="link" size="small" style={{ paddingInline: 0 }} onClick={() => patch(r.draftIndex, { owner: hint.name })}>
+                      Use {hint.name} ({hint.label})
+                    </Button>
+                  ) : (
+                    <div style={{ color: 'var(--c-text-3, #888)', fontSize: 12 }}>Usually {r.meta.primaryOwner}</div>
+                  );
+                })()}
+              </>
             ),
           },
           {

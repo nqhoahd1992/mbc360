@@ -8,7 +8,7 @@ import './Login.css';
 
 // The only entry point when there is no usable session — rendered in place, at
 // whatever page was being opened (App.tsx). Microsoft 365 through AppHub is the
-// single sign-in method (dev-login stays a raw endpoint for local testing);
+// single sign-in method (or Microsoft 365 signed in by the server itself, as a fallback);
 // MBc360 has never had a password sign-in.
 //
 // Since 2026-11-17 (AppHub repo docs/11-ai-remove-password-login.md) this
@@ -37,7 +37,7 @@ import './Login.css';
 // 2026-10-02 redesign (wireframe option A): one flat card; any notice sits
 // ABOVE the button, so it is read before acting.
 
-type Reason = 'no_role' | 'inactive' | 'no_account' | 'hub_expired' | 'hub_failed';
+type Reason = 'no_role' | 'inactive' | 'no_account' | 'hub_expired' | 'hub_failed' | 'tenant' | 'sign_in_failed';
 
 const MESSAGES: Record<Reason, { tone: 'warn' | 'bad'; title: string; body: (email?: string) => React.ReactNode }> = {
   no_role: {
@@ -75,6 +75,20 @@ const MESSAGES: Record<Reason, { tone: 'warn' | 'bad'; title: string; body: (ema
     title: 'That AppHub sign-in link has expired',
     body: () => 'It has expired or was already used. Try again.',
   },
+  tenant: {
+    tone: 'bad',
+    title: "That isn't a company account",
+    body: (email) => (
+      <>
+        {email ? <b>{email}</b> : 'That account'} belongs to another organisation. Sign in with your company Microsoft 365 account.
+      </>
+    ),
+  },
+  sign_in_failed: {
+    tone: 'bad',
+    title: 'Sign-in with Microsoft failed',
+    body: () => 'Try again.',
+  },
   hub_failed: {
     tone: 'bad',
     title: 'Sign-in through AppHub failed',
@@ -109,14 +123,20 @@ export default function Login({ denied }: { denied?: AccessDenial | null }) {
   const [redirecting, setRedirecting] = useState(false);
   // null while asking the server whether AppHub is configured.
   const [microsoft, setMicrosoft] = useState<boolean | null>(null);
+  // Microsoft 365 signed in by the server itself (GET /api/auth/microsoft): the way in when AppHub is not used or is down.
+  const [direct, setDirect] = useState(false);
   const params = new URLSearchParams(window.location.search);
   const queryError = params.get('auth_error');
   const hubError = params.get('hub_error');
   const reason: Reason | undefined = denied
     ? denied.reason
-    : queryError === 'no_role' || queryError === 'inactive'
+    : queryError === 'no_role' || queryError === 'inactive' || queryError === 'tenant'
       ? queryError
-      : hubError === 'no_account'
+      : queryError === 'no_account'
+        ? 'no_account'
+        : queryError === 'error'
+          ? 'sign_in_failed'
+          : hubError === 'no_account'
         ? 'no_account'
         : hubError === 'expired'
           ? 'hub_expired'
@@ -126,20 +146,30 @@ export default function Login({ denied }: { denied?: AccessDenial | null }) {
   const email = denied?.email ?? params.get('as') ?? undefined;
   // Refused for WHO they are: AppHub's (and Microsoft's) session is still
   // alive, so a plain retry signs the same account in again.
-  const refused = reason === 'no_role' || reason === 'inactive';
+  const refused = reason === 'no_role' || reason === 'inactive' || reason === 'tenant';
   const message = reason ? MESSAGES[reason] : undefined;
   const next = nextPath();
   // Full-page navigation: the server redirects to AppHub (api auth/auth.controller.ts login).
-  const signInUrl = `/api/auth/login${next ? `?${new URLSearchParams({ next })}` : ''}`;
+  // Through AppHub when it is configured; otherwise (local development, or AppHub down by its address
+  // /api/auth/microsoft) Microsoft 365 directly. After a refusal Microsoft shows its account picker.
+  const signInUrl =
+    microsoft || !direct
+      ? `/api/auth/login${next ? `?${new URLSearchParams({ next })}` : ''}`
+      : `/api/auth/microsoft${refused ? '?prompt=select_account' : ''}`;
 
   useEffect(() => {
     fetch('/api/auth/options')
-      .then((res) => (res.ok ? (res.json() as Promise<{ microsoft?: boolean }>) : undefined))
+      .then((res) => (res.ok ? (res.json() as Promise<{ microsoft?: boolean; direct?: boolean }>) : undefined))
       .then((options) => {
-        const on = options?.microsoft === true;
-        setMicrosoft(on);
-        // Nothing to explain → straight on to AppHub; replace() keeps this screen out of the Back history.
-        if (on && !reason) window.location.replace(signInUrl);
+        const hub = options?.microsoft === true;
+        const dir = options?.direct === true;
+        setMicrosoft(hub);
+        setDirect(dir);
+        // Nothing to explain → straight on to AppHub (or Microsoft); replace() keeps this screen out of the Back history.
+        // The URL is rebuilt here because state set above is not visible yet.
+        if ((hub || dir) && !reason) {
+          window.location.replace(hub ? signInUrl : '/api/auth/microsoft');
+        }
       })
       .catch(() => setMicrosoft(false));
     // Once per mount: the URL (and so reason / signInUrl) does not change while this screen is shown.
@@ -155,7 +185,9 @@ export default function Login({ denied }: { denied?: AccessDenial | null }) {
   };
 
   // On the way to AppHub (or still asking whether it is configured).
-  const goingOn = !reason && microsoft !== false;
+  const available = microsoft === true || direct;
+  const goingOn = !reason && (microsoft === null || available);
+  const target = microsoft ? 'AppHub' : 'Microsoft';
 
   return (
     <div className="concept-tokens ln">
@@ -172,7 +204,7 @@ export default function Login({ denied }: { denied?: AccessDenial | null }) {
 
         {goingOn && (
           <div className="ln-foot" role="status" aria-live="polite">
-            <Spin size="small" /> &nbsp;Taking you to AppHub…
+            <Spin size="small" /> &nbsp;Taking you to {microsoft === null ? 'sign-in' : target}…
           </div>
         )}
 
@@ -182,23 +214,25 @@ export default function Login({ denied }: { denied?: AccessDenial | null }) {
           </Notice>
         )}
 
-        {microsoft === false && (
+        {microsoft === false && !direct && (
           <Notice tone="bad" title="Sign-in isn't available">
-            AppHub is not configured on this server (HUB_URL, HUB_APP). Contact your administrator.
+            Neither AppHub (HUB_URL, HUB_APP) nor Microsoft 365 sign-in (AUTH_TENANT_ID, AUTH_CLIENT_ID, AUTH_CLIENT_SECRET) is configured on this server. Contact your administrator.
           </Notice>
         )}
 
-        {reason && microsoft && (
+        {reason && available && (
           <Button block size="large" className="ln-btn" loading={redirecting} onClick={() => void signIn()}>
             {!redirecting && <MicrosoftLogo />}
-            {redirecting ? 'Redirecting to AppHub…' : 'Sign in with Microsoft 365'}
+            {redirecting ? `Redirecting to ${target}…` : 'Sign in with Microsoft 365'}
           </Button>
         )}
 
-        {reason && microsoft && (
+        {reason && available && (
           <p className="ln-foot">
             {refused
-              ? 'Signed in as the wrong person? Sign out of AppHub, then sign in again with the right account.'
+              ? microsoft
+                ? 'Signed in as the wrong person? Sign out of AppHub, then sign in again with the right account.'
+                : 'Signed in as the wrong person? Use the button to choose a different Microsoft account.'
               : 'Use your company Microsoft 365 account. An administrator must add you to MBc360 and assign a role first.'}
           </p>
         )}

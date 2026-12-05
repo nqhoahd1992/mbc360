@@ -1,12 +1,9 @@
-import { useState } from 'react';
-import { Popover, Select } from 'antd';
+import { Popover } from 'antd';
 import type { ProjectData } from '@mbc360/shared/types';
 import { LEAD_ASSIGNABLE_ROLE_KEYS, REVIEW_ROLES, reviewRoleFieldLabel } from '@mbc360/shared/config/reviewers';
 import { functionAuthority } from '@mbc360/shared/utils/functionAuthority';
 import HistoryTimeline, { type HistoryItem } from './HistoryTimeline';
 import { useSession } from '../auth/useSession';
-import { useAppStore } from '../store/useAppStore';
-import { usePickerUsers } from '../hooks/useUserOptions';
 import '../styles/concept.css';
 import '../pages/ProjectOverview.css';
 
@@ -16,7 +13,7 @@ import '../pages/ProjectOverview.css';
 // pickers on the Create form or the names shown beside each sheet group in the sidebar.
 //
 // The FUNCTION rows (Safety / Scientific Review, Technical Claims, Quality, …, added 2026-11-05) are editable by the project's
-// Lead or an administrator, since a project may be created with nobody in a function and still needs to get one later. A
+// Lead or an administrator in Edit project (Overview) — not in this table, which only shows them (2026-12-05) — since a project may be created with nobody in a function and still needs to get one later. A
 // function with nobody in it reads Unassigned, and whatever needs that authority waits; nobody is substituted for it. The picker
 // offers every active user, not only people holding a matching company role; whether it should be limited is R6-Q3 [ASSUMPTION: R6-Q3].
 //
@@ -26,9 +23,6 @@ export default function ProjectTeamCard({ project }: { project: ProjectData }) {
   const { user, isAdmin } = useSession();
   const me = user?.displayName?.trim();
   const { identity } = project;
-  const users = usePickerUsers();
-  const setFunctionAssignees = useAppStore((s) => s.setFunctionAssignees);
-  const [saving, setSaving] = useState<string | null>(null);
   const canAssign = isAdmin || (!!me && identity.projectLead?.trim() === me);
 
   const rows = [
@@ -48,18 +42,6 @@ export default function ProjectTeamCard({ project }: { project: ProjectData }) {
     meta: e.by + ' · ' + e.date.slice(0, 10),
     detail: e.before ? undefined : 'First named',
   }));
-  const userIdOf = (name: string) => users.find((u) => u.displayName === name)?.id;
-  const userOptions = users.map((u) => ({ value: u.id, label: u.displayName, roleName: u.roleName ?? '—' }));
-
-  const assign = async (roleKey: string, userId: string) => {
-    setSaving(roleKey);
-    try {
-      await setFunctionAssignees(identity.id, [{ roleKey, userId }]);
-    } finally {
-      setSaving(null);
-    }
-  };
-
   return (
     <section className="c-card po-card" aria-label="Project team">
       <div className="po-card-head">
@@ -67,7 +49,7 @@ export default function ProjectTeamCard({ project }: { project: ProjectData }) {
           <h2 className="po-card-title">Project team</h2>
           <p className="po-card-sub">
             {people.size} {people.size === 1 ? 'person' : 'people'} · the Lead, the person assigned to each review area when the project was created, and whoever holds each function
-            {canAssign ? ' (you can assign the functions below)' : ''}
+            {canAssign ? ' (change them with Edit project, at the top of this page)' : ''}
           </p>
         </div>
       </div>
@@ -85,21 +67,7 @@ export default function ProjectTeamCard({ project }: { project: ProjectData }) {
               <tr key={r.key}>
                 <td className="po-strong">{r.role}</td>
                 <td data-label="Person">
-                  {r.isFunction && canAssign ? (
-                    <Select
-                      showSearch
-                      size="middle"
-                      style={{ width: '100%', minWidth: 0, maxWidth: 260 }}
-                      placeholder="Unassigned"
-                      optionFilterProp="label"
-                      popupMatchSelectWidth={false}
-                      loading={saving === r.key}
-                      disabled={saving === r.key}
-                      value={r.name ? userIdOf(r.name) ?? r.name : undefined}
-                      options={userOptions}
-                      onChange={(value) => void assign(r.key, value as string)}
-                    />
-                  ) : r.name ? (
+                  {r.name ? (
                     <>
                       {r.name}
                       {me && r.name === me && <span className="c-tag c-tag-ok" style={{ marginLeft: 8 }}>You</span>}

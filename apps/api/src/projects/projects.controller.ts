@@ -38,14 +38,14 @@ import type { NewProjectReviewer } from './project-scaffold';
 // requires a signed-in user and `@CurrentUser()` is the audited actor — the
 // client can no longer pass its own "changed by" name (it used to).
 interface CreateProjectBody {
-  id?: string;
-  productCode: string;
+  id: string;
+  productCode?: string;
   projectLead: string;
   productGroup: string;
   brandCustomer: string;
   dateOpened?: string;
   targetLaunchDate: string;
-  productSku: string;
+  productSku?: string;
   ownerDepartment: string;
   markets?: string[];
   reviewers?: Record<string, string> | NewProjectReviewer[];
@@ -122,9 +122,8 @@ export class ProjectsController {
   ): Promise<ProjectEnvelope> {
     const idempotencyKey = this.idempotency.requireKey(key);
     for (const field of [
-      'productCode',
+      'id',
       'projectLead',
-      'productSku',
       'ownerDepartment',
       'productGroup',
       'brandCustomer',
@@ -147,14 +146,14 @@ export class ProjectsController {
     return this.projects.create(
       user.id,
       {
-        id: body.id?.trim() || undefined,
-        productCode: body.productCode.trim(),
+        id: body.id.trim(),
+        productCode: body.productCode?.trim() || undefined,
         projectLead: body.projectLead.trim(),
         productGroup: body.productGroup?.trim() ?? '',
         brandCustomer: body.brandCustomer?.trim() ?? '',
         dateOpened: body.dateOpened ? new Date(body.dateOpened) : new Date(),
         targetLaunchDate: new Date(body.targetLaunchDate),
-        productSku: body.productSku.trim(),
+        productSku: body.productSku?.trim() ?? '',
         ownerDepartment: body.ownerDepartment.trim(),
         markets: body.markets ?? [],
         reviewers: normaliseReviewers(body.reviewers),

@@ -5,6 +5,7 @@ import type { GateSignOffRole } from '../types';
 import { COSTING_STATUS_NOT_APPLICABLE, GATES, REQUIREMENT_NOT_APPLICABLE } from '../config/gates';
 import { GATE_PASSING_DECISIONS, PER_MARKET_GATES, findGateSignOff, gateSignOffMarkets, isGateSignOffSigned, isPerMarketGate } from '../config/gateSignOff';
 import { gateActionStates, gateEvidenceSnapshot, snapshotChanges } from './gateSnapshot';
+import { READINESS_WORKFLOW_ORDER } from '../config/readinessOrder';
 import { gateRefGateIds } from './gateRefs';
 import { acknowledgementState, isCriticalForAcknowledgement, type AcknowledgementSlot } from './readinessAck';
 import { requirementNaAckSettled } from './requirementNaAck';
@@ -1986,6 +1987,10 @@ export interface GateReadinessPart {
 
 export interface GateReadinessItem extends GateBlocker {
   satisfied: boolean;
+  // True for an item only signing can satisfy (a gate sign-off or a required reviewer's approval): always listed last.
+  signature?: boolean;
+  // A visible link under the item that takes the person to where it is done (a "not yet assessed" item: the assessment itself).
+  action?: string;
   // Only set when the list was built for one market's lane: 'market' = judged on that market's own data, 'project' = judged on the
   // whole project and so shared by every lane ("All markets" on screen).
   scope?: 'market' | 'project';
@@ -2076,6 +2081,31 @@ export function gateCheckAnchor(gate: string, check: string): string {
 function phaseSectionLink(gateId: string, scrollToId: string): GateBlockerLink | undefined {
   const phase = GATES.find((g) => g.id === gateId)?.phase;
   return phase ? { href: `/phase/${phase}`, scrollToId } : undefined;
+}
+
+// "Not yet assessed" as a short list of what to DO, like any item made of several conditions, instead of a paragraph (project owner,
+// 2026-12-06). Only the infant-contact trigger has more than one thing to record: the Family use age groups (when Family use is a target
+// user) and the written reason that infant contact is not reasonably foreseeable (when the question is asked at all). Other triggers keep
+// their one-paragraph explanation.
+function unassessedSteps(project: ProjectData, trigger: ReadinessTrigger): GateReadinessPart[] {
+  if (trigger !== 'infantContact') return [];
+  const selected = (project.checklists['targetUsers'] ?? []).filter((i) => i.selected).map((i) => i.label);
+  const steps: GateReadinessPart[] = [];
+  if (selected.includes(FAMILY_USE_TARGET_USER)) {
+    steps.push({
+      label: 'Confirm which age groups the Family use product is for',
+      satisfied: familyUseAgeGroupList(project.assessments).length > 0,
+      link: phaseSectionLink('SG02', assessmentAnchor('familyUse')),
+    });
+  }
+  if (foreseeableContactAsked(selected)) {
+    steps.push({
+      label: 'Record, with a reason, whether infant contact is reasonably foreseeable',
+      satisfied: foreseeableContactExcluded(project),
+      link: phaseSectionLink('SG02', assessmentAnchor('foreseeableContact')),
+    });
+  }
+  return steps;
 }
 
 function assessmentLink(trigger: ReadinessTrigger): GateBlockerLink | undefined {
@@ -2303,8 +2333,16 @@ function describeReadinessCheck(check: ReadinessCheck): string | undefined {
       const column = REGISTER_CONFIGS.find((c) => c.key === check.register)?.columns.find((c) => c.key === check.column);
       return `Fill "${column?.label ?? check.column}" on every row of "${registerTitle(check.register)}"`;
     }
-    case 'registerRowsComplete':
-      return `Complete every row of "${registerTitle(check.register)}"`;
+    case 'registerRowsComplete': {
+      // Names the columns (two steps on one register used to read identically: "Complete every row of …") and, where only some rows
+      // owe them, which rows are exempt.
+      const config = REGISTER_CONFIGS.find((c) => c.key === check.register);
+      const labelOf = (key: string) => config?.columns.find((c) => c.key === key)?.label ?? key;
+      const columns = check.columns.map(labelOf);
+      const list = columns.length > 1 ? `${columns.slice(0, -1).join(', ')} and ${columns[columns.length - 1]}` : columns[0];
+      const exempt = check.when ? ` except rows where ${labelOf(check.when.column)} is ${check.when.notIn.map((v) => `"${v}"`).join(' or ')}` : '';
+      return `Fill in ${list} on every row of "${registerTitle(check.register)}"${exempt}`;
+    }
     case 'registerNoBadRows':
       return `Resolve the flagged rows in "${registerTitle(check.register)}"`;
     case 'registerSomeRow':
@@ -2789,10 +2827,18 @@ export function gateReadinessChecklist(
     // statement about the project — the data source exists and is empty — and the
     // fix is somebody filling it in, so it must not read as a gap in the software.
     if (triggerState === 'notAssessed') {
+      const steps = unassessedSteps(laneProject, req.trigger!);
       items.push({
         id: req.id,
         label: req.label,
-        detail: `Not yet assessed.\n${TRIGGER_UNASSESSED_EXPLANATIONS[req.trigger!]}\nUntil it is recorded, this cannot be treated as not applicable.`,
+        // Two or more things to record: the steps are the instruction (listed under the item); one or none: the paragraph.
+        detail:
+          steps.length >= 2
+            ? 'Not yet assessed: it is unknown whether infants are included. Until every step is recorded, this cannot be treated as not applicable.'
+            : steps.length === 1
+              ? `Not yet assessed. To do: ${steps[0].label.charAt(0).toLowerCase()}${steps[0].label.slice(1)}.\nUntil it is recorded, this cannot be treated as not applicable.`
+              : `Not yet assessed.\n${TRIGGER_UNASSESSED_EXPLANATIONS[req.trigger!]}\nUntil it is recorded, this cannot be treated as not applicable.`,
+        ...(steps.length >= 2 ? { parts: steps } : {}),
         satisfied: false,
         hardBlock: req.tier !== 'Supporting',
         advisory: req.tier === 'Supporting' || undefined,
@@ -2800,7 +2846,9 @@ export function gateReadinessChecklist(
         // one of the recorded assessments — it may sit on another gate's tab
         // (the family-use age groups decide the infant pathway at Gates 2–10
         // but are answered at Gate 02).
-        link: assessmentLink(req.trigger!) ?? resolveCheckLink(gateId, req.check),
+        // With steps, the link goes to the first one still to do: that block is on the page (a block that does not apply is not drawn).
+        link: steps.find((x) => !x.satisfied)?.link ?? assessmentLink(req.trigger!) ?? resolveCheckLink(gateId, req.check),
+        ...(assessmentLink(req.trigger!) ? { action: 'Go to the assessment' } : {}),
         source: req.source,
         tier: req.tier,
         coverageNote: req.coverageNote,
@@ -2902,6 +2950,7 @@ export function gateReadinessChecklist(
       advisory,
       link: resolveCheckLink(gateId, req.check),
       parts: readinessParts(laneProject, effectiveCheck, gateId, laneMarket),
+      ...(req.explain ? { detail: req.explain } : {}),
       source: req.source,
       tier: req.tier,
       coverageNote: req.coverageNote,
@@ -2960,13 +3009,15 @@ export function gateReadinessChecklist(
   // point of the mechanism, not a soft nicety.
   items.push(...unclosedRegistersBlocking(project, gateId));
 
+  // `everyMarketGateSignedOff` (Gate 11 needs Gate 10 signed for every market) is NOT a signature of this gate: it is a prerequisite, so it is
+  // listed first among the work, not last (2026-12-05).
   // The gate sign-off goes LAST (user-reported 2026-10-07): the panel reads as
   // the order the work happens — evidence, then next actions, then the three
   // signatures that attest to all of it. Declared order in GATE_READINESS has
   // the sign-off item ahead of the B3-derived evidence items, which put it above
   // work that has to be finished before anyone can sign.
   const signOffIds = new Set(
-    relevantReqs.filter((r) => r.check.kind === 'gateSignedOff' || r.check.kind === 'everyMarketGateSignedOff').map((r) => r.id),
+    relevantReqs.filter((r) => r.check.kind === 'gateSignedOff').map((r) => r.id),
   );
   const criticalIds = new Set(
     relevantReqs
@@ -2974,12 +3025,32 @@ export function gateReadinessChecklist(
       .map((r) => r.id),
   );
   for (const item of items) if (criticalIds.has(item.id)) item.critical = true;
-  const ordered = [...items.filter((i) => !signOffIds.has(i.id)), ...items.filter((i) => signOffIds.has(i.id))];
+  for (const item of items) if (signOffIds.has(item.id)) item.signature = true;
+  const ordered = sortByWorkflow(gateId, items);
   if (market) {
     const marketItems = new Set(['impact-hold', 'critical-next-actions', 'open-next-actions']);
     for (const i of ordered) i.scope = PER_MARKET_ITEM_IDS.has(i.id) || marketItems.has(i.id) ? 'market' : 'project';
   }
   return ordered;
+}
+
+// The order the readiness list is shown in: the order the work happens (config/readinessOrder.ts). Holds first, then the gate's content items in
+// the order the table gives them, then the open next actions, the registers still to close, the Phase Gate Flow card, and the signatures
+// last. Stable: items the table does not name keep their relative position, after the named ones.
+export function workflowRank(gateId: string, item: { id: string; signature?: boolean }): number {
+  if (item.signature) return 5000;
+  if (item.id.endsWith('-gate-flow')) return 1100;
+  if (item.id === 'change-hold' || item.id === 'impact-hold') return 0;
+  const tail = ['critical-next-actions', 'open-next-actions', 'unclosed-registers'].indexOf(item.id);
+  if (tail >= 0) return 1000 + tail;
+  const at = (READINESS_WORKFLOW_ORDER[gateId] ?? []).indexOf(item.id);
+  return at >= 0 ? 100 + at : 900;
+}
+export function sortByWorkflow<T extends { id: string; signature?: boolean }>(gateId: string, items: readonly T[]): T[] {
+  return items
+    .map((item, index) => ({ item, index, rank: workflowRank(gateId, item) }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map((x) => x.item);
 }
 
 // Every register whose OWN highest listed gate (gateRefHighestGateId) is at

@@ -15,9 +15,10 @@ import { useAppStore } from '../store/useAppStore';
 import { PHASES, phaseLabel } from '@mbc360/shared/config/gates';
 import { formatGate, getNavGroups, getRegisterConfig, navItemHref } from '@mbc360/shared/config/registers';
 import { currentGateNumber, phaseProgress } from '@mbc360/shared/utils/gateProgress';
-import { globalNavFor } from '../config/globalNav';
+import { ADMIN_SUBMENU, REFERENCE_DATA_SUBMENU, globalNavFor } from '../config/globalNav';
 import { usePermissionView } from '../auth/previewMode';
 import './CommandPalette.css';
+import { projectLabel } from '../utils/projectLabel';
 
 interface Command {
   id: string;
@@ -46,6 +47,9 @@ function highlight(text: string, query: string) {
     </>
   );
 }
+
+// Sections of the system pages, reference data first, then access & integrations.
+const SYSTEM_GROUPS = [REFERENCE_DATA_SUBMENU, ADMIN_SUBMENU];
 
 export default function CommandPalette({
   open,
@@ -102,7 +106,9 @@ export default function CommandPalette({
     const list: Command[] = globalNavFor(isAdmin).map((entry) => ({
       id: `global-${entry.path}`,
       title: entry.title,
-      group: 'Pages',
+      // The system pages (Users, Roles, Integrations, the company reference data) form their own sections, shown last,
+      // named as the Administration panel names them.
+      group: typeof entry.sidebar === 'object' ? entry.sidebar.submenu : 'Pages',
       path: entry.path,
       keywords: entry.keywords,
       icon: entry.icon,
@@ -113,7 +119,7 @@ export default function CommandPalette({
       const gate = currentGateNumber(p);
       list.push({
         id: `project-${p.identity.id}`,
-        title: `${p.identity.id} — ${p.identity.productSku}`,
+        title: projectLabel(p.identity.id, p.identity.productSku, ' — '),
         group: 'Projects',
         path: `/projects/${p.identity.id}`,
         keywords: `${p.identity.productCode} ${p.identity.brandCustomer} ${p.identity.productGroup}`,
@@ -244,6 +250,7 @@ export default function CommandPalette({
         ...commands.filter((c) => c.group === ws),
         ...commands.filter((c) => c.group === 'Projects'),
         ...commands.filter((c) => c.group === 'Pages'),
+        ...SYSTEM_GROUPS.flatMap((g) => commands.filter((c) => c.group === g)),
       ];
     } else {
       ranked = commands
@@ -275,6 +282,9 @@ export default function CommandPalette({
       }
       by.get(c.group)!.push(c);
     }
+    // System sections always come last, whatever matched best.
+    const rank = (g: string) => (SYSTEM_GROUPS.includes(g) ? 1 + SYSTEM_GROUPS.indexOf(g) : 0);
+    order.sort((a, b) => rank(a) - rank(b));
     return order.map((group) => ({ group, items: by.get(group)! }));
   }, [query, commands, activeProject]);
   // Keyboard order is the order on screen.

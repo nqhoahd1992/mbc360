@@ -7,6 +7,7 @@ import { useAppStore } from '../store/useAppStore';
 import { PHASE_1 } from '@mbc360/shared/config/phases';
 import { AREA_ROLES, FUNCTION_ROLES, REVIEW_ROLES, reviewRoleFieldLabel } from '@mbc360/shared/config/reviewers';
 import { isGatePassed } from '@mbc360/shared/utils/gateProgress';
+import { PROJECT_ID_FORMAT, nextProjectId } from '@mbc360/shared/utils/projectId';
 import { isChangeOpen } from '@mbc360/shared/config/changeTriggers';
 import { useSession } from '../auth/useSession';
 import { usePermissionView } from '../auth/previewMode';
@@ -49,6 +50,12 @@ export default function ProjectList() {
   const grants = useAppStore((s) => s.permissionGrid?.grants ?? EMPTY_GRANTS);
   const [open, setOpen] = useState(false);
   const [form] = Form.useForm<NewProjectForm>();
+  // Each time the form opens, offer the next free ID unless one is already there.
+  useEffect(() => {
+    if (open && !form.getFieldValue('id')) {
+      form.setFieldsValue({ id: nextProjectId(projects.map((p) => p.identity.id), new Date().getFullYear()) });
+    }
+  }, [open, form, projects]);
   // The real signed-in identity — NOT the "View as" simulator: archiving and
   // deleting change real data, so a demo role switch must not grant them.
   const session = useSession();
@@ -107,7 +114,7 @@ export default function ProjectList() {
   };
   const submitCreate = async () => {
     const values = await form.validateFields();
-    if (projects.some((p) => p.identity.id === values.id)) {
+    if (projects.some((p) => p.identity.id.toLowerCase() === values.id.trim().toLowerCase())) {
       message.error('Project ID already exists');
       return;
     }
@@ -117,6 +124,7 @@ export default function ProjectList() {
     try {
       await createProject({
         ...values,
+        id: values.id.trim(),
         dateOpened: dayjs().format('YYYY-MM-DD'),
         targetLaunchDate: values.targetLaunchDate ? values.targetLaunchDate.format('YYYY-MM-DD') : '',
         markets: values.markets ?? [],
@@ -454,13 +462,20 @@ export default function ProjectList() {
         <Form form={form} layout="vertical">
           <div className="pl-form-section">Project identification</div>
           <div className="pl-form-grid">
-            <Form.Item name="id" label="Project ID" rules={[{ required: true }]}>
-              <Input placeholder="MBC-2026-003" />
+            {/* Required. Offered as MBc-<year>-<next number>; the person may change it. */}
+            <Form.Item
+              name="id"
+              label="Project ID"
+              rules={[{ required: true }, { pattern: PROJECT_ID_FORMAT, message: 'Use the form MBc-yyyy-001' }]}
+            >
+              <Input placeholder="MBc-2026-001" />
             </Form.Item>
-            <Form.Item name="productCode" label="Product Code" rules={[{ required: true }]}>
+            {/* Product Code / SKU and Product Name are optional at creation (2026-12-05): they are filled in later, on the Project
+                Identification card of Phase 1. */}
+            <Form.Item name="productCode" label="Product Code/SKU">
               <Input />
             </Form.Item>
-            <Form.Item name="productSku" label="Product / SKU" rules={[{ required: true }]}>
+            <Form.Item name="productSku" label="Product Name">
               <Input />
             </Form.Item>
             <Form.Item name="productGroup" label="Product Group" rules={[{ required: true }]}>

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Alert, Button, Input, Select, Tooltip } from 'antd';
 import {
   CheckOutlined,
@@ -21,6 +22,7 @@ import {
 } from '@mbc360/shared/utils/vulnerableUsers';
 import { useDraft } from '../hooks/useDraft';
 import { useRegisterFreeze } from '../hooks/useRegisterFreeze';
+import Notice from './Notice';
 import SaveBar from './SaveBar';
 import RequiredMark from './RequiredMark';
 import UserSelect from './UserSelect';
@@ -101,6 +103,13 @@ export default function VulnerableUserAssessmentTable({
       .filter((user) => (project.checklists['targetUsers'] ?? []).some((i) => i.selected && i.label === user))
       .filter((user) => user !== group);
 
+  // "Yes" has to be a choice of its own: with no group named yet there is no row to show it by, so a click on it used to change nothing on
+  // screen (and, with no target user implying a group, there was no way to name one either).
+  const [yes, setYes] = useState(false);
+  // The answer rests on who the product is for, so until at least one Gate 02 target user is chosen NEITHER answer can be given (project
+  // owner, 2026-12-06): "Yes" would have nothing to name its group from and "No" would be an answer about nobody. An answer already recorded is
+  // left as it is. UI only: the server still accepts what it accepted before.
+  const awaitingTargetUsers = !readOnly && draft.length === 0 && !(project.checklists['targetUsers'] ?? []).some((i) => i.selected);
   const saysNone = draft.some((r) => groupOf(r) === NO_VULNERABLE_GROUP);
   const named = draft.filter((r) => groupOf(r) !== NO_VULNERABLE_GROUP);
   const answered = draft.length > 0;
@@ -123,8 +132,19 @@ export default function VulnerableUserAssessmentTable({
 
   const rowFor = (group: string) => ({ ...createEmptyRegisterRow(VULNERABLE_REGISTER), vulnerableGroup: group });
 
-  const chooseNone = () => update([rowFor(NO_VULNERABLE_GROUP)]);
-  const chooseSome = () => update(named);
+  const chooseNone = () => {
+    setYes(false);
+    update([rowFor(NO_VULNERABLE_GROUP)]);
+  };
+  const chooseSome = () => {
+    setYes(true);
+    update(named);
+  };
+  // Every group the register can name, minus the explicit "none" and the ones already on the list: the picker that lets a person name a
+  // group the Gate 02 target users do not imply (Safety / Regulatory may identify the context independently — Round 4 question 25).
+  const groupOptions = (getRegisterConfig(VULNERABLE_REGISTER)?.columns.find((c) => c.key === 'vulnerableGroup')?.options ?? [])
+    .filter((g) => g !== NO_VULNERABLE_GROUP && !draft.some((r) => groupOf(r) === g))
+    .map((g) => ({ value: g, label: g }));
   const addGroup = (group: string) =>
     update([...draft.filter((r) => groupOf(r) !== NO_VULNERABLE_GROUP), rowFor(group)]);
   const removeGroup = (group: string) => update(draft.filter((r) => groupOf(r) !== group));
@@ -201,13 +221,21 @@ export default function VulnerableUserAssessmentTable({
           Gate 02 cannot pass until this is answered. The two answers are mutually exclusive — choosing &quot;No&quot;
           removes every group below.
         </p>
+        {awaitingTargetUsers && (
+          <Notice tone="warn" title="Choose the target users first">
+            No Gate 02 target user is selected yet, and this answer depends on them — so neither Yes nor No can be given until at least one is.{' '}
+            <Link className="c-link" to={`/projects/${project.identity.id}/phase/1?gate=SG02&scrollTo=sec-checklist-targetUsers`}>
+              Open Gate 02 →
+            </Link>
+          </Notice>
+        )}
         <div className="vua-opts" role="radiogroup">
           <button
             type="button"
             role="radio"
             className="vua-opt"
-            aria-checked={answered && mode === 'some'}
-            disabled={rowsOff}
+            aria-checked={mode === 'some' && (answered || yes)}
+            disabled={rowsOff || awaitingTargetUsers}
             onClick={chooseSome}
           >
             <span className="vua-dot" />
@@ -221,7 +249,7 @@ export default function VulnerableUserAssessmentTable({
             role="radio"
             className="vua-opt"
             aria-checked={mode === 'none'}
-            disabled={rowsOff}
+            disabled={rowsOff || awaitingTargetUsers}
             onClick={chooseNone}
           >
             <span className="vua-dot" />
@@ -235,7 +263,7 @@ export default function VulnerableUserAssessmentTable({
         </div>
       </section>
 
-      {mode === 'some' && (
+      {mode === 'some' && !awaitingTargetUsers && (
         <>
           {/* Read-only: this screen never writes back to the Gate 02 checklist. */}
           <section className="c-card vua-src">
@@ -284,6 +312,18 @@ export default function VulnerableUserAssessmentTable({
           </section>
 
           <section className="c-card">
+            {!rowsOff && groupOptions.length > 0 && (
+              <div className="vua-add">
+                <Select
+                  showSearch
+                  style={{ width: '100%', maxWidth: 360 }}
+                  placeholder="Name a vulnerable group…"
+                  value={null}
+                  options={groupOptions}
+                  onChange={(g: string) => addGroup(g)}
+                />
+              </div>
+            )}
             {named.length === 0 ? (
               <div className="vua-empty">
                 <SafetyCertificateOutlined />

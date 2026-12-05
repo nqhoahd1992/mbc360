@@ -3,6 +3,8 @@ import { Button, Empty, Tooltip } from 'antd';
 import {
   CheckCircleFilled,
   ClockCircleFilled,
+  EditOutlined,
+  SafetyCertificateOutlined,
   LockOutlined,
   RightCircleFilled,
   RightOutlined,
@@ -13,6 +15,7 @@ import { currentMarketTracks, withdrawalClosureOpen } from '@mbc360/shared/utils
 import { useAppStore } from '../store/useAppStore';
 import { GATE_FIELD_LABELS, GATES, PHASES, phaseLabel } from '@mbc360/shared/config/gates';
 import { isSignedOff } from '@mbc360/shared/types';
+import { CRITICAL_GATES, INDEPENDENT_FUNCTION_BY_GATE } from '@mbc360/shared/config/gateSignOff';
 import { isChangeOpen } from '@mbc360/shared/config/changeTriggers';
 import {
   currentGateIndex,
@@ -29,6 +32,7 @@ import ImpactAssessmentCard from '../components/ImpactAssessmentCard';
 import { referenceNotices } from '@mbc360/shared/utils/referenceSnapshot';
 import ProjectTeamCard from '../components/ProjectTeamCard';
 import StopProjectCard from '../components/StopProjectCard';
+import EditProjectDrawer from '../components/EditProjectDrawer';
 import { marketsAwaitingSupersession, transitioningVersions } from '@mbc360/shared/utils/formulaLifecycle';
 import { useSession } from '../auth/useSession';
 import Notice from '../components/Notice';
@@ -62,6 +66,8 @@ export default function ProjectOverview() {
   const project = useAppStore((s) => s.projects.find((p) => p.identity.id === projectId));
   const changes = useAppStore((s) => s.changes);
   const session = useSession();
+  // Edit project: the declaration fields, changed after creation in one drawer (components/EditProjectDrawer.tsx).
+  const [editingProject, setEditingProject] = useState(false);
   const [showAllBacktracks, setShowAllBacktracks] = useState(false);
   const [showAllGateChanges, setShowAllGateChanges] = useState(false);
 
@@ -112,6 +118,7 @@ export default function ProjectOverview() {
 
   return (
     <div className="concept po">
+      <EditProjectDrawer project={project} open={editingProject} onClose={() => setEditingProject(false)} />
       <header className="po-header">
         <div className="po-title-row">
           <h1 className="po-title">{identity.productSku || identity.id}</h1>
@@ -126,6 +133,17 @@ export default function ProjectOverview() {
             )
           ) : (
             <span className="c-tag c-tag-dot c-tag-ok">All 12 gates passed</span>
+          )}
+          {!archived && (
+            <Button
+              size="small"
+              type="link"
+              className="po-head-link"
+              icon={<EditOutlined />}
+              onClick={() => setEditingProject(true)}
+            >
+              Edit project
+            </Button>
           )}
           {archived && (
             <span className="c-tag">
@@ -143,7 +161,7 @@ export default function ProjectOverview() {
             only ever repeated reading. */}
         <p className="po-meta">
           {identity.id}
-          {identity.productCode && <> · {identity.productCode}</>}
+          {identity.productCode ? <> · {identity.productCode}</> : <> · Product Code/SKU not set</>}
           {identity.productGroup && <> · {identity.productGroup}</>}
           {identity.brandCustomer && <> · {identity.brandCustomer}</>}
           {identity.projectLead && (
@@ -275,6 +293,13 @@ export default function ProjectOverview() {
                 {GATE_ICON[s].label}
               </span>
             ))}
+            {/* The review team's seven critical gates (Round 4 question 29(3), CRITICAL_GATES): an independent function signs there. */}
+            <span>
+              <span className="po-crit">
+                <SafetyCertificateOutlined /> Critical
+              </span>
+              Needs an independent reviewer
+            </span>
           </div>
         </div>
 
@@ -354,8 +379,26 @@ export default function ProjectOverview() {
                     const state = gateState(project, meta.id);
                     const record = project.gates.find((g) => g.gateId === meta.id);
                     const isCurrent = currentGate?.id === meta.id;
+                    const critical = CRITICAL_GATES.includes(meta.id);
+                    const independent = INDEPENDENT_FUNCTION_BY_GATE[meta.id]?.label;
                     return (
-                      <Tooltip key={meta.id} title={meta.purpose}>
+                      // One tooltip for the whole gate (a second one on the Critical tag would open on top of this one).
+                      <Tooltip
+                        key={meta.id}
+                        title={
+                          critical ? (
+                            <>
+                              <div>{meta.purpose}</div>
+                              <div style={{ marginTop: 8 }}>
+                                <b>Critical gate.</b> Prepared, Reviewed and Approved must be three different people
+                                {independent ? <>, and one reviewer or approver must represent <b>{independent}</b> (the independent function)</> : null}.
+                              </div>
+                            </>
+                          ) : (
+                            meta.purpose
+                          )
+                        }
+                      >
                         <button
                           type="button"
                           className={`po-gate po-gate-${state}${isCurrent ? ' po-gate-now' : ''}`}
@@ -367,6 +410,11 @@ export default function ProjectOverview() {
                             <span className="po-gate-title">
                               Gate {meta.number}
                               <span className="po-gate-state">{GATE_ICON[state].label}</span>
+                              {critical && (
+                                <span className="po-crit">
+                                  <SafetyCertificateOutlined /> Critical
+                                </span>
+                              )}
                             </span>
                             <span className="po-gate-name">{meta.name}</span>
                             {record?.owner && state !== 'locked' && (
@@ -399,8 +447,8 @@ export default function ProjectOverview() {
             <div>
               <h2 className="po-card-title">Market readiness</h2>
               <p className="po-card-sub">
-                Gates 10-12 run per market; launch needs an Approved PIF first
-                {readySummary.total > 0 && ` · ${readySummary.state} (${readySummary.ready} of ${readySummary.total})`}
+                Gates 10–12 are tracked separately for each market. A market needs its Product Information File (PIF) approved before its launch can be approved.
+                {readySummary.total > 0 && ` ${readySummary.ready} of ${readySummary.total} ${readySummary.total === 1 ? 'market has' : 'markets have'} passed Gate 11.`}
               </p>
             </div>
             <Link className="c-link po-head-link" to={`/projects/${identity.id}/phase/4`}>

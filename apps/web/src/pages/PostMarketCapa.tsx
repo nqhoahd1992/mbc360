@@ -31,6 +31,7 @@ import './AdminUsers.css';
 import './PostMarketCapa.css';
 
 import FormDrawer from '../components/FormDrawer';
+import { projectLabel } from '../utils/projectLabel';
 // The original sixteen-option list. Round 4 question 10 confirmed it "mixes
 // source, issue type and action" and the Gate 12 checklist was split into three
 // accordingly (config/phases.ts) — but this per-record field was not, so it
@@ -144,7 +145,7 @@ export default function PostMarketCapa() {
         <div style={{ minWidth: 0 }}>
           <h1 className="au-title">Post-Market / Complaint &amp; CAPA</h1>
           <p className="au-meta">
-            {id} · {project.identity.productSku} · Gate 12
+            {projectLabel(id, project.identity.productSku)} · Gate 12
           </p>
           <p className="au-desc">
             Use after launch to capture complaints, adverse events, post-market surveillance and CAPA links. Internal panel

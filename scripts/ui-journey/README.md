@@ -1,6 +1,6 @@
 # UI journey driver
 
-Drives the real app in a browser, as a user would — the only thing that is not the interface is the dev-login that opens the session.
+Drives the real app in a browser, as a user would — the only thing that is not the interface is the session cookie (apps/api/scripts/session-cookie.ts) that opens the session.
 Used to walk one project from Gate 1 to Gate 12 through the screens (project `MBC-2026-101` on the dev database; Gates 1 and 2 are done).
 
 Setup (same as `scripts/ui-check/shot.cjs`): `npm i --no-save playwright-core`, a throwaway API (`PORT=3001 node apps/api/dist/main.js` after `npm run build`)

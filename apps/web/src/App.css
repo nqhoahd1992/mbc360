@@ -233,3 +233,6 @@ a.hb-link:hover {
 .ant-tooltip-inner,
 .gsp-problem { white-space: pre-line; }
 .gso-missing-list { margin: 4px 0 0; padding-left: 20px; }
+
+/* The asterisk after a required field's label (ConfigProvider form.requiredMark, App.tsx). */
+.form-req { color: #cf1322; font-weight: 600; }

@@ -658,7 +658,7 @@ function toProjectDataRaw(
   const project: ProjectData = {
     identity: {
       id: p.id,
-      productCode: p.productCode,
+      productCode: p.productCode ?? '',
       projectLead: p.projectLead,
       productGroup: p.productGroup,
       brandCustomer: p.brandCustomer,

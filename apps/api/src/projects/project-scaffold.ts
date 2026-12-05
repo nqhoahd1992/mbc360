@@ -25,13 +25,15 @@ export interface NewProjectInput {
   // Supplied explicitly so Project.id and the frontend's ProjectIdentity.id are
   // the same value — it is what appears in every /projects/:id URL. Omit only
   // for a caller that genuinely has no code, and a cuid is generated instead.
-  id?: string;
-  productCode: string;
+  id?: string; // always given by the API (ProjectsController requires it); optional here only for the seeder
+  /** Blank = not known yet (stored as NULL). */
+  productCode?: string;
   projectLead: string;
   productGroup: string;
   brandCustomer: string;
   dateOpened: Date;
   targetLaunchDate: Date;
+  /** The product's name; blank = not known yet. */
   productSku: string;
   ownerDepartment: string;
   markets: string[];
@@ -170,7 +172,7 @@ export async function createProjectWithScaffold(
   const project = await tx.project.create({
     data: {
       ...(input.id ? { id: input.id } : {}),
-      productCode: input.productCode,
+      productCode: input.productCode?.trim() || null,
       projectLead: input.projectLead,
       productGroup: input.productGroup,
       brandCustomer: input.brandCustomer,

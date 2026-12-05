@@ -374,6 +374,21 @@ export function ownerFunctionWithPeople(text: string, reviewers: Record<string, 
   return entries.map((e, i) => (i === 0 ? '' : e.sep) + e.text).join('');
 }
 
+// The person to SUGGEST as a gate's Owner: the first function named in the gate's "Primary owner" ("Project owner / Sales / NPD") that
+// somebody holds on this project. Only a suggestion — the Owner field is chosen and saved by a person (SW-26) — and it is never made up:
+// a gate whose functions nobody holds, or that map to no review role, gets none.
+export function suggestedGateOwner(
+  primaryOwner: string,
+  reviewers: Record<string, string> | undefined,
+): { name: string; label: string } | undefined {
+  for (const token of primaryOwner.split(/\s+\/\s+|\s*\+\s*/)) {
+    const role = OWNER_FUNCTION_ROLES[token.trim().toLowerCase()];
+    const name = role ? reviewers?.[role]?.trim() : '';
+    if (role && name) return { name, label: OWNER_FUNCTION_DISPLAY[role] ?? token.trim() };
+  }
+  return undefined;
+}
+
 // The register columns that hold such a function: fixed, plain text, named Owner or Person in charge.
 export function isOwnerFunctionColumn(column: { key: string; type: string; editable?: boolean }): boolean {
   return column.editable === false && column.type === 'text' && (column.key === 'owner' || column.key === 'personInCharge');

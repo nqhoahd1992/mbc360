@@ -69,6 +69,7 @@ import {
   type ReadinessCheck,
   type ReadinessRequirement,
 } from '../src/config/gateReadiness';
+import { READINESS_WORKFLOW_ORDER } from '../src/config/readinessOrder';
 import { PHASE_CONFIGS } from '../src/config/phases';
 import { getRegisterConfig } from '../src/config/registers';
 import { RM_EVIDENCE_REGISTER } from '../src/utils/rmEvidence';
@@ -934,6 +935,22 @@ const openEvidence = verifyEvidenceFrozen();
 verifyRegisterReads();
 verifyColumnReadsFresh();
 verifyRegisterGateLists();
+
+// S9 — the readiness list's work order (config/readinessOrder.ts) must name every item of every gate, and nothing else. A requirement added
+// without a place in the order would sink to an arbitrary position, and a stale id would silently stop ordering anything. Signature items are
+// not listed (they are always last); the one engine-made item that has a place, `skincare-for-two`, is allowed.
+function verifyWorkflowOrder(): void {
+  const ENGINE_ITEMS = new Set(['skincare-for-two']);
+  for (const [gate, items] of Object.entries(GATE_READINESS)) {
+    const listed = READINESS_WORKFLOW_ORDER[gate] ?? [];
+    const dup = listed.filter((id, i) => listed.indexOf(id) !== i);
+    for (const id of dup) fail('S9', gate, id, 'listed twice in READINESS_WORKFLOW_ORDER');
+    const need = items.filter((i) => i.check.kind !== 'gateSignedOff').map((i) => i.id);
+    for (const id of need) if (!listed.includes(id)) fail('S9', gate, id, 'not in READINESS_WORKFLOW_ORDER — add it where its work happens (after what it needs, before what needs it)');
+    for (const id of listed) if (!need.includes(id) && !ENGINE_ITEMS.has(id)) fail('S9', gate, id, 'in READINESS_WORKFLOW_ORDER but not a readiness item of this gate (stale, or a signature item)');
+  }
+}
+verifyWorkflowOrder();
 const assumptions = verifyAssumptions();
 
 // Debt counters — not failures, but printed every run so they cannot drift
@@ -1020,7 +1037,7 @@ if (notes.length > 0) {
 
 if (failures.length === 0) {
   console.log(
-    '\n✅ S1 (tên tham chiếu) · S2 (register rỗng) · S3 (giá trị seed) · S4 (dev-decision đã hỏi) · S5 (resolve Vòng 4) · TAG (giả định): sạch · S6 (nguồn không có gate): sạch · S7 (bản đồ cột đọc): sạch · S8 (gate của sổ): sạch\n',
+    '\n✅ S1 (tên tham chiếu) · S2 (register rỗng) · S3 (giá trị seed) · S4 (dev-decision đã hỏi) · S5 (resolve Vòng 4) · TAG (giả định): sạch · S6 (nguồn không có gate): sạch · S7 (bản đồ cột đọc): sạch · S8 (gate của sổ): sạch · S9 (thứ tự công việc): sạch\n',
   );
   process.exit(0);
 }
