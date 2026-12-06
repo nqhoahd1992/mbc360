@@ -1,0 +1,17 @@
+<section id="req-blockers" class="s">
+<p class="eyebrow">Nền tảng · Blocker</p>
+<h2 class="h2">Ba mức yêu cầu, chỉ hai mức đầu sinh ra blocker</h2>
+<div class="row" style="align-items:stretch; margin-top:8px">
+<div class="card card-top fl1"><h3 class="card-t">Mandatory</h3><p class="card-b">Phải xong trước khi gate qua. Chưa xong thì chặn.</p></div>
+<div class="card card-top fl1"><h3 class="card-t">Conditional</h3><p class="card-b">Chỉ bắt buộc khi điều kiện nêu ra áp dụng cho dự án này.</p></div>
+<div class="card card-top fl1"><h3 class="card-t">Supporting</h3><p class="card-b">Nên làm, không bắt buộc. Chưa làm thì chỉ bị nhắc, gate vẫn qua. Ví dụ: kết quả tính chi phí ở Gate 5.</p></div>
+</div>
+<ul class="bul" style="margin-top:12px">
+<li>Mỗi gate có danh sách yêu cầu riêng, chia ba mức như trên.</li>
+<li>Blocker là yêu cầu cần chặn mà chưa đạt. Hệ thống liệt kê blocker ngay ở gate.</li>
+<li>Danh sách chia ba nhóm theo thứ tự làm: yêu cầu của gate, Phase Gate Flow, chữ ký.</li>
+<li>Bấm vào blocker là tới đúng chỗ cần xử lý.</li>
+<li>Blocker lại chia hai nhóm: gỡ được hay không gỡ được bằng Proceed with Conditions (nói ở phần ngoại lệ).</li>
+</ul>
+<aside>Khoảng 2 phút. Ba mức này là định nghĩa của chính đội chuyên gia: Mandatory phải xong trước khi gate qua; Conditional chỉ bắt buộc khi điều kiện áp dụng; Supporting là thực hành tốt và cho thêm bối cảnh, không giữ gate lại: chưa làm thì hiện thành dòng cảnh báo vàng ở nhóm "Will not block, but confirm", không tính vào số blocker. Ví dụ: kết quả tính chi phí ở Gate 5 là Supporting; chỉ khi yêu cầu thương mại của dự án là Must thì một mục Conditional riêng mới chặn. Phần mềm chỉ làm một việc: tính lại danh sách này mỗi khi dữ liệu đổi, và chặn quyết định đi tiếp khi còn blocker. Blocker chia tiếp theo một trục khác: Proceed with Conditions gỡ được hay không (nói ở slide về ngoại lệ có kiểm soát). Lưu ý đừng gọi ba mức này là ba loại blocker: Supporting không bao giờ chặn.</aside>
+</section>

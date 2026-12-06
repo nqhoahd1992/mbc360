@@ -1,0 +1,15 @@
+<section id="req-flow" class="s">
+<p class="eyebrow">Nền tảng · Đường đi của một gate</p>
+<h2 class="h2">Từ blocker đến gate mở: bốn bước, không bỏ bước</h2>
+<div class="chain" style="margin-top:8px">
+<div class="chain-i"><p class="chain-n">1</p><h3 class="card-t">Làm các yêu cầu</h3><p class="card-b">Làm từng yêu cầu bắt buộc, nhập bằng chứng.</p></div>
+<p class="chain-x">→</p>
+<div class="chain-i"><p class="chain-n">2</p><h3 class="card-t">Phase Gate Flow</h3><p class="card-b">Trạng thái Complete, Owner, hạn, bằng chứng. Cũng là một blocker.</p></div>
+<p class="chain-x">→</p>
+<div class="chain-i"><p class="chain-n">3</p><h3 class="card-t">Ký ba lần</h3><p class="card-b">Prepared, Reviewed, Approved, mỗi người bằng mã xác thực. Người ký chọn quyết định; ký đi tiếp chỉ được khi gate đã Complete.</p></div>
+<p class="chain-x">→</p>
+<div class="chain-i"><p class="chain-n">4</p><h3 class="card-t">Gate qua</h3><p class="card-b">Gate sau mở. Dữ liệu đã ký bị khóa.</p></div>
+</div>
+<p class="lead" style="margin-top:12px">Hết blocker (gồm cả Phase Gate Flow) thì tới chữ ký. Chữ ký là dòng cuối cùng, chỉ thỏa được bằng cách ký, và <b>chữ ký của người Approved là quyết định cuối cùng của gate</b>.</p>
+<aside>Khoảng 2 phút. Đây là sợi chỉ xuyên suốt phần demo và khớp với danh sách readiness trên màn hình: các yêu cầu của gate, rồi Phase Gate Flow (Owner xác nhận trạng thái Complete, hạn, bằng chứng; đây cũng được đếm là blocker), rồi chữ ký. Chữ ký là dòng duy nhất chỉ thỏa được bằng cách ký, nên màn hình đếm blocker "trước khi ký" mà không tính nó. Quyết định không có sẵn từ trước mà do người ký chọn khi ký: ký Proceed hoặc Proceed with Conditions bị từ chối nếu gate chưa Complete hoặc Phase Gate Flow chưa điền đủ, còn ký Hold hoặc N/A thì được ở mọi trạng thái (Backtrack không nằm trong cửa sổ ký). Chi tiết các lựa chọn khi ký ở slide ngay sau. Khi người Approved ký thì quyết định đi tiếp được ghi nhận; hệ thống từ chối nếu lúc đó còn blocker. Khi xem demo Gate 1, hãy theo dõi bốn bước này.</aside>
+</section>

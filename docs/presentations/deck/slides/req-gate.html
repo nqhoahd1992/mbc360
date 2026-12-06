@@ -1,0 +1,18 @@
+<section id="req-gate" class="s">
+<p class="eyebrow">Nền tảng · Gate</p>
+<h2 class="h2">Một gate là một điểm dừng, với năm quyết định</h2>
+<div class="row" style="align-items:stretch; margin-top:8px">
+<div class="card card-top fl1"><h3 class="card-t">Proceed</h3><p class="card-b">Đi tiếp sang gate sau.</p></div>
+<div class="card card-top fl1"><h3 class="card-t">Proceed with Conditions</h3><p class="card-b">Đi tiếp, kèm điều kiện được ghi lại và theo dõi.</p></div>
+<div class="card card-top fl1"><h3 class="card-t">Hold</h3><p class="card-b">Dừng tại gate này.</p></div>
+<div class="card card-top fl1"><h3 class="card-t">Backtrack</h3><p class="card-b">Quay lại gate trước và mở lại, kèm lý do.</p></div>
+<div class="card card-top fl1"><h3 class="card-t">N/A</h3><p class="card-b">Không áp dụng. Không cho qua.</p></div>
+</div>
+<p class="lead" style="margin-top:0; font-size:32px">Mỗi gate có một <b>trạng thái</b> và một <b>quyết định</b>.</p>
+<ul class="bul" style="font-size:28px">
+<li>Trạng thái: Not Started, In Progress, Complete, Gap, Hold, N/A.</li>
+<li><b>Gate qua</b> khi trạng thái là <b>Complete</b> và quyết định là <b>Proceed</b> hoặc <b>Proceed with Conditions</b>. Hold, N/A hay trạng thái khác thì chưa qua.</li>
+<li>Gate mở theo thứ tự. Gate 2 chỉ mở khi Gate 1 đã qua.</li>
+</ul>
+<aside>Khoảng 1,5 phút. Mỗi gate có một trạng thái (Not Started, In Progress, Complete, Gap, Hold, N/A) và một quyết định. Có năm quyết định: đi tiếp, đi tiếp có điều kiện, dừng, quay lại, hoặc không áp dụng (N/A). Chỉ hai quyết định đầu cho gate qua. Gate mở theo thứ tự, không nhảy cóc; riêng Gate 10 đến 12 chạy theo từng thị trường. Gate qua khi trạng thái Complete và quyết định là Proceed hoặc Proceed with Conditions, kèm hết blocker và đủ chữ ký (nói ở slide về đường đi của một gate). Trạng thái Gap không cho Proceed thường; Hold, Backtrack và N/A không bao giờ là qua.</aside>
+</section>

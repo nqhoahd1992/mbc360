@@ -1,0 +1,76 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-05T18:21:33Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "MBc360 — hệ thống kiểm soát phát triển sản phẩm (trình bày cho giám đốc)",
+ "cover": "cover",
+ "order": [
+  "cover",
+  "problem",
+  "what",
+  "req-overview",
+  "req-gate",
+  "req-blockers",
+  "req-trigger",
+  "req-assess",
+  "req-critical",
+  "req-hard",
+  "req-actions",
+  "req-flow",
+  "req-sign",
+  "critical",
+  "req-lock",
+  "walk",
+  "g1-create",
+  "g1-overview",
+  "g1-blockers",
+  "g1-work",
+  "g1-flow",
+  "g1-sign",
+  "g1-passed",
+  "status",
+  "faq"
+ ],
+ "sections": {
+  "s1": {
+   "description": "Vấn đề hôm nay và giải pháp MBc360.",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "Nền tảng: sáu yêu cầu của MBC và cách phần mềm đáp ứng.",
+   "start": "req-overview"
+  },
+  "s3": {
+   "description": "Đi qua Gate 1 bằng bảy bước, mỗi bước một ảnh chụp từ ứng dụng.",
+   "start": "walk"
+  },
+  "s4": {
+   "description": "Hiện trạng.",
+   "start": "status"
+  },
+  "s5": {
+   "description": "Phụ lục hỏi đáp.",
+   "start": "faq"
+  }
+ },
+ "faces": {
+  "be-vietnam-pro": {
+   "family": "Be Vietnam Pro",
+   "href": "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&display=swap"
+  },
+  "inter": {
+   "family": "Inter",
+   "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+  }
+ },
+ "designSystems": []
+}
