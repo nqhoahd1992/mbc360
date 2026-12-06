@@ -4,6 +4,7 @@ import { CheckOutlined, LinkOutlined, LockOutlined } from '@ant-design/icons';
 import type { ChecklistItem, YNNA } from '@mbc360/shared/types';
 import { assessmentAnchor } from '@mbc360/shared/config/assessments';
 import { foreseeableContactAsked, isMandatoryChecklistSection } from '@mbc360/shared/utils/gateProgress';
+import { marketsDiffer, marketsTicked } from '@mbc360/shared/utils/marketChecklist';
 import { useAppStore } from '../store/useAppStore';
 import { patchArray, useDraft } from '../hooks/useDraft';
 import RequiredMark from './RequiredMark';
@@ -41,6 +42,7 @@ export default function ChecklistSection({
   requiresPrimary,
   foreseeableContact,
   market,
+  linkedMarkets,
 }: {
   projectId: string;
   sectionKey: string;
@@ -66,9 +68,13 @@ export default function ChecklistSection({
   // Target Users only (Round 5 question 1(d), project owner 2026-11-09): the ONE foreseeable-contact question lives in this card and
   // is shown while no maternal or infant user is ticked in the draft. Its answer is saved with the section, by the same Save.
   foreseeableContact?: { rationale: string; confirmedBy: string };
+  // Target Countries / Markets only (SW-74): the options are the project's Countries / Markets in Project Identification. Ticking or
+  // un-ticking one changes THAT list, through the same rules, when this section is saved; nothing here is a second answer.
+  linkedMarkets?: { markets: string[]; gate1Passed: boolean };
 }) {
   const setSection = useAppStore((s) => s.setChecklistSection);
   const setAssessments = useAppStore((s) => s.setAssessments);
+  const setMarkets = useAppStore((s) => s.setMarkets);
   const project = useAppStore((s) => s.projects.find((p) => p.identity.id === projectId));
   const { draft, dirty: itemsDirty, update, markSaved: markItemsSaved, discard: discardItems } = useDraft(items);
   const contact = useDraft({ rationale: foreseeableContact?.rationale ?? '', confirmedBy: foreseeableContact?.confirmedBy ?? '' });
@@ -109,7 +115,9 @@ export default function ChecklistSection({
   const save = async () => {
     if (contactBlocking) return false;
     let ok = true;
-    if (itemsDirty) ok = await setSection(projectId, sectionKey, draft);
+    // The markets first: the section's ticks are read from the project, so the project has to say the same before the rest is written.
+    if (ok && linkedMarkets && marketsDiffer(draft, linkedMarkets.markets)) ok = await setMarkets(projectId, marketsTicked(draft));
+    if (ok && itemsDirty) ok = await setSection(projectId, sectionKey, draft);
     // The answer goes only while the question is asked and only if it changed; a hidden answer is left as it is.
     if (ok && contactAsked && contact.dirty) {
       ok = await setAssessments(projectId, {
@@ -133,7 +141,7 @@ export default function ChecklistSection({
       // Where one option must lead, a single choice leads by itself: nobody should have to open the only ticked option to say so.
       if (requiresPrimary && next.filter((i) => i.selected).length === 1) return next.map((i) => ({ ...i, isPrimary: i.selected }));
       return next;
-    });
+    }, { recheck: true });
   };
 
   // Every option is always shown, however long the list.
@@ -163,6 +171,18 @@ export default function ChecklistSection({
           {selectedCount ? `${selectedCount} selected` : 'None selected'} · {visible.length} options
         </span>
       </div>
+
+      {linkedMarkets && (
+        <p className="cl-hint cl-linked">
+          The project's Countries / Markets: ticking or un-ticking a market here changes that list.
+          {linkedMarkets.gate1Passed && ' Gate 1 has passed, so a market can be added but not removed (mark it Withdrawn on Market Regulatory & Launch Tracking).'}
+        </p>
+      )}
+      {linkedMarkets?.gate1Passed && !readOnly && marketsTicked(draft).some((m) => !linkedMarkets.markets.includes(m)) && (
+        <p className="cl-hint cl-linked">
+          A market added after Gate 1 needs Regulatory's impact assessment before it can be approved for launch. It is recorded on the Gate 10, 11 and 12 tabs, under the market.
+        </p>
+      )}
 
       {primaryMissing && !readOnly && (
         <Alert

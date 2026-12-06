@@ -58,6 +58,7 @@
     "verify:requirement-deferral": "tsx packages/shared/scripts/verify-requirement-deferral.ts",
     "verify:requirement-na": "tsx packages/shared/scripts/verify-requirement-na.ts",
     "verify:market-additions": "tsx packages/shared/scripts/verify-market-additions.ts",
+    "verify:market-checklist": "tsx packages/shared/scripts/verify-market-checklist.ts",
     "verify:scale-up-assessments": "tsx packages/shared/scripts/verify-scale-up-assessments.ts",
     "verify:change-control-assessments": "tsx packages/shared/scripts/verify-change-control-assessments.ts",
     "verify:market-lanes": "tsx packages/shared/scripts/verify-market-lanes.ts",

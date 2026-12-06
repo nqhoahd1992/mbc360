@@ -35,6 +35,7 @@
 // in the app. A narrower snapshot would let evidence change under a signature; a
 // wider one would invalidate signatures for edits to gates that have nothing to
 // do with this one [ASSUMPTION: R5-Q7].
+import { MARKET_CHECKLIST_SECTION } from './marketChecklist';
 import type { GateEvidenceSnapshot, GateFullRecord, ProjectData, RegisterRow } from '../types';
 import { PHASE_CONFIGS } from '../config/phases';
 import { REGISTER_CONFIGS } from '../config/registers';
@@ -404,6 +405,21 @@ export function snapshotLaterChanges(before: GateEvidenceSnapshot, after: GateEv
   return out;
 }
 
+// The Gate 2 market list is read from Countries / Markets (SW-74), and a market may be added after Gate 1 without reopening anything
+// (Round 5 question 12, `identity.markets` has no owning gate). So for that section only the options' own evidence links are compared:
+// which options are ticked, their status and Primary follow the project's markets and must not make a signature stale. Applied to both
+// sides, so a signature recorded before this existed (ticks in the digest) is compared on the same terms.
+function comparableChecklist(sectionKey: string, digest: string): string {
+  if (sectionKey !== MARKET_CHECKLIST_SECTION) return digest;
+  return digest
+    .split('|')
+    .map((entry) => {
+      const m = /^([^=]*)=[YN]\/[^/]*\/P?\/(.*)$/.exec(entry);
+      return m ? `${m[1]}=${m[2]}` : entry;
+    })
+    .join('|');
+}
+
 export function snapshotChanges(
   before: GateEvidenceSnapshot,
   after: GateEvidenceSnapshot,
@@ -421,7 +437,9 @@ export function snapshotChanges(
 
   for (const [key, digest] of Object.entries(after.checklists)) {
     // A section the signature never recorded predates it being in scope: not a change.
-    if (key in before.checklists && before.checklists[key] !== digest) changes.push(`Checklist changed: ${key}`);
+    if (key in before.checklists && comparableChecklist(key, before.checklists[key]) !== comparableChecklist(key, digest)) {
+      changes.push(`Checklist changed: ${key}`);
+    }
   }
   for (const [key, digest] of Object.entries(after.requirements)) {
     if ((before.requirements[key] ?? '') !== digest) changes.push(`Requirements changed: ${key}`);

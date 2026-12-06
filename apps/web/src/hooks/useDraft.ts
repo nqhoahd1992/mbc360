@@ -51,10 +51,13 @@ export function useDraft<T>(committed: T) {
     if (JSON.stringify(draft) === committedJson) setDirty(false);
   }
 
-  const update = (updater: T | ((prev: T) => T)) => {
+  // `recheck: true` asks for that same comparison after THIS edit, for a control that is easy to put back exactly as it was — ticking a tile and
+  // un-ticking it again (2026-12-06, user-reported: the Save bar and the "unsaved changes" prompt stayed after a tick that was undone). It costs one
+  // comparison per click, which is fine for a click and would not be for a keystroke, so the typing controls do not ask for it.
+  const update = (updater: T | ((prev: T) => T), options?: { recheck?: boolean }) => {
     setDraft((prev) => {
       const next = typeof updater === 'function' ? (updater as (prev: T) => T)(prev) : updater;
-      if (Array.isArray(next) && Array.isArray(prev) && next.length !== prev.length) recheck.current = true;
+      if (options?.recheck || (Array.isArray(next) && Array.isArray(prev) && next.length !== prev.length)) recheck.current = true;
       return next;
     });
     setDirty(true);

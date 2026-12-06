@@ -38,8 +38,10 @@
 .cl-detail-filled { color: var(--c-link); }
 .cl-detail-missing { color: var(--c-warn); }
 .cl-detail-missing::after { content: ''; position: absolute; top: 7px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--c-warn-dot); }
-.cl-save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-top: 0; }
-.cl-save > .save-bar { margin-left: auto; }
+/* The hairline belongs to this row, not to the Save bar inside it: the bar is pushed to the right and shrinks to its content, so its own
+   border-top only ran under the buttons. Here it spans the whole width of the card, like every other Save footer. */
+.cl-save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--c-border-2, #f0f0f0); }
+.cl-save > .save-bar { margin: 0 0 0 auto; padding-top: 0; border-top: 0; }
 
 .cl-drawer-sub { color: var(--c-text-3); font-size: 12px; font-weight: 400; }
 .cl-form { display: grid; gap: 16px; }

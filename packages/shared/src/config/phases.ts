@@ -17,6 +17,10 @@ export interface ChecklistSectionConfig {
   // types and actions and is not entangled with another's. Omitted = one list for the project. Only the checklists that are plainly a
   // market's own (post-market feedback arrives per market) are marked [ASSUMPTION: R6-Q8].
   marketScope?: 'each';
+  // SW-74 (project owner, 2026-12-06): the options ARE the project's markets. Which ones are ticked is read from Countries / Markets in
+  // Project Identification (`identity.markets`), never stored a second time; ticking or un-ticking one here changes that list through the
+  // same rules as editing it there. The row's own owner, status, evidence link and notes stay with this section.
+  linkedToMarkets?: true;
 }
 
 export interface RequirementRowConfig {
@@ -275,11 +279,12 @@ export const PHASE_1: PhaseConfig = {
       title: 'Target Countries / Markets',
       gate: '02',
       ownerFunction: 'Marketing / Regulatory',
+      // SW-74: linked to Countries / Markets in Project Identification, which has no "Other" — so neither has this list any more.
+      linkedToMarkets: true,
       options: [
         'Australia', 'Malaysia', 'Vietnam', 'Singapore', 'Thailand', 'Indonesia',
         'Philippines', 'China', 'Hong Kong', 'Taiwan', 'Japan', 'Korea', 'EU', 'UK',
         'USA', 'Canada', 'Middle East', 'UAE', 'Saudi Arabia', 'New Zealand',
-        'Other - specify',
       ],
     },
     {

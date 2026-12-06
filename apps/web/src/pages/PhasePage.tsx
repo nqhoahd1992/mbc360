@@ -786,8 +786,18 @@ export default function PhasePage() {
                         }
                       : undefined
                   }
+                  linkedMarkets={
+                    section.linkedToMarkets
+                      ? { markets: project.identity.markets, gate1Passed: isGateRefLocked(project, '01') }
+                      : undefined
+                  }
                   untickBlockedReason={
-                    section.key === 'targetUsers'
+                    section.linkedToMarkets
+                      ? (label) =>
+                          isGateRefLocked(project, '01') && project.identity.markets.includes(label)
+                            ? 'Gate 1 has passed: a market in the project is marked Withdrawn on Market Regulatory & Launch Tracking, not removed.'
+                            : undefined
+                      : section.key === 'targetUsers'
                       ? (label) => {
                           const pin = targetUsersPinnedByAssessment(project).find((p) => p.label === label);
                           return pin

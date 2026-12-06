@@ -13,6 +13,7 @@
 // Every field is read, not just the ones Phase 1 can WRITE: the rule engine
 // needs checklists/gateChecks/registers/bom/nextActions to evaluate readiness,
 // and a response missing them would make pages for later phases render empty.
+import { MARKET_CHECKLIST_SECTION, marketChecklistFor } from '@mbc360/shared/utils/marketChecklist';
 import { GATES } from '@mbc360/shared/config/gates';
 import { EVIDENCE_AREAS } from '@mbc360/shared/config/evidence';
 import {
@@ -552,6 +553,14 @@ function toProjectDataRaw(
       evidenceLink: opt(item.evidenceLink),
       notes: opt(item.notes),
     });
+  }
+
+  // SW-74: the Gate 2 market list is the project's Countries / Markets, read from it every time and never stored a second time.
+  if (checklists[MARKET_CHECKLIST_SECTION]) {
+    checklists[MARKET_CHECKLIST_SECTION] = marketChecklistFor(
+      checklists[MARKET_CHECKLIST_SECTION],
+      p.markets.map((m) => m.market),
+    );
   }
 
   const requirements: Record<string, RequirementItem[]> = {};

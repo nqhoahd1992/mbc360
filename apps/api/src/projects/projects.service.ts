@@ -1,3 +1,4 @@
+import { MARKET_CHECKLIST_SECTION, marketChecklistFor } from '@mbc360/shared/utils/marketChecklist';
 import {
   BadRequestException,
   ConflictException,
@@ -1247,6 +1248,10 @@ export class ProjectsService {
         const voided = acknowledgementsVoidedByTargetUsers(project, items);
         if (voided.length > 0) throw new BadRequestException(voidedAcknowledgementsMessage(voided));
       }
+      // SW-74: which markets are ticked is the project's Countries / Markets, not a second answer given here — a tick the client sends is
+      // read as it stands in the project (a market is added or removed through setMarkets, with its own rules), while the row's own
+      // status, evidence link and notes are kept as sent.
+      if (section === MARKET_CHECKLIST_SECTION) items = marketChecklistFor(items, project.identity.markets);
       const existing = row.checklistItems.filter((i) => i.sectionKey === section);
       if (items.length !== existing.length) {
         throw new BadRequestException(
@@ -5423,6 +5428,20 @@ export class ProjectsService {
         await this.syncMarketRequirementRows(tx, id, wanted);
         await this.syncMarketGateChecks(tx, id, wanted);
         await this.syncMarketChecklists(tx, id, wanted);
+        // SW-74: the Gate 2 market list reads as these markets (see project-mapper); the stored rows follow so what is in the database
+        // never says anything else.
+        if (added.length > 0) {
+          await tx.checklistItem.updateMany({
+            where: { projectId: id, sectionKey: MARKET_CHECKLIST_SECTION, label: { in: added } },
+            data: { selected: true, status: 'Y' },
+          });
+        }
+        if (removed.length > 0) {
+          await tx.checklistItem.updateMany({
+            where: { projectId: id, sectionKey: MARKET_CHECKLIST_SECTION, label: { in: removed } },
+            data: { selected: false, status: 'NA', isPrimary: false },
+          });
+        }
       }
       return { added, removed };
     });
