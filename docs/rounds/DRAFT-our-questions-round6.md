@@ -2,7 +2,12 @@
 
 **For:** the subject-matter team (NPD / Quality / Regulatory / Safety)
 
-This round has seventeen questions. They follow from your answers to questions 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 and 37 of Round 5. Question 1 asks how we should read the way the reviewer names are written; question 2 asks you to check a page that lists every role and what it is authorised to do; question 3 asks who may be named to hold a function on a project; question 4 asks what counts as a material change that voids an acknowledgement; question 5 asks how six answers you required should be recorded; question 6 asks how a change to a company list should reach the projects that already rely on it; question 7 asks how the fields of a post-market finding should be filled; question 8 asks which readiness items belong to one market; question 9 asks how the confirmations on a superseded safety finding should be checked; question 10 asks what counts as a change of basis on the watch-lists and how a reassessment is cleared; question 11 asks how the details of a version's supersession market by market should be read; question 12 asks how "critical" and the Change Control rule for a Claims Library change should be read; question 13 asks how the details of the scale-up assessment, area by area, should be read; question 14 asks how the details of who may accept a watch-list finding should be read; question 15 asks how the details of a gap carried by a tracked Next Action should be read; question 16 asks how the details of a Change Control that names a passed gate should be read, and what is not built yet; question 17 asks how a master change record and the links to it should be read, and what is not built yet.
+This round has fifty-seven questions. They follow from your answers in Round 5, and from details we found while building them. In short:
+
+- **Questions 1 to 17** are the details your Round 5 answers 1 to 11 and 37 leave open: how to read the reviewer names (1); a page listing every role and what it decides (2); who may be named to hold a function (3); what voids an acknowledgement (4); how foreseeable contact and the unstructured surveillance conditions are recorded (5); how a change to a company list reaches the projects relying on it (6); how the fields of a post-market finding are filled (7); which readiness items belong to one market (8); how a superseded safety finding is confirmed (9); what counts as a change of basis on the watch-lists (10); a version's supersession market by market (11); "critical" and Change Control for a Claims Library change (12); the scale-up assessment area by area (13); who may accept a watch-list finding (14); a gap carried by a tracked Next Action (15); a Change Control that names a passed gate (16); and one master change record (17).
+- **Questions 18 to 24** are details of other Round 5 answers: a market added after Gate 1 (18); closing a register (19); "not applicable" on a requirement row (20); deferring a Should or Could requirement (21); the general restricted-and-caution assessment (22); and two places where a field is now filled from company reference data (23 and 24).
+- **Questions 25 to 45** ask "have we read your answer correctly?": publication channels and the claim-use decision (25); the claim review at Gate 3 (26); Gates 10 to 12 per market and withdrawn markets (27); the regulatory dossier by component (28); costing at Gate 5 (29); performance feedback and early post-launch review (30); one person holding two roles (31); an open Critical action (32); updating the PIF of a market on sale (33); deviation records (34); pre-work (35); the evidence basis across the gates and release authorisation (36); approved artwork and release history (37); market pack requirements (38); register applicability (39); the approved change before the new formula version (40); watch-list screening at Gate 4 (41); the evidence standard (42); accepted conditions and problems found after a gate passed (43); which function each Owner word stands for (44); several changes behind one label (45).
+- **Questions 46 to 57** are later findings: Batch Formula Trace (46); proprietary-ingredient names and the label checklist (47); the evidence disposition of a raw material (48); several panel samples (49); pre-work on a register used at several gates (50); who records the claim review (51); classifying a raw material for the first time (52); artwork for each market (53); where the authority's notification is recorded (54); a publication channel first needed after Gate 10 (55); who completes the Regulatory checks on the artwork checklist (56); and how a review that found nothing is recorded (57).
 
 Where we say "the software development team" we mean the team building this application — not the owner of any product development project.
 
@@ -36,7 +41,7 @@ You did not say how these relate to each other, so the software development team
 | Safety / study reviewer | A specialist inside **Safety** (for *Infant testing triggered by use and risk*) | |
 | Authorised human-study reviewer | Its own function, no function named in front of it (for *Human-study approval before recruitment*) | |
 | Technical claims reviewer | Its own function, no function named in front of it (for *Product-performance evidence*) | |
-| Manufacturing / R&I | Two separate functions, either of which may acknowledge (for *Scale-up / pilot status*, alongside Quality) | |
+| Manufacturing / R&I | Two separate roles — the Manufacturing function and the R&I review area — either of which may acknowledge (for *Scale-up / pilot status*, alongside Quality) | |
 
 **(a)** Is this the right way to read the capital letters and the lower-case words? If not, how should they be read?
 
@@ -54,7 +59,7 @@ You did not say how these relate to each other, so the software development team
 - *Authorised human-study reviewer* — does it sit inside **Clinical / Study Coordinator**?
 - *Technical claims reviewer* — does it sit inside **Technical Claims**?
 
-**What we have built, so you can see the effect.** The four specialists and the two stand-alone names are each a separate field on the New Project form, and none of those six is required: a project may leave one empty and it then shows as **Unassigned**, and the item waits until somebody is named, as you asked in answer 37(b). We have **not** treated a Quality person as able to stand in for *Quality / microbiology reviewer*, and we have **not** treated *Authorised human-study reviewer* or *Technical claims reviewer* as the same as the functions you listed in 37(b). If you answer differently, we change who may acknowledge each item.
+**What we have built, so you can see the effect.** The four specialists and the two stand-alone names are each a separate field on the New Project form, and each is required like every other role. Only a project created before that rule can show one as **Unassigned**, and then the item waits until somebody is named, as you asked in answer 37(b). We have **not** treated a Quality person as able to stand in for *Quality / microbiology reviewer*, and we have **not** treated *Authorised human-study reviewer* or *Technical claims reviewer* as the same as the functions you listed in 37(b). If you answer differently, we change who may acknowledge each item.
 
 ---
 
@@ -64,7 +69,7 @@ You did not say how these relate to each other, so the software development team
 
 In answer 37(b) you asked us to record the authorised role matrix and the named assignments. The page does this. For every role a project can name, it shows:
 
-- whether the role is named when the project is created or left optional;
+- whether it is a review area, a function, or a specialist inside a function;
 - who holds it on this project (or Unassigned);
 - how many sheets it owns, co-reviews and co-signs;
 - which "not applicable" reasons it acknowledges (from your answer 1(a)), and which other role must acknowledge the same reason with it;
@@ -74,15 +79,14 @@ Below that the page lists the authority that does not belong to a role but to th
 
 **(a)** Please read the page. Is each role's authority correct? Please tell us what is wrong or missing.
 
-**(b)** The page lists seven kinds of authority that follow the project's assignments rather than a role. Please confirm or correct each:
+**(b)** The page lists seven kinds of authority that follow the project's assignments rather than a role. Six of them are below for you to confirm or correct (who nominates the signers of a phase or a gate is decided by the project owner, so it is shown on the page but not asked here):
 
 | Action | Who may do it today | Right? Or what should it be? |
 |---|---|---|
 | Record a gate's decision, or backtrack from it | The person nominated as "Approved by" for that gate, the project Lead, or an administrator | |
 | Approve a phase | The person the project Lead nominated for that row | |
 | Change a market's PIF, regulatory, claims and launch approvals | The project's Regulatory and Project Manager people, the project Lead, or an administrator | |
-| Confirm that an old formula version is superseded in a market | The project Lead, or an administrator | |
-| Nominate who signs a phase or a gate | The project Lead, or an administrator | |
+| Confirm that an old formula version is superseded in a market | Each of the ten facts: the person holding the function accountable for it; the market is coordinated by Quality; the completed transition is confirmed by the Final Approver authority | |
 | Assign or change who holds a function on the project | The project Lead, or an administrator | |
 | Acknowledge a "not applicable" reason the system wrote | The person holding the function named for that item | |
 
@@ -90,7 +94,7 @@ Below that the page lists the authority that does not belong to a role but to th
 
 ## Question 3 — Who may be named to hold a function on a project?
 
-*Where in the application:* On the **New Project** form (**All Projects** page), the **Functions** section; and the **Project team** card on a project's overview, where the project Lead can name or change who holds a function.
+*Where in the application:* On the **New Project** form (**All Projects** page), the **Functions** section; and the **Project team** card on a project's overview, which shows who holds each function. The project Lead names or changes the holder with **Edit project** on the same Overview.
 
 In answer 37(b) you said to "allow the project Lead to nominate authorised people **from the company role matrix**". We are not sure what the company role matrix is, so we have not built the limit it may imply.
 
@@ -107,7 +111,7 @@ Our reading is that it is the company-wide list of roles you gave us in answer F
 - (iii) open to anyone, as it is now;
 - (iv) something else (please describe).
 
-**(c)** If the choice is limited (or warned), which company role or roles may hold each function? Please fill in the right-hand column. Four of the functions have no obvious match in the list of 17: *Clinical / Study Coordinator*, *Finance*, *Legal / IP* and *Commercial approver*.
+**(c)** If the choice is limited (or warned), which company role or roles may hold each function? Please fill in the right-hand column. Four of the functions have no obvious match in the list of 17: *Clinical / Study Coordinator*, *Finance*, *Legal / IP* and *Commercial Approver*.
 
 | Function | Company role(s) that may hold it |
 |---|---|
@@ -118,13 +122,15 @@ Our reading is that it is the company-wide list of roles you gave us in answer F
 | Manufacturing | |
 | Finance | |
 | Legal / IP | |
-| Commercial approver | |
+| Commercial Approver | |
 | Authorised human-study reviewer | |
 | Technical claims reviewer | |
 | Quality / microbiology reviewer | |
 | Quality / post-market reviewer | |
 | Quality / change-control reviewer | |
 | Safety / study reviewer | |
+
+Quality, Regulatory, Packaging / Artwork and Project owner are also roles the Lead may assign. Should they too be limited to a matching company role?
 
 **(d)** For a function with no matching role in the list of 17, should a new company role be added, or may the Lead name anyone?
 
@@ -136,17 +142,20 @@ Our reading is that it is the company-wide list of roles you gave us in answer F
 
 In answer 1(c) you said that "a material change to target users, formula, markets, evidence or the rationale invalidates the affected acknowledgement", that the item is then reassessed against the new facts, and that "pure spelling or formatting corrections may retain the acknowledgement with a recorded editorial change". You did not say what counts as material, so we have read it as follows.
 
-**What we have built.** An acknowledgement is recorded against four facts of the project, and it stops counting, with the item waiting again, as soon as any of them changes:
+**What we have built.** An acknowledgement is recorded against these facts of the project, and it stops counting, with the item waiting again, as soon as any of them changes:
 
-- the **target users** ticked at Gate 02, and the age groups confirmed for a family-use product;
+- the **target users** ticked at Gate 02;
+- the **age groups** confirmed for a family-use product;
 - the project's **markets**;
-- the **major** formula version.
+- the **major** formula version;
+- whether the **foreseeable-contact reason** is given and confirmed (this counts only while no maternal or infant user is ticked);
+- the **Yes / No answers** to the four surveillance conditions the application cannot read (question 5).
 
 The item is then waiting for an acknowledgement again and the person is told the facts changed. Once the item's gate has passed its evidence is locked, so a change made afterwards (a market added after launch, for example) does not void it; changing those facts for a gate that has passed is a Backtrack, which reopens the gate. A change to the **wording** of the reason alone leaves the acknowledgement standing and the block says the wording was corrected.
 
-**What we have not built.** *Evidence* is not one of the four facts, because we could not tell which evidence you mean. A **minor** formula version does not void an acknowledgement: it does not reopen any gate, and voiding the acknowledgement of a gate that has already passed would reopen it without anyone deciding to.
+**What we have not built.** *Evidence* is not one of these facts, because we could not tell which evidence you mean. A **minor** formula version does not void an acknowledgement: it does not reopen any gate, and voiding the acknowledgement of a gate that has already passed would reopen it without anyone deciding to.
 
-**(a)** Is the list of four facts right? Please add or remove any.
+**(a)** Is this list of six facts right? Please add or remove any.
 
 **(b)** Which evidence should void an acknowledgement, if any? For example a new or changed safety, stability or claim-evidence record, or a change to the ingredient list's risk classification.
 
@@ -175,7 +184,7 @@ A project with no maternal or infant user ticked and no written reason is treate
 
 **(b)** Who answers each one, and at which gate? We placed the first two at Gate 02 and the four surveillance questions at Gate 12.
 
-**(c)** We now record the person who confirms the foreseeable-contact reason, as for "Administrative-only change" (answer 11), where you asked for confirmation by an authorised reviewer. Should the other answers (the four surveillance questions) also carry a confirming person and a date, as for the family-use ages? And who counts as an authorised person for each of them? Today any signed-in person can record themselves, and the application cannot tell whether they are authorised.
+**(c)** The four surveillance answers already carry the person who confirmed them ("Record as me"); what they lack is a date, which the family-use ages carry. Should they also carry one? And who counts as an authorised person for each of them? Today any signed-in person can record themselves, and the application cannot tell whether they are authorised.
 
 **(d)** Is the complaint trend one of the conditions the application cannot read? We read "a safety or adverse-event issue recorded on the post-market feedback list" as covering safety signals and adverse events only, so a trend of complaints with no safety component is not seen by the application. Please confirm.
 
@@ -187,26 +196,24 @@ A project with no maternal or infant user ticked and no written reason is treate
 
 ## Question 6 — How should a change to a company list reach the projects that already rely on it?
 
-*Where in the application:* the three company lists (Raw Material Risk Overlay, Regulatory market profiles, Claims Library) and, on each project, the **Project Overview**, in a block "Impact of changes to the company lists".
+*Where in the application:* the five company lists (Raw Material Risk Overlay, Regulatory market profiles, Claims Library, Restricted & Caution List, Proprietary Ingredient Names — they all raise the same signal, and this question describes the mechanism common to all) and, on each project, the **Project Overview**, in a block "Impact of changes to the company lists".
 
 In answer 1(d) you said that a passed gate keeps the list version it used; that a relevant list change "creates a tracked impact assessment, with an owner and due date"; that "a credible Critical safety issue, prohibition or mandatory market restriction puts affected current use/release on hold pending qualified review"; and that Safety/Regulatory and Quality decide scope, urgency and any reopening. You did not say who raises it, who owns the assessment, or what "use/release" means in the application. We have built the following.
 
 - **A passed gate keeps the lists it passed on.** A later edit changes nothing it decided; the project shows a notice of what changed.
-- **The person who changes a list raises the signal.** When saving they say whether the change is Critical (a safety issue, a prohibition or a mandatory market restriction), with the reason, and give the date by which the affected projects must review it.
-- **Every live project that relies on the entry and has passed at least one gate gets an impact assessment**, owned by the function that judges that kind of list: Safety for a material's risk classification; Regulatory for a market's requirements; Technical claims reviewer and Regulatory for claims wording.
-- **A Critical change puts release on hold, and only release.** Gates 10 to 12 cannot pass, and the markets the change covers cannot have launch approved or an actual launch date recorded, until every function on the assessment has concluded. Everything else in the project stays open so the work can be corrected. A market's requirements hold only that market; a material or a claim holds every market of the project.
+- **The person who changes a list raises the signal and proposes how critical it is.** When saving they propose a level (Low, Medium, High or Critical), say whether it is an urgent safety issue or mandatory restriction and whether a safety issue is involved, give the reason, and give the date by which the affected projects must review it.
+- **Every live project that relies on the entry and has passed at least one gate gets an impact assessment**, owned by the function that judges that kind of list: Safety for a material's risk classification; Regulatory for a market's requirements; for a Claims Library change, the Technical claims reviewer, Regulatory and Quality (and Safety when a safety issue is ticked).
+- **A Critical change puts release on hold, and only release.** A proposed Critical level holds release only once a qualified function on the project has confirmed it, unless it is urgent, which holds at once (see question 12 for the detail). Gates 10 to 12 cannot pass, and the markets the change covers cannot have launch approved or an actual launch date recorded, until every function on the assessment has concluded. Everything else in the project stays open so the work can be corrected. A market's requirements hold only that market; a material or a claim holds every market of the project.
 - **Each function records one conclusion**: "No impact", or "Impact on this project" naming the Change Control record that deals with it, with a rationale either way. The person who raised the change cannot conclude it, and an administrator account does not stand in for the function.
-- **A change that is not marked Critical** only opens the assessment; nothing is held.
+- **A change that is not proposed as Critical** only opens the assessment; nothing is held.
 
-**(a)** Is the person who changes the list the right person to say it is Critical, or should Safety / Regulatory confirm it before release is held?
+**(a)** Is "use/release" the right reading? We hold the release gates (10 to 12) and the launch of the markets affected. Should the hold also stop anything else, or should it reach products already on sale (for example by requiring a decision on their current use)?
 
-**(b)** Is "use/release" the right reading? We hold the release gates (10 to 12) and the launch of the markets affected. Should the hold also stop anything else, or should it reach products already on sale (for example by requiring a decision on their current use)?
+**(b)** Are the owners right: Safety for a material's classification, Regulatory for a market's requirements, and for claims wording the Technical claims reviewer, Regulatory and Quality (with Safety when a safety issue is ticked)?
 
-**(c)** Are the owners right: Safety for a material's classification, Regulatory for a market's requirements, Technical claims reviewer and Regulatory for claims?
+**(c)** Should a project that has not yet passed any gate also receive an assessment? We left it out because its checks already read the current list.
 
-**(d)** Should a project that has not yet passed any gate also receive an assessment? We left it out because its checks already read the current list.
-
-**(e)** An impact that needs rework is concluded by naming a Change Control record. Should concluding also reopen the affected gates, or is that for the people with authority to decide, as now?
+**(d)** An impact that needs rework is concluded by naming a Change Control record. Should concluding also reopen the affected gates, or is that for the people with authority to decide, as now?
 
 ## Question 7 — How should the fields of a post-market finding be filled and which are mandatory?
 
@@ -214,7 +221,7 @@ In answer 1(d) you said that a passed gate keeps the list version it used; that 
 
 In answer 2 you listed what each finding carries: a generated Finding ID, source/category, source record link, date identified, affected SKU/formula/batch and market(s), review-cycle ID, severity/priority and disposition, and you said Yes, No and Pending each carry a reviewer, a date and a rationale. All of it is built. You did not say which fields are mandatory or what values some of them take, so we read it as follows:
 
-- **Source / category:** the six kinds in your answer 2(b); mandatory, since that is what makes an issue a finding.
+- **Source / category:** the six kinds in your answer 2(b), plus one of ours, "No finding — the review found nothing" (it can only be answered No), used when a review found nothing (see question 57); mandatory, since that is what makes an issue a finding.
 - **Affected market(s):** several may be chosen; mandatory.
 - **Review cycle:** chosen from the project's post-launch review schedule (for example "Vietnam, three months") and the reviews already recorded; mandatory once the project has any review cycle. Until a market has launched there is none, and none is asked for.
 - **Severity / priority:** the same Low, Medium, High, Critical scale used elsewhere; optional.
@@ -241,8 +248,8 @@ In answer 2 you listed what each finding carries: a generated Finding ID, source
 
 You said that unrelated markets may continue where their own requirements are met. Gates 10 to 12 were already signed one market at a time, but every readiness item looked at the whole project, so an open finding or an unfinished label row in Vietnam also held Singapore. We now judge each market's lane on its own data. You did not list which items belong to a market, so we read it off which data carries a market:
 
-- **Judged per market:** the regulatory checklist and the ASEAN checklist, claim evidence in the SKU claims register, artwork approval and artwork claims, published-information approval, GMP links, released labels, regulatory approval, launch approval, the Gate 10 sign-off of each market, changes that name a market, and the post-launch review, baseline surveillance and Change-control items.
-- **Judged for the whole project, so they hold every market:** the formula and the raw-material evidence, safety evidence, the dossier and infant PIF content, claim evidence wording and exemptions, production and release pathway, complaints and CAPA, and the four surveillance conditions the application cannot read.
+- **Judged per market (37 items in all):** the regulatory checklist and the ASEAN checklist, claim evidence in the SKU claims register, artwork approval and artwork claims, published-information approval, GMP links, released labels, regulatory approval, launch approval, the Gate 10 sign-off of each market, changes that name a market, and the post-launch review, baseline surveillance and Change-control items. Also per market: the infant PIF content, the market pack requirements, markets added after Gate 1, the regulatory conditions that must be met before launch, the artwork change links, deviations (Gates 11 and 12) and a Critical deviation, the release pathway, the triage of post-market signals, and an open Critical post-market record.
+- **Judged for the whole project, so they hold every market:** the formula and the raw-material evidence, safety evidence, the dossier content, claim evidence wording and exemptions, production, complaints and CAPA, and the four surveillance conditions the application cannot read.
 - A record that names no market is treated as concerning every market, so it can hold a market but never release one.
 
 Two things are stricter than before: a market with no finding recorded for it is held at the Change-control item (a review that found nothing records a No for that market), and a project is ready exactly when all its markets are.
@@ -264,11 +271,7 @@ We went further than the readiness items, so that a market is not held by anothe
 
 **(e)** Is it right that an action on Gates 10 to 12 that names no market holds every market?
 
-**(f)** Should each market move through Gates 10, 11 and 12 on its own? For example, Singapore opens Gate 11 once its own Gate 10 has passed, while Vietnam is still on Gate 10. And may Phase 4 be closed while one market has launched and another has not passed Gate 10?
-
-**(g)** When a market's gate is sent back (Backtrack), should that affect only that market, or the other markets too?
-
-**(h)** When a market is added or withdrawn part-way through, which gate does its own track start at, and what happens to the gates it had already passed?
+**(f)** When one market's lane is sent back by a manual Backtrack, should that affect only that market, or the other markets too?
 
 ## Question 9 — A superseded High or Critical safety finding: how should each confirmation be checked?
 
@@ -297,35 +300,35 @@ You told us both lists must flag a formula match by themselves, keep the matchin
 
 - **The basis is the set of matching ingredients**, each by the CAS number or name it matched on. Percentages and the order of the lines are not part of it, so a trial batch that only changes a percentage reopens nothing. Adding a new matching ingredient, or removing one, changes the basis.
 - **The list version** is a label we keep for the built-in lists and change whenever a group, keyword or CAS number changes. The controlled lists you described have not been supplied yet.
-- **A reassessment is cleared when the reviewer records the review date again** (or changes the classification). It is never cleared by itself.
+- **A reassessment is cleared when the reviewer records a new review date** (or changes the Gate 4 disposition). Saving the same date again does not clear it, and it is never cleared by itself.
 - **A row marked for reassessment holds Gate 4 and Gate 7.** Because Gate 4 is only passed while nothing blocks it, a Gate 4 that had passed opens again when a new matching material appears. We read "must reopen its affected review" this way, rather than as an automatic Backtrack.
 
 **(a)** Is the basis, as the set of matching ingredients without percentages or order, right?
 
 **(b)** What should the "list version" be once the controlled lists exist?
 
-**(c)** Is recording the review date again enough to clear a reassessment, or must the reviewer record something more?
+**(c)** Is recording a new review date (or changing the disposition) enough to clear a reassessment, or must the reviewer record something more?
 
 **(d)** Should a new matching material reopen only that row, and so hold the gate until it is reassessed, or should it send the whole project back to Gate 4 explicitly?
 
 ## Question 11 — A version's supersession market by market: how should we read the details your answer leaves open?
 
-*Where in the application:* **Formula BOM** page, card **Formula supersession (per market)**, the **New formula version** form, and **Phase 4**, post-launch reviews.
+*Where in the application:* **Formula BOM** page, card **Formula supersession (per market)**, the **Propose a new formula version** form, and **Phase 4**, post-launch reviews.
 
 You told us how an older formula version is superseded: each of the ten facts is confirmed by the function accountable for it, Quality coordinates the market, the authorised final approver confirms the completed transition; the state is kept per market (Active, Transition, Superseded) and the version's state follows from those; a Minor change starts nothing by itself; a documentation-only correction needs no stock transition; a version never released can be superseded once there is confirmation that it was not released; the market's review schedule continues and a materially changed formula has its own early reviews. We have built all of that. Where your answer leaves a detail open we read it as follows:
 
 - **Who confirms which fact.** Replacement version: R&I. Effective transition date: Quality. Last release date and "no further batches": Quality or Manufacturing (whoever holds either on the project). Regulatory notification, artwork and ingredient-list transition, PIF update: Regulatory. Stock disposition: Supply Chain. The Sales & Marketing and the distributor communications: Sales & Marketing.
 - **The authorised final approver** is the person holding the Final Approver authority, the one who already gives the commercial approval of a formulation change. An administrator keeps full rights.
-- **A different implementation date in the transition plan** is the "effective transition date" a person records. Recording it starts that market's transition at once; we do not wait for the date to arrive.
+- **A different implementation date in the transition plan** is the "effective transition date" a person records. Recording it starts that market's transition at once; we do not wait for the date to arrive. The transition also starts when a Major replacement version is approved for launch in that market (Gate 11), without any date being recorded.
 - **The version's own state:** Superseded when every market is; Active while any market is still Active; otherwise in Transition.
-- **A documentation-only correction** is ticked by the person creating the version (Minor only, with its reason); the version it revises is then superseded at once.
+- **A documentation-only correction** is ticked by the person proposing the version (Minor only, with its reason); a Technical or Quality person other than the proposer then confirms it (see question 31), and the version it revises is superseded at once.
 - **A materially changed formula's early reviews:** only a **Major** version launched in a market after the first launch there, with the three-month review (and the one-month review where enhanced surveillance applies), counted from that version's own launch. The market's schedule keeps running from the first launch beside them.
 
 **(a)** Is this assignment of the facts to functions right — in particular, whose is the effective transition date?
 
 **(b)** Who, in the company, is the "authorised final approver"?
 
-**(c)** Is a recorded effective date enough to start the transition, or must the date have arrived?
+**(c)** Is a recorded effective date, or the approval of a Major replacement for launch in that market, enough to start the transition, or must a date have arrived?
 
 **(d)** Which are the early review milestones of a materially changed formula?
 
@@ -349,7 +352,7 @@ You told us how a Claims Library change is judged: the same four words (Low, Med
 
 **(b)** Is one qualified function's confirmation enough, or must Regulatory and Technical confirm together?
 
-**(c)** What should escalation do beyond showing on screen — whom should it notify, and how?
+**(c)** What should escalation do beyond showing on screen — which functions must be told when a change is escalated?
 
 **(d)** Are those four effects the whole list that forces a Change Control?
 
@@ -410,7 +413,7 @@ You told us that every gap left unresolved when a gate proceeds — High, Medium
 - **It applies to High, Medium and Low** when carried under Proceed with Conditions, and to a High grade that is still recorded after the status has left Gap.
 - **"A qualified function accepts the residual risk"** is still the assessor named on the assessment; we do not yet check which function they belong to.
 - **"No mandatory safety, regulatory or release prerequisite"** is handled by the readiness list itself: a breached mandatory rule is already a blocker in its own right.
-- **A Low or Medium gap resolved before signing** needs nothing more: its resolution and evidence go in the Rationale and Evidence link, and the application does not insist on them.
+- **A Low or Medium gap resolved before signing** needs its resolution and an evidence link (or a controlled action), and is closed by the person recording the Resolve act.
 - **The older plain-text Required action and Action owner** of a gap are shown as history only and no longer count.
 - **Findings** (the watch-lists and the safety findings) still use the older rule, a real linked action that is not cancelled, and are not yet held to the full list of fields.
 
@@ -418,13 +421,11 @@ You told us that every gap left unresolved when a gate proceeds — High, Medium
 
 **(b)** Should the same definition apply to the actions that carry a watch-list or safety finding?
 
-**(c)** Does a Low or Medium gap resolved before signing need its resolution and evidence to be mandatory?
-
-**(d)** Which function should accept the residual risk of a High gap?
+**(c)** Which function should accept the residual risk of a High gap?
 
 ## Question 16 — A Change Control that names a passed gate: how should we read the details your answer leaves open?
 
-*Where in the application:* the **Change Control** page, a change's detail panel, "Impact assessment (triage)"; and the readiness list of every gate that is not yet passed.
+*Where in the application:* the **Change Control** page, a change's detail panel, the tab **Assessment**; and the readiness list of every gate that is not yet passed.
 
 You told us a change gets a controlled impact assessment, that Quality confirms the full scope, that a confirmed material impact reopens every affected decision while keeping the earlier signed snapshot in history, that an administrative correction does not reopen anything, and that a Rejected or Cancelled change needs a recorded confirmation before readiness is restored. We have built the core of that. Where your answer leaves a detail open we read it as follows:
 
@@ -433,12 +434,12 @@ You told us a change gets a controlled impact assessment, that Quality confirms 
 - **A material impact** reopens every gate in the scope Quality confirmed that stands passed, as one recorded event with the CHG id, the reason and the person; the gates then open in their normal order.
 - **"Approval to implement"** is the moment the change moves to *Approved - Implementation Pending* (or later); it cannot do so before the assessment.
 - **No material impact** and **Administrative correction** reopen nothing; the recorded assessment with its reason is the controlled addendum.
-- **A recorded assessment is not changed afterwards.**
+- **A recorded assessment can be revised** by the same holder with a reason; the earlier one stays in the change's history.
 - **A Rejected or Cancelled change** counts as closed only once it records that nothing was implemented and no residual impact remains, or that the reversal was verified.
 - **Several changes** each hold on their own; assessing one does not release the others.
-- **Gates 11 and 12** still stop counting as passed by themselves when a change is opened; we have not yet recorded a reason in the gate's history for that.
+- **Gates 11 and 12** still stop counting as passed by themselves when a change is opened; the gate's history then shows "Held by a change", with the reason.
 
-**Not built yet:** the linked Gate 12 review for a post-market change, per market and version; choosing the Gates 10–11 scope **market by market** (today the scope is by gate and reopens both lanes); revising a recorded assessment; recording the reason when Gates 11–12 stop counting as passed.
+**Also built:** a linked Gate 12 review for each market and formula version when a material change reaches Gate 12; choosing the Gates 10–11 scope market by market; revising a recorded assessment; and the reason in the gate history when a passed gate stops counting as passed.
 
 **(a)** Is that the right person to record the assessment, and do the technical functions need to confirm as well?
 
@@ -446,9 +447,7 @@ You told us a change gets a controlled impact assessment, that Quality confirms 
 
 **(c)** Is "approval to implement" the move to *Approved - Implementation Pending*?
 
-**(d)** May a recorded assessment be revised, and by whom?
-
-**(e)** Should the scope for Gates 10–11 be chosen for each market separately?
+**(d)** We built the Gates 10–11 scope per market: is that right?
 
 ## Question 17 — One master change record: how should we read the details your answer leaves open?
 
@@ -456,17 +455,19 @@ You told us a change gets a controlled impact assessment, that Quality confirms 
 
 You told us there is one master change record, the CHG, with the other books as linked or filtered views; that a Major formula version keeps a CHG; and what makes a link to a change valid. We have built the master record for a Major version and the link rule. Where your answer leaves a detail open we read it as follows:
 
-- **A Major formula version always raises a master CHG.** It opens *Under Review*, with risk High, impact on the formula, and **no impact assessment yet**. Whether it is a change to a released baseline or a development-only change is decided by Quality's assessment (no material impact or administrative for development-only), so a development-only change does not carry release impacts. A Minor version raises none, because you wrote Major.
+- **A Major formula version raises its own master CHG only for a formula that was never approved.** For an approved formula the version attaches to an already-approved change and no second CHG is raised (see question 40). The CHG opens *Under Review*, with risk High, impact on the formula, and **no impact assessment yet**. Whether it is a change to a released baseline or a development-only change is decided by Quality's assessment (no material impact or administrative for development-only), so a development-only change does not carry release impacts. A Minor version raises none, because you wrote Major.
 - **The FC row is an alias of that CHG**: a link to FC-001 resolves to the CHG, and an FC row with no master counts for nothing.
 - **A valid link** resolves to a change of this project and the change has an owner. An *assessment* may link an open change or a completed one, not a rejected, cancelled or superseded one; *implementation* needs a change approved to implement whose impact has been assessed; *closure* needs a completed change with its final disposition recorded; a completed change is always a valid reference; a rejected or cancelled change never authorises implementation. "The right product and relevant scope" we read as "belongs to this project": we do not compare typed product codes or judge scope.
-- **Today** that rule applies to the fields that link an assessment to a change.
+- **Today** that rule applies wherever a change is linked: the assessment links, Ingredient Substitution Evidence, the scope change of requirements (Round 5 question 15), the Major version of an approved formula, panel samples and released labels.
 - **The master CHG blocks Gate 11 until it is closed**, as any open change that affects the formula does.
 
 **Built as you described:** the Formulation Change Register is a view of the master record. Each row is a change recorded in the Change Control log; its title, SKU, who asked for it and when, what changed and why, who made the change, the communication to the market and whether it is closed are read from that record and entered there. The register's own row keeps only the overlay: the action of each department, the re-registration question, the four-state market-communication question, and the Final Approver's decision and signature. A change raised on the Change Control page brings its row into the register, and a row cannot be added or removed in the register itself. A Minor version raises no change record, so it no longer writes a row.
 
 **Also built:** the two rulebook sheets (Formula Change Control and Artwork Change Control) list only the types of change, and show beside each type the changes of that type from the Change Control log, with their old and new version and status; the typed change references in the Product Family & Version Register, the Development Iteration Log, the Released Label register and the campaign register are now pickers over the log, and a reference that matches no change is flagged and kept; Ingredient Substitution Evidence links an iteration before the lock and a change after it; the formula version history names the change a Major version raised; and a formula that has been approved is a controlled baseline, so editing the Formula BOM needs an open formulation change even when the project is back at Gate 5. Where a rulebook row names a type with no trigger in our catalogue ("Released label / market image mismatch"), it shows a dash rather than a guess.
 
-**Not built yet:** area-specific assessments, tasks and approvals linked to a master change (today only its impact areas); the same controlled-baseline rule for market authorisations and released packs or claims; and a check that the Final Approver's commercial approval can never stand in for the technical, safety, regulatory and quality approvals (today nothing reads it as a substitute).
+**Also built:** area-specific assessments of a master change (each technical impact area is assessed by the holder of its function, and a change cannot be approved to implement while one is missing); the controlled-baseline rule for market authorisations, released labels and approved claim revisions; and the rule that the Final Approver's commercial approval cannot replace the technical approvals.
+
+**Not built yet:** tasks per area beyond the assessment, and a check on screen of the baseline rule before saving (the server refuses with the reason).
 
 **(a)** Should a Minor version also leave a CHG?
 
@@ -480,10 +481,12 @@ You told us there is one master change record, the CHG, with the other books as 
 
 **(f)** Which changes belong in the formulation view? We take those whose affected area is *Formula / ingredient* or *Formula version / pH / process*, or whose trigger is one the catalogue files under Formula.
 
+**(g)** The mapping we used for the area assessments (which function assesses which impact area) and the three baseline rules (market authorisations, released labels, approved claim revisions) have not been confirmed by you. Please confirm them or correct them. We can send the mapping and the wording of each rule.
+
 
 ## Question 18 — A market added after Gate 1: how should we read the details your answer leaves open?
 
-*Where in the application:* the **Gate 10** and **Gate 11** tabs, in the card **Markets added after Gate 1**, above **Market Regulatory & Launch Tracking**; markets are added on the **New Project** form and in **Project Identification**.
+*Where in the application:* the **Gate 10, 11 and 12** tabs, in the gate's assessments card, the tab **"Impact — <market>"** (shown for a market added after Gate 1, once that market is chosen in the market switch); markets are added on **New Project**, **Edit project**, **Project Identification** and the Gate 2 "Countries / Markets" list.
 
 You told us that a market added after Gate 1 gets its own Gates 10-12 track and a mandatory Regulatory impact assessment, that it cannot release until the assessment is complete while the other markets carry on, and which reviews reopen for each kind of difference. We have built it. Where your answer leaves a detail open we read it as follows:
 
@@ -492,7 +495,7 @@ You told us that a market added after Gate 1 gets its own Gates 10-12 track and 
 - **The reviews your table states outright reopen by themselves** (ingredient: Gate 4; claim: Gate 3; pack: Gate 6; safety: Gates 4 and 7) if that gate has passed. **The conditional ones** ("Gates 5 and 7 if the formula or safety changes", "Gate 9 if functional pack compatibility changes" …) **are chosen by Regulatory** in the assessment, because the system cannot judge the condition.
 - **"Relevant market Gates 10-11"** we read as the new market's own lane, which is open anyway because it has no signature yet; it is only recorded.
 - **"No substantive difference"** needs Regulatory's equivalence conclusion and reopens nothing.
-- **"Cannot release"** means: no launch approval and no actual launch date for that market, and no signing of its Gate 10-12 lane. Gates 10, 11 and 12 also list the open assessment as a requirement, because those gates already need every market to be ready (see question 19).
+- **"Cannot release"** means: no launch approval and no actual launch date for that market, and no signing of its Gate 10-12 lane. Gates 10, 11 and 12 also list the open assessment as a requirement. On a market's own lane only **that market's** pending assessment holds the item; the whole-project view needs every market's assessment (see questions 8 and 27).
 - **"Unless a shared issue is identified"**: Regulatory may name other markets of the project that the same finding reaches. For those markets the Gate 10 and 11 sign-offs are reopened (the earlier signatures stay in the history) and a market already on sale gets a linked Gate 12 review beside its earlier ones. Markets not named keep every decision.
 - **A Major formula change** is not touched by this: it applies to the whole project's formula, and a version already on sale in a market keeps its own track and signatures. We read your "do not automatically invalidate unrelated markets using an unchanged approved formula" as already true.
 - **A recorded assessment can be revised** by the same person with a reason; the earlier one stays in the history and gates already reopened stay reopened. A market that has been assessed cannot be deleted, only marked Withdrawn.
@@ -505,11 +508,9 @@ You told us that a market added after Gate 1 gets its own Gates 10-12 track and 
 
 **(d)** Does "cannot release" mean the three things above?
 
-**(e)** Is it acceptable that the open assessment also holds Gates 10 and 11 as a whole, given that "existing markets continue"?
+**(e)** At Gates 10, 11 and 12, is it right that a market's own lane is held only by that market's pending assessment, while the whole-project view of the gate needs every market's assessment, given that "existing markets continue"?
 
-**(f)** May a recorded assessment be revised?
-
-**(g)** Is it right that only Regulatory names the other markets a finding reaches, and that for those markets we reopen their Gate 10 and 11 sign-offs and open a Gate 12 review only for a market already on sale?
+**(f)** Is it right that only Regulatory names the other markets a finding reaches, and that for those markets we reopen their Gate 10 and 11 sign-offs and open a Gate 12 review only for a market already on sale?
 
 ## Question 19 — Closing a register: how should we read the details your answer leaves open?
 
@@ -518,38 +519,65 @@ You told us that a market added after Gate 1 gets its own Gates 10-12 track and 
 You told us not to require two new signatures on all 70 registers: a controlled review is needed for evidence used in a gate decision, using the register's own approval where it has one; reference lists, working notes and derived views need no close-out ceremony; the evidence owner plus an independent qualified reviewer sign a substantive assessment; one person signing twice is one person, so closure is blocked until a distinct reviewer is assigned, and at low-risk records the second signature is removed rather than warned about. We have built it. Where your answer leaves a detail open we read it as follows:
 
 - **"Evidence used in a gate decision"** is a register whose entries a gate's readiness list reads. It is closed at the gate that reads it, or, when nothing of it is settled yet at that gate, at the first later gate of its own list that settles something (the Final Safety Sign-off is read at Gate 7 but settles at Gate 10). **A register no gate reads has no close-out.** It is still locked when every gate it is tied to has passed.
-- **The independent reviewer is required at the seven critical gates** of your answer to question 23 (3, 4, 7, 8, 9, 10, 11); at the other gates (2, 5, 6) the register owner alone closes it.
+- **The independent reviewer is required at the seven critical gates** of your answer to Round 5 question 23 (3, 4, 7, 8, 9, 10, 11); at the other gates (2, 5, 6, 12) the register owner alone closes it.
 - **The independent reviewer** is the person assigned to the register's Co-sign area on the project. We check nothing more about whether they are "qualified".
-- **Registers that already have their own approval** (the Publication Approval Register's twelve-state workflow, the Study Protocol Setup's three-role approval trail, the Formulation Change Register's Final Approver signature) are not closed a second time. A page that carries the workbook's own Prepared / Reviewed / Approved block keeps it as its closing. A register closed together with its page is not signed separately.
+- **Registers that already have their own approval** (the Publication Approval Register's twelve-state workflow, the Study Protocol Setup's three-role approval trail, the Formulation Change Register's Final Approver signature, and five registers whose entries carry their own reviewer: Transferability Checks, Register Applicability Decisions, Market Pack Requirements Checklist, Deviation Records and the Evidence Search Register) are not closed a second time. A page that carries the workbook's own Prepared / Reviewed / Approved block keeps it as its closing. A register closed together with its page is not signed separately.
 - **"Additional specialist approval where Safety, Regulatory, Quality or NP authority is required"**: we read it as already given by the register's own review-owner area (a Safety, Regulatory or Quality area owns the register) and, for NP, by the Final Approver's signature route above. We add no further signature.
 - **One person in both roles** blocks the closing at a critical gate, and the panel says who to change. Nothing is blocked at a gate where the owner alone signs.
 
-Today the 78 registers fall as follows. Please mark any that is wrong.
+Today the 84 registers fall as follows. Please mark any that is wrong.
 
-**Closed by its owner and an independent reviewer (owner alone where marked) (20)**
+**Closed by its owner and an independent reviewer (owner alone where marked) (47)**
 
 | Register | Gate(s) |  |
 |---|---|---|
+| Release Authorisation (per market) | 11 |  |
+| Product Safety Profile | 10 |  |
 | Ingredient-Level Safety Matrix | 10 |  |
 | Critical Safety Findings | 07 |  |
 | Final Safety Sign-off | 10 |  |
 | Supplier & Raw Material Evidence | 04, 07 |  |
 | Prohibited Ingredient Watch-list | 04, 07 |  |
 | General Restricted & Caution Assessment | 07 |  |
+| Post-Market Trends | 12 (owner only) |  |
 | Pregnancy / Breastfeeding Caution Limits | 04, 07 |  |
-| Stability, Compatibility & Release Evidence | 09, 11 |  |
-| Packaging Specs & Artwork Evidence | 06 (owner only), 10 |  |
-| Regulatory Checklist Status (per market) | 10 |  |
+| Eye Safety Evidence | 08 |  |
+| Fragrance Workflow | 07 |  |
+| Fragrance / Allergen Log | 07 |  |
+| Microbiology & PET Evidence | 09 |  |
+| Stability, Compatibility & Release Evidence | 09 |  |
+| Potency & Process Control Evidence | 08 |  |
+| Mechanism & Claims Evidence Map | 10 |  |
+| Twinkle 5 Claims Map | 10 |  |
+| Efficacy Assurance Control | 08 |  |
+| Functional Efficacy Evidence | 10 |  |
+| Clinical / Human Evidence | 10 |  |
+| Participant / Sample Log | 08 |  |
+| Efficacy Study Plan | 08 |  |
+| Test Report Index | 12 (owner only) |  |
+| Packaging Specs & Artwork Evidence | 06 (owner only), 10, 11 |  |
+| Artwork / Label Review Checklist | 11 |  |
+| ASEAN PIF / Dossier Map | 10 |  |
+| Regulatory Checklist Status (per market) | 10, 11 |  |
 | ASEAN PIF Checklist (Closure) | 10 |  |
 | SKU Claims / PIF Register | 10 |  |
+| PIF Evidence Closure (Workflow) | 11 |  |
+| Safety / Medical Summary | 10 |  |
+| Batch Formula Trace | 11 |  |
+| Product Family & Version Register | 06 (owner only) |  |
 | Development Brief | 02 (owner only) |  |
 | Vulnerable-User Assessment | 02 (owner only) |  |
 | GMP Links | 11 |  |
+| Product / Project Identification | 08 |  |
 | Released Label vs Current Artwork Register | 11 |  |
+| Platform / Channel Rollout & Stock Confirmation | 11 |  |
+| Carrier / Emollient System Review | 02 (owner only) |  |
+| Carrier Review — Summary | 02 (owner only) |  |
 | Competitor Product Register — Identity, Claims & IP | 03 |  |
 | Prospective Evidence Plan | 05 (owner only) |  |
 | Detailed Test Protocol | 08 |  |
-| Claim -> Evidence Traceability | 03, 10 |  |
+| Claim -> Evidence Traceability | 03, 05 (owner only), 08, 10 |  |
+| Ingredient Monograph | 05 (owner only) |  |
 
 **Closed by the page's own sign-off block (2)**
 
@@ -558,22 +586,26 @@ Today the 78 registers fall as follows. Please mark any that is wrong.
 | Needs — Executive Brief | 02 |  |
 | Target Product Profile (TPP) | 05 |  |
 
-**Has its own approval route, so it is not closed a second time (3)**
+**Has its own approval route, so it is not closed a second time (8)**
 
 | Register | Gate(s) | Route |
 |---|---|---|
+| Transferability Checks | — | The reviewer confirms each assessment in their own name |
+| Register Applicability Decisions | — | Each decision is recorded on its row by the person who made it |
+| Market Pack Requirements Checklist | — | Identification and verification are each recorded on the row by the person who did them |
+| Deviation Records | — | The reviewer's own disposition and closure on each deviation |
 | Protocol Setup | — | The three-role study approval trail (rule C2) |
 | Publication Approval Register | — | Its own 12-state approval workflow with Technical and Regulatory reviewers (F11) |
 | Formulation Change Register (Final Approver Controlled) | — | The Final Approver's authenticated signature on each row |
+| Evidence Search Register | — | Each entry's own reviewer and conclusion |
 
-**Closed together with its page (10)**
+**Closed together with its page (9)**
 
 | Register | Gate(s) | Page |
 |---|---|---|
 | Development Iteration Log | — | Signed with Product Development Report |
 | Team Feedback & Competitor Benchmark Notes | — | Signed with Product Development Report |
 | Framed Scientific Research Questions | — | Signed with Needs & Scientific Basis |
-| Literature-Search Method | — | Signed with Needs & Scientific Basis |
 | Anatomy, Physiology, Exposure Science & Contradictory / Null Evidence | — | Signed with Needs & Scientific Basis |
 | Needs -> Technology Traceability Matrix | — | Signed with Needs & Scientific Basis |
 | Comparative Testing Protocol | — | Signed with Competitor Landscape |
@@ -581,50 +613,25 @@ Today the 78 registers fall as follows. Please mark any that is wrong.
 | Landscape Decision Summary | — | Signed with Competitor Landscape |
 | Backbone / Platform Technology | — | Signed with Target Product & Tech Platform |
 
-**No close-out: no gate reads it (43)**
+**No close-out: no gate reads it (18)**
 
 | Register | Gate(s) |  |
 |---|---|---|
-| Product Safety Profile | — |  |
 | Publication / Deployment Record | — |  |
 | Ingredient Substitution Evidence | — |  |
-| Eye Safety Evidence | — |  |
-| Fragrance Workflow | — |  |
-| Fragrance / Allergen Log | — |  |
-| Microbiology & PET Evidence | — |  |
-| Potency & Process Control Evidence | — |  |
-| Mechanism & Claims Evidence Map | — |  |
-| Twinkle 5 Claims Map | — |  |
-| Efficacy Assurance Control | — |  |
-| Functional Efficacy Evidence | — |  |
-| Clinical / Human Evidence | — |  |
-| Participant / Sample Log | — |  |
-| Efficacy Study Plan | — |  |
-| Test Report Index | — |  |
-| Artwork / Label Review Checklist | — |  |
 | Artwork Change Control | — |  |
 | Formula Change Control | — |  |
-| ASEAN PIF / Dossier Map | — |  |
 | PIF Evidence Export | — |  |
-| PIF Evidence Closure (Workflow) | — |  |
 | Publication Rules | — |  |
-| Safety / Medical Summary | — |  |
 | Ready-to-Answer Pack | — |  |
 | HCP / Distributor Efficacy Answer | — |  |
 | HCP Test Report Pack | — |  |
-| Batch Formula Trace | — |  |
-| Product Family & Version Register | — |  |
 | Change Templates / Forms | — |  |
 | Social Media & Marketing Campaign Register | — |  |
-| Product / Project Identification | — |  |
-| Platform / Channel Rollout & Stock Confirmation | — |  |
 | Shipment Label & Batch Verification | — |  |
 | Evidence Template Index | — |  |
 | System Requirements | — |  |
 | MBc360 Feedback | — |  |
-| Carrier / Emollient System Review | — |  |
-| Carrier Review — Summary | — |  |
-| Ingredient Monograph | — |  |
 | Evidence Hierarchy | — |  |
 | Transferability & Inference Rules | — |  |
 | Literature-Search & Referencing Standard | — |  |
@@ -634,9 +641,9 @@ Today the 78 registers fall as follows. Please mark any that is wrong.
 
 **(b)** Is the independent reviewer right at the seven critical gates and not at the others?
 
-**(c)** Is the Co-sign area the right source for the "distinct qualified reviewer", and should a project be unable to reach a critical gate until one is assigned?
+**(c)** Is the Co-sign area the right source for the "distinct qualified reviewer"?
 
-**(d)** Are the three registers with their own approval route right, and should any other register be on that list?
+**(d)** Are the eight registers with their own approval route right, and should any other register be on that list?
 
 **(e)** Does the register's own review-owner area satisfy "additional specialist approval", or should a Safety, Regulatory, Quality or NP signature be added for particular registers? Which?
 
@@ -647,20 +654,18 @@ Today the 78 registers fall as follows. Please mark any that is wrong.
 You told us a Phase 2–4 requirement row may be marked not applicable, with a specific rationale and the relevant reviewer's acknowledgement for critical items; that a list of universally required assessments is never waived (individual tests or conditional compartments inside them may be); and that the infant rows may be N/A where their trigger genuinely does not apply, but the core infant safety conclusion cannot be waived once infant use or contact is in scope. We have built it. Where your answer leaves a detail open we read it as follows:
 
 - **"Specific rationale"**: a rationale has to be written; we do not judge how specific it is (no minimum length, no wording check).
-- **"Critical items"**: for the infant tables and the Skincare-for-Two and human-study tables we use your own table of critical items from question 1; for the stability, dossier and change-control tables a row is critical when it sits on one of the seven critical gates of question 23 (3, 4, 7, 8, 9, 10, 11). The Gate 5 formulation-design and efficacy tables are not critical.
-- **"The relevant reviewer"** is the person holding the function your question 1 table names for the infant, Skincare-for-Two and human-study rows (both functions where it names two); for stability rows, Quality; for dossier rows, Regulatory; for change-control closure rows, the Quality / change-control reviewer. The acknowledgement is of the words: if the rationale is changed afterwards it no longer counts and the reviewer must look again. Nobody is substituted for a function that nobody holds, and an administrator is not the holder.
+- **"Critical items"**: for the infant tables and the Skincare-for-Two and human-study tables we use your own table of critical items from Round 5 question 1; for the stability, dossier and change-control tables a row is critical when it sits on one of the seven critical gates of Round 5 question 23 (3, 4, 7, 8, 9, 10, 11). The Gate 5 formulation-design and efficacy tables are not critical.
+- **"The relevant reviewer"** is the person holding the function your Round 5 question 1 table names for the infant, Skincare-for-Two and human-study rows (both functions where it names two); for stability rows, Quality; for dossier rows, Regulatory; for change-control closure rows, the Quality / change-control reviewer. The acknowledgement is of the words: if the rationale is changed afterwards it no longer counts and the reviewer must look again. Nobody is substituted for a function that nobody holds, and an administrator is not the holder.
 - **The universally required assessments** that you listed are met in the application as follows. *Project identity, use and market scope*: the markets and target users are recorded on their own screens and cannot be marked N/A. *Formula identity and traceability*: the Formula BOM identity checks, which have no N/A. *General ingredient restriction and caution screening*: the Gate 7 Key Gate Check "General restricted and caution ingredient assessment completed" no longer accepts N/A. *Final safety conclusion*: the Final Safety Sign-off, which already accepted N/A only on the pregnancy / breastfeeding row. *Product-quality, stability and microbiological-risk assessment*: the rows "Stability program selected", "Preservation / microbiology checks selected" and "Release readiness risks closed" never accept N/A; the other stability rows (for example "Pack compatibility assessed") may be N/A. *Applicable dossier and compliance closure*: "Product Safety Summary" and "PIF/CPSR export-ready" never accept N/A; the other dossier rows may be. *Due post-market review*: the Gate 12 reviews have no N/A. *Approved release controls*: we found no requirement row that stands for it, so nothing is added.
-- **The core infant safety conclusion** is the row "Infant-use safety conclusion" of the Gate 10 infant table. A whole compartment outside scope is recorded as not applicable by its trigger (no infant use, no maternal user), with the reviewer's acknowledgement from question 1; there is no row-level N/A on the four compartment tables.
+- **The core infant safety conclusion** is the row "Infant-use safety conclusion" of the Gate 10 infant table. A whole compartment outside scope is recorded as not applicable by its trigger (no infant use, no maternal user), with the reviewer's acknowledgement from Round 5 question 1; there is no row-level N/A on the four compartment tables.
 
-**(a)** Should "specific" be checked in any way, for example a minimum length or a required field such as "what makes it not apply"?
+**(a)** Is "critical" right: your Round 5 question 1 table for the infant, Skincare-for-Two and human-study tables, and the seven critical gates for the others?
 
-**(b)** Is "critical" right: your question 1 table for the infant, Skincare-for-Two and human-study tables, and the seven critical gates for the others?
+**(b)** Are Quality (stability), Regulatory (dossier) and the Quality / change-control reviewer (change-control closure) the right functions to acknowledge?
 
-**(c)** Are Quality (stability), Regulatory (dossier) and the Quality / change-control reviewer (change-control closure) the right functions to acknowledge?
+**(c)** Is the list of rows that never accept N/A right: the three stability rows, the two dossier rows, the Gate 7 general restriction and caution screening, and the infant-use safety conclusion? Which rows are missing or should come off?
 
-**(d)** Is the list of rows that never accept N/A right: the three stability rows, the two dossier rows, the Gate 7 general restriction and caution screening, and the infant-use safety conclusion? Which rows are missing or should come off?
-
-**(e)** Which requirement row, if any, stands for "approved release controls"?
+**(d)** Which requirement row, if any, stands for "approved release controls"?
 
 ## Question 21 — Deferring a Should or Could requirement: how should we read the details your answer leaves open?
 
@@ -691,7 +696,7 @@ You told us that a deferred requirement is carried by a controlled Next Action l
 You told us that Regulatory and Safety supply and approve the controlled sources and company overlays with versions and effective dates, and that only the approved current company list is loaded; that the assessment is mandatory for every product, with an explicit reviewed conclusion — no findings means Complete with evidence, never N/A; that Gate 4 does the initial screening and disposition and Gate 7 the closure of the final formula, with reviewer trails for flagged issues; and what the outcomes mean. We have built it. Where your answer leaves a detail open we read it as follows:
 
 - **The company list.** An entry has the ingredient (INCI name), an optional CAS number, whether it is Prohibited, Restricted or Caution, the limit or condition, the markets it applies to (none = every market), the controlled source, the source's version, and an effective-from date and an optional effective-to date. Regulatory and Safety each give their own approval; the entry is Approved only while both stand, and it is loaded only while it is also in effect today. Editing what an entry says puts it back to Proposed, and a change to an approved entry (approved, edited, withdrawn) opens an impact assessment on the projects that use the ingredient, like the other company lists. The application ships **no** entries: the two twelve-row workbook lists stay screening prompts.
-- **What a project checks.** A formula ingredient matches an entry when the CAS number is the same, else the INCI name, and the entry applies to one of the project's markets. Every match must have a row in the assessment (Gates 4 and 7), so a listed ingredient cannot slip past the screen. A row is linked to the list entry it was assessed against by choosing that entry from a drop-down (the ingredient, the basis, the source, the source's version and the markets then fill in from the entry and cannot be typed over),; there is no "not on the list" choice, an ingredient the list lacks is proposed on the list first; the link, not a retyped name, is what takes up a match. If the entry later changes version, or is no longer approved and current, the row is flagged until it is assessed again.
+- **What a project checks.** A formula ingredient matches an entry when the CAS number is the same, else the INCI name, and the entry applies to one of the project's markets. Every match must have a row in the assessment (Gates 4 and 7), so a listed ingredient cannot slip past the screen. A row is linked to the list entry it was assessed against by choosing that entry from a drop-down (the ingredient, the basis, the source, the source's version and the markets then fill in from the entry and cannot be typed over); there is no "not on the list" choice, an ingredient the list lacks is proposed on the list first; the link, not a retyped name, is what takes up a match. If the entry later changes version, or is no longer approved and current, the row is flagged until it is assessed again.
 - **The conclusion.** The Key Gate Check "General restricted and caution ingredient assessment completed" never accepts N/A, and counts only when it is done with its evidence reference and the initials of the person who concluded. An empty register is acceptable alongside it.
 - **Gate 4** needs every row to have an outcome, and a flagged one (Needs Safety Review, Needs Regulatory Review, Further information required) its reviewer trail — assessment, reviewer, date, rationale. **Gate 7** closes them: "Restricted - reformulate" blocks until the outcome is changed, "Within limit" needs the formula percentage / exposure, the markets and the evidence link, and a flagged row stays blocking unless a qualified reviewer has accepted it as a non-critical residual action — assessment Non-critical, a live tracked Next Action carrying it, recorded by the person named as reviewer who holds the Safety or Regulatory authority (either, for a request for further information).
 - **Linked to the formula version:** a Major formula version reopens Gates 4–9, so these rows are decided again with the new formula; we record no formula version on the row itself.
@@ -714,9 +719,9 @@ You told us that Regulatory and Safety supply and approve the controlled sources
 
 You told us that a claim reuses approved wording by linking a Claims Library entry, and that a genuinely new claim may be proposed without a link, declared as "New claim — not yet in Claims Library", which triggers Regulatory and Technical review.
 
-The claim register repeats three things the entry already holds — the wording, the claim category and the claim risk — and each was typed by hand, so the claim and the entry could disagree. We changed it so that **when a claim is linked, those three are filled from the entry and cannot be typed over** (a field the entry leaves empty is still typed), and the "Linked to Claims Library" declaration follows the link. A claim with **no** link is a new claim and is typed as before. Un-linking a claim drops the "Linked" declaration, so the person declares "New claim" on purpose. When the library entry's wording later changes, a linked claim follows it the next time the register is saved, and because its wording then differs from the wording that was reviewed, the existing "wording varies from what was reviewed" condition sends it back to review.
+The claim register repeats three things the entry already holds — the wording, the claim category and the claim risk — and each was typed by hand, so the claim and the entry could disagree. For information, this is how it now works: **when a claim is linked, those three are filled from the entry and cannot be typed over** (a field the entry leaves empty is still typed), and the "Linked to Claims Library" declaration follows the link. A claim with **no** link is a new claim and is typed as before. Un-linking a claim drops the "Linked" declaration, so the person declares "New claim" on purpose. When the library entry's wording later changes, a linked claim follows it the next time the register is saved, and because its wording then differs from the wording that was reviewed, the existing "wording varies from what was reviewed" condition sends it back to review.
 
-**(a)** Is it right that a claim reusing approved wording is read-only, and that changing it means un-linking and declaring a new claim?
+**(a)** Is changing already-approved Claims Library wording a new claim (a fresh library link, or marked "New claim")? We show the reused wording as fixed.
 
 **(b)** Is it right that a reworded library entry carries into every linked claim and sends it back to review?
 
@@ -728,7 +733,7 @@ The claim register repeats three things the entry already holds — the wording,
 
 *Where in the application:* register **Regulatory Checklist Status (per market)**, the column "Required dossier type"; **Company Reference Data → Market profiles**.
 
-A market profile already holds the dossier type Regulatory sets for that market, and the Regulatory Checklist Status asks for a "Required dossier type" per market and had it typed by hand. We changed it so that **choosing the market fills the dossier type from that market's profile whenever the profile names one**, read-only, and shows a later change to the profile at once; where the profile names none, it is still typed in the register. We did not fill "Checklist or evidence link" from the profile's evidence link, because we are not sure they are the same thing.
+A market profile already holds the dossier type Regulatory sets for that market, and the Regulatory Checklist Status asks for a "Required dossier type" per market and had it typed by hand. For information, this is how it now works:  **choosing the market fills the dossier type from that market's profile whenever the profile names one**, read-only, and shows a later change to the profile at once; where the profile names none, it is still typed in the register. We did not fill "Checklist or evidence link" from the profile's evidence link, because we are not sure they are the same thing.
 
 **(a)** Is the register's "Required dossier type" the same thing as the profile's dossier type?
 
@@ -741,9 +746,9 @@ A market profile already holds the dossier type Regulatory sets for that market,
 
 You gave us the company's channel list, said that "Release to Print" is an event of the Packaging/label channel alongside Published/Deployed, Updated, Withdrawn and Superseded, and that print release is recorded separately from market deployment. You also said "Complete" is a work status, not approval, and listed the claim-use decision (Pending · Approved · Approved with Conditions · Not Approved · Withdrawn) and what it records; artwork and publication read that decision and the matching revision.
 
-We built it as follows. **Each row of the Publication / Deployment Record is one event of a channel** — a print release and a market deployment are two rows — and Release to Print is allowed only on the Packaging/label channel. An event that puts something out needs its actual date and a market, and, for a claim, a claim-use decision that covers that market and channel; Withdrawn and Superseded need the withdrawal or supersession date. **The claim-use decision sits on the SKU Claims / PIF Register** (one row per claim, SKU, market and channel), with the decision date, restrictions, conditions, review date and the Technical and Regulatory approvals. The system itself records what the decision stands on — the claim's revision and wording and the formula version — when the decision is recorded. **A row authorises the use only when its decision is Approved** (or Approved with Conditions once the conditions are confirmed met) **and the revision it recorded is the claim's current revision**; a blank decision reads as Pending, so a row that is only Complete authorises nothing. A Regulatory approval is needed when the row says Regulatory review is required, and a Technical approval when the claim is not covered by an approved Claims Library entry; each is recorded by the person who holds that function (Regulatory Claims or Technical Claims), named when the project was created, in their own name. Artwork is the Packaging/label channel. Existing rows were not given a decision: those that were only Complete now read as Pending.
+We built it as follows. **Each row of the Publication / Deployment Record is one event of a channel** — a print release and a market deployment are two rows — and Release to Print is allowed only on the Packaging/label channel. An event that puts something out needs its actual date and a market, and, for a claim, a claim-use decision that covers that market and channel; Withdrawn and Superseded need the withdrawal or supersession date. **The claim-use decision sits on the SKU Claims / PIF Register** (one row per claim, SKU, market and channel), with the decision date, restrictions, conditions, review date and the Technical and Regulatory approvals. The system itself records what the decision stands on — the claim's revision and wording and the formula version — when the decision is recorded. **A row authorises the use only when its decision is Approved** (or Approved with Conditions once the conditions are confirmed met) **and the revision it recorded is the claim's current revision**; a blank decision reads as Pending, so a row that is only Complete authorises nothing. A Regulatory approval is needed when the row says Regulatory review is required, and a Technical approval when the claim does not reuse a current Approved library entry with the fit to product, evidence, market and channel recorded (see question 26); each is recorded by the person who holds that function (Regulatory Claims or Technical Claims), named when the project was created, in their own name. Artwork is the Packaging/label channel. Existing rows were not given a decision: those that were only Complete now read as Pending.
 
-We read "as required" as: a Regulatory approval when Regulatory review is required, a Technical approval when the claim is not covered by an approved library entry. If any of this is not what you meant, please tell us.
+We read "as required" as: a Regulatory approval when Regulatory review is required, a Technical approval when the claim does not reuse a current Approved library entry with its fit recorded. If any of this is not what you meant, please tell us.
 
 **(a)** Does a claim-use decision stay valid when the formula changes (for example a Major version), or when its review date passes, or must it be decided again? We only void it when the claim's revision changes.
 
@@ -777,9 +782,9 @@ We built it as follows. A market's lane at Gate 10, 11 or 12 passes when everyth
 
 You said a market's dossier is several components, that an approval with conditions passes Gate 10 only with the conditions documented and linked to controlled actions, that a condition required before launch blocks Gate 11, and that the internal Regulatory approval and the external notification or authorisation are not interchangeable.
 
-We built it as follows. **Every market the product is still pursued in has its own rows in the Regulatory Checklist Status, ASEAN markets included** (the ASEAN PIF checklist is shared evidence, not the market's own conclusion). One row is one **component**, with its generated ID, its name, its version, its checklist or evidence link, its owner, its checklist status and its Regulatory approval; every component of a market has to be done. An **Approved with Conditions** component records the conditions, whether they must be met before launch or may follow it (the decision permits it), and the controlled Next Action that carries them. A condition required **before launch** holds Gate 11 until its action is Closed. The **external notification or authorisation** is its own field beside the internal approval — Not required, Required and not yet notified, Notified, Authorised — and one that was made needs its evidence link. The market's **regulatory status** on the tracking card is no longer typed: it is derived from its components (none recorded, in progress, blocked, approved, not applicable). If any of this is not what you meant, please tell us.
+We built it as follows. **Every market the product is still pursued in has its own rows in the Regulatory Checklist Status, ASEAN markets included** (the ASEAN PIF checklist is shared evidence, not the market's own conclusion). One row is one **component**, with its generated ID, its name, its version, its checklist or evidence link, its owner, its checklist status and its Regulatory approval; every component of a market has to be done. An **Approved with Conditions** component records the conditions, whether they must be met before launch or may follow it (the decision permits it), and the controlled Next Action that carries them. A condition required **before launch** holds Gate 11 until its action is Closed. The **external notification or authorisation** is its own field beside the internal approval — "Not required", "Required — not yet notified", "Notified / submitted", "Authorised / accepted" — and one that was made needs its evidence link. The market's **regulatory status** on the tracking card is no longer typed: it is derived from its components (none recorded, in progress, blocked, approved, not applicable). If any of this is not what you meant, please tell us.
 
-**(a)** Must an external notification or authorisation that a market requires be on record before Gate 10, or only before launch (Gate 11)? We stop Gate 11 on it and not Gate 10.
+**(a)** Must an external notification or authorisation that a market requires be on record before Gate 10, or only before launch (Gate 11)? We stop Gate 11 on it and not Gate 10: Gate 10 only needs the status to be stated (and its evidence link once the notification is made); Gate 11 stops while it is Required and not yet made.
 
 ## Question 29 — Costing at Gate 5 on a commercially dependent project: have we read your answer correctly?
 
@@ -797,19 +802,19 @@ We built it as follows. A plain Proceed accepts only **Commercially Feasible**, 
 
 You said triage and assignment close only the intake step, that a performance finding needs its assessment, conclusion, evidence, impact on claims and quality and Change Control decision, that corrective work needs verified closure or an explicitly accepted non-critical open action, and that a Critical unresolved issue blocks closure; that a significant adverse event, material quality signal, regulator request or meaningful complaint trend brings the review forward; that trends are recorded without a numerical threshold; and that the five kinds of report are told apart.
 
-We built it as follows. **Every post-market record is triaged**: its kind (your five), whether it is significant, the reviewer and the escalation decision (review brought forward, urgent safety triage, or handled in triage). A **performance or efficacy question** is dealt with in the same record: assessment, conclusion, evidence, impact on claims and quality, and a Change Control decision; its corrective work is either closed and verified by the person who verified it, or still open, non-critical, explicitly accepted with a due date in the current review. **A Critical issue still open blocks Gate 12** whatever else is in order. **Trends** are rows of a new register with the fields you listed (the denominator optional); the reviewer concludes whether a trend is meaningful, and one that is brings the review forward. The review comes forward on a record the reviewer escalated, on a significant safety, quality, regulatory or performance report, on a meaningful trend, on a regulator as the source, or on any adverse event ticked on the Gate 12 list; a ticked quality issue no longer does by itself, and a routine claim question about wording no longer counts as performance feedback. If any of this is not what you meant, please tell us.
+We built it as follows. **Every post-market record is triaged**: its kind (your five), whether it is significant, the reviewer and the escalation decision (review brought forward, urgent safety triage, or handled in triage). A **performance or efficacy question** is dealt with in the same record: assessment, conclusion, evidence, impact on claims and quality, and a Change Control decision; its corrective work is either closed and verified by the person who verified it, or still open, non-critical, explicitly accepted with a due date in the current review. **A Critical issue still open blocks Gate 12** whatever else is in order. **Trends** are rows of a new register with the fields you listed (the denominator optional); the reviewer concludes whether a trend is meaningful, and one that is brings the review forward. The review comes forward on a record the reviewer escalated, on a significant safety, quality, regulatory or performance report, on a meaningful trend, on a regulator as the source, or on the issue type "Safety or adverse event"; a ticked quality issue no longer does by itself, and a routine claim question about wording no longer counts as performance feedback. If any of this is not what you meant, please tell us.
 
 **(a)** Who decides that an adverse event or quality signal is "significant", and how: the reviewer's own judgement recorded at triage (as built), or criteria the company sets?
 
 ## Question 31 — One person holding two roles on one record: have we read your answer correctly?
 
-*Where in the application:* (a) **Gate sign-off** panel on a gate tab; (b) **Next Actions** (the action drawer: new fields Type of action and Verifier, and the cancellation fields); (c) **Formula BOM** — the "Propose formula version" dialog and the notice that waits for confirmation; (d) phase **Sign-off** (close-out tab).
+*Where in the application:* (a) **Gate sign-off** panel on a gate tab; (b) **Next Actions** (the action drawer: new fields Type of action and Verifier, and the cancellation fields); (c) **Formula BOM** — the "Propose a new formula version" dialog and the notice that waits for confirmation; (d) phase **Sign-off** (close-out tab).
 
 You told us that at the seven critical gates Prepared, Reviewed and Approved are three different people; that at other gates the preparer differs from the reviewer and the approver, who may be one qualified person; that owners may complete actions but Critical and High actions and those closing safety, regulatory, claims, release or material quality risks need independent verification by a nominated qualified verifier, low-risk administrative actions may be closed by their owner with evidence, and cancelling a substantive action needs an authorised justification and an impact review; that a formula change is proposed by its initiator and confirmed by a different authorised Technical or Quality reviewer; and that at phase closure the preparer differs from the reviewer and the approver, who may be the same. We built it. Where your answer leaves a detail open we read it as follows:
 
 - **(a) Gates.** "Different people" is judged by account, on one record at a time; the same person may prepare several different gates. The function representative of a critical gate takes the Reviewed or the Approved signature, and cannot also hold another one. Nominating, naming the representative and signing all refuse a conflict.
 - **(b) Actions.** The kind of action is a new field with the values Administrative, Safety, Regulatory, Claims, Release, Material quality and Other, taken from the risks you name. An action needs independent verification when it is Critical or High, or when its type is one of the five risks. Its raiser (or the Lead) nominates the **verifier**, who may not be the owner and is the only person who closes it. "Qualified" is the person nominated; we do not tie it to a function. A **low-risk administrative** action is one of type Administrative at Low or Medium priority: its owner may close it once the evidence link is filled in. Any other action that does not need independent verification keeps today's rule (its raiser, the gate owner or someone who may decide the gate closes it, never its owner). **Cancelling** any action that is not low-risk administrative needs someone who may decide its gate (its Approved-by signer, the Lead or an administrator — not its owner), with a written justification and an impact review. An action with no type recorded is treated as substantive. The type and the verifier can be changed only by whoever created the action, the Lead or an administrator, so an owner cannot re-type their own action to close it.
-- **(c) Formula version.** Creating a version is two acts. The initiator **proposes** it (nothing changes); a different person holding Technical or Quality authority **confirms** it, which creates the version and, for a Major change, reopens Gates 4–9. Proposer and confirmer are recorded separately on the version. One proposal waits at a time; the proposer, the Lead or an administrator can withdraw it.
+- **(c) Formula version.** Creating a version is two acts. The initiator **proposes** it (nothing changes); a different person holding Technical or Quality authority **confirms** it, which creates the version and, for a Major change, reopens Gates 4–9 (for a formula that was already approved an approved Change Control record is needed first, see question 40). Proposer and confirmer are recorded separately on the version. One proposal waits at a time; the proposer, the Lead or an administrator can withdraw it.
 - **(d) Phase.** The preparer cannot also be the reviewer or the approver; the reviewer may also approve. Your last sentence — that a phase approval making a new substantive critical decision needs three people — is not something the system can recognise, so it is not enforced.
 
 **(a)** Is "Low or Medium, type Administrative" the right line for an action its owner may close, or should only Low qualify?
@@ -852,7 +857,7 @@ You told us not to force the withdrawal of the approved version merely because a
 
 ## Question 34 — Deviation records: have we read your answer correctly?
 
-*Where in the application:* the new register **Deviation Records** (Sales & Marketing, beside the Publication / Deployment Record); the **Published Information Approval** page (a warning list and a new Validity review section on each row); the Gate 11 and Gate 12 readiness lists.
+*Where in the application:* the new register **Deviation Records** (Regulatory, beside the Publication / Deployment Record); the **Published Information Approval** page (a warning list and a new Validity review section on each row); the Gate 11 and Gate 12 readiness lists.
 
 You told us that blocking release inside the workflow is right and that content found published outside it is logged as a deviation, never labelled approved afterwards; what a deviation records, with the evidence of the original incident preserved; that an unresolved safety, compliance, claims or version mismatch blocks the affected Gate 11 release (never unrelated products or markets), that Gate 12 records and reviews deviations and a Critical unresolved one blocks the affected review's closure, and that a non-critical one may stay under explicitly accepted controlled actions; and that expiry, review-due and withdrawn or superseded content show as warnings to their owners with the disposition tracked. We built it as follows:
 
@@ -861,11 +866,11 @@ You told us that blocking release inside the workflow is right and that content 
 - **Gate 12.** Every deviation of the market needs a reviewer and a disposition other than Open; a Critical deviation holds the market's closure until it is closed (an accepted action does not stand for a Critical one), even under Proceed with Conditions.
 - **Content warnings.** Released published information past its review date, or whose claim is no longer Supported or whose approved wording was withdrawn, shows to its content owner until a person records what was decided (re-reviewed and still valid, use restricted, withdrawn or superseded, deviation raised) with the date; a due review date is shown as a request for re-review, not as proof of unlawful publication, and an unsupported or withdrawn claim is flagged as needing prompt containment.
 
-**(a)** Like all gate evidence the register becomes read-only once both Gate 11 and Gate 12 have passed, so a deviation discovered after that needs a Backtrack to record. Should deviations be recordable at any time, including after Gate 12 has passed?
+For information: a deviation found after Gate 12 has passed is recorded through the "problem found after a gate passed" route, or by a Backtrack.
 
-**(b)** Are Safety, Compliance, Claims and Version mismatch the right kinds to hold Gate 11, and is "Other" correctly left as record-and-review only?
+**(a)** Are Safety, Compliance, Claims and Version mismatch the right kinds to hold Gate 11, and is "Other" correctly left as record-and-review only?
 
-**(c)** Is recording the decision on the published-information row (a disposition, a date and any use restriction) the right way to "track the disposition" of a content warning?
+**(b)** Is recording the decision on the published-information row (a disposition, a date and any use restriction) the right way to "track the disposition" of a content warning?
 
 ## Question 35 — Pre-work: have we read your answer correctly?
 
@@ -876,17 +881,17 @@ You told us that the accountable subject-area owner accepts the relevant entries
 - **An entry** is one saved table of the phase — a checklist section, a requirement section, a gate's Key Gate Checks, or a register — recorded when it is saved while its phase is not open yet. It is marked with who saved it and when, and stays marked until decided; saving it again before the decision refreshes the mark.
 - **Who decides.** The person assigned to the area that owns the table on this project always may. The phase's review owner and the project's Lead (and an administrator) may decide an area that is not Safety or Regulatory. For Regulatory, Quality & GMP (which owns the formulation safety sheets) and Safety areas only the accountable owner may — leadership alone cannot.
 - **A decision** is Accepted, Updated (accepted after the reviewer corrected it, with what was corrected) or Rejected (to be redone, with what is wrong), recorded with reviewer and date. Decisions are made from an explicit list of ticked entries; if the person may not decide any one of them, nothing in the batch is recorded.
-- **Closing.** A phase can close once no entry is waiting; a rejected entry waits until it is saved again. A phase with no marked entry has no pre-work to review, so the old single "Accept pre-work" button is gone. Tables saved before this existed are not marked.
+- **Closing.** A phase can close once no entry is waiting. A rejected entry holds the phase; when its table is saved again after the phase has opened, it goes back to "Pre-work" and is decided again. A phase with no marked entry has no pre-work to review, so the old single "Accept pre-work" button is gone. Tables saved before this existed are not marked. A register used at several gates counts by the phase of its first gate (see question 50).
 
-**(a)** Is "one saved table" the right size of an entry, or do you need each row or tick marked separately?
+**(a)** Is it enough that a whole saved table is one reviewable item, or must a reviewer accept or reject single rows?
 
 **(b)** Are Regulatory, Quality & GMP and Safety the areas whose conclusions leadership cannot accept, and may the phase review owner coordinate by deciding the rest?
 
-**(c)** Should a rejected entry block the phase until it is redone (as built), or until a replacement is accepted?
+**(c)** Should a rejected entry block the phase until its table is saved again and decided again (as built), or until a replacement is accepted?
 
 ## Question 36 — Evidence basis across the gates, and the release authorisation: have we read your answer correctly?
 
-*Where in the application:* (a) **Claim → Evidence Traceability** (Evidence plan, Evidence and release tabs of a claim) and the Gate 3, 5, 8 and 10 readiness lists; (b) **Stability, Compatibility & Release Evidence** and the new register **Release Authorisation (per market)**, and the Gate 9 and Gate 11 readiness lists.
+*Where in the application:* (a) **Claim → Evidence Traceability** (tabs Claim and Evidence and release of a claim) and the Gate 3, 5, 8 and 10 readiness lists; (b) **Stability, Compatibility & Release Evidence** and the new register **Release Authorisation (per market)**, and the Gate 9 and Gate 11 readiness lists.
 
 You told us that the evidence basis required is proposed at Gate 3 and the plan confirmed before Gate 5 — a versioned planning decision, not a proof; that Gate 8 records what was actually demonstrated and Gate 10 confirms the basis supports the final wording; that a material change needs a controlled revision and a targeted re-review, never silent editing or automatic backtracking of unaffected decisions; that a claimed finished-product effect cannot be exempted merely by choosing ingredient-level evidence; and that the stability and compatibility conclusion is recorded at Gate 9 while the market- and version-specific authorisation to release is a separate record at Gate 11, linked to the approved Gate 9 evidence and the Quality release pathway, with actual batch release linked to the external GMP / Quality record. We built it as follows:
 
@@ -922,9 +927,9 @@ You told us to read both registers: the packaging register holds the approved ar
 
 *Where in the application:* Company page **Market profiles** (pack requirements, new "not applicable" answer and rationale, effective-from date, who recorded it), the project's **Packaging Specs & Artwork Evidence** page (new **Market Pack Requirements Checklist**), and the Gate 6, Gate 10 and Gate 11 items about market pack requirements.
 
-You told us Regulatory maintains versioned market profiles with source, effective date and reviewer; the applicable requirements are linked to the project's packaging / artwork checklist; Gate 6 closes identifying and assigning them, Gate 10 verifies compliant final artwork or dossier, and Gate 11 verifies the approved version for release; a filled market-profile field is not proof that the product complies; blank means unassessed, and N/A needs a reviewed rationale; and a relevant profile change triggers the impact assessment of Question 1(d). We built it as follows:
+You told us Regulatory maintains versioned market profiles with source, effective date and reviewer; the applicable requirements are linked to the project's packaging / artwork checklist; Gate 6 closes identifying and assigning them, Gate 10 verifies compliant final artwork or dossier, and Gate 11 verifies the approved version for release; a filled market-profile field is not proof that the product complies; blank means unassessed, and N/A needs a reviewed rationale; and a relevant profile change triggers the impact assessment of Round 5 question 1(d). We built it as follows:
 
-- **The profile.** The market profile keeps its source (evidence link) and revision history, and gains an **effective-from** date and an explicit **"not applicable" answer with its rationale**. The server records who set the pack answer and when. A blank pack-requirements block is **unassessed**, never "no requirements"; "not applicable" cannot be saved without a rationale or together with requirements. Changing the pack requirements raises the Question 1(d) impact signal as before.
+- **The profile.** The market profile keeps its source (evidence link) and revision history, and gains an **effective-from** date and an explicit **"not applicable" answer with its rationale**. The server records who set the pack answer and when. A blank pack-requirements block is **unassessed**, never "no requirements"; "not applicable" cannot be saved without a rationale or together with requirements. Changing the pack requirements raises the Round 5 question 1(d) impact signal as before.
 - **The project checklist.** A new register, **Market Pack Requirements Checklist**, offers one row for each market the project sells into whose profile states requirements. The row shows the requirements and the profile revision as they stand now, and records who is assigned, who identified them, the compliance of the final artwork / dossier (Not assessed / Compliant / Not compliant / N/A), the evidence, the reviewed N/A rationale, the approved version verified for release, and who verified.
 - **Gate 6** (the existing item, now holding a market nobody has assessed): every market has an assessed profile, and every market with requirements has them identified and assigned by a person. **Gate 10** (new item, per market): the final artwork / dossier is verified — Compliant with its evidence, or N/A with a reviewed rationale — by a person. **Gate 11** (new item, per market): the same, plus the approved version being released is named.
 - **A profile change makes both acts stale.** The server records the profile revision each identification and verification stood on; if the profile moves to a later revision, both must be done again.
@@ -935,13 +940,13 @@ You told us Regulatory maintains versioned market profiles with source, effectiv
 
 **(c)** Should Gates 10 and 11 have two separate verifications (final artwork / dossier, then the approved release version), or is one verification of the approved version enough?
 
-**(d)** Who may record the verification — the person assigned to the market's requirements, or only Regulatory or Packaging?
+**(d)** Which function is accountable for the verification — the one assigned to the market's requirements, or only Regulatory or Packaging?
 
 ## Question 39 — Register applicability across the 78 registers: have we read your table correctly?
 
 *Where in the application:* every register page (a new **Applicability** strip above its table), the new register **Register Applicability Decisions** (System Guide & Reference), the **Gate Rules & Sheet Map** (a new "Applicability" tag per sheet), and about thirty new gate items.
 
-Your table gives each register a rule (Required, Conditional, Reference, Optional, event record), a gate, and what satisfies it, and says that "Conditional" needs a documented applicability decision, that existing evidence may be reused where its version and applicability are confirmed, and that "no claims" waives only claim-specific registers after the label, website and other intended material are checked. We built it as follows:
+Your table gives each register a rule (Required, Scope-dependent, Conditional, Reference, Optional, Event record, Own rules), a gate, and what satisfies it, and says that "Conditional" needs a documented applicability decision, that existing evidence may be reused where its version and applicability are confirmed, and that "no claims" waives only claim-specific registers after the label, website and other intended material are checked. We built it as follows:
 
 - **One table.** Each register carries your rule and your wording of "when / what satisfies it"; it is shown above the register and on the Sheet Map.
 - **A decision stands in for entries.** Where your table allows a stand-in, a person records on the register page either **Reuse an approved record** (a link to it and why its version and scope apply) or **Not applicable** (a reviewed rationale), in their own name; the server writes the date. The registers that you made Required with no stand-in (for example the Ingredient-Level Safety Matrix, GMP Links, Released Label vs Current Artwork) accept entries only. **Not applicable** is accepted for the competitor register, the framed research questions and the other items you marked "administrative-only waiver" only on a project confirmed as administrative-only; a blank change type is not a waiver.
@@ -956,16 +961,16 @@ Your table gives each register a rule (Required, Conditional, Reference, Optiona
 
 **(c)** For the Test Report Index, you said it may be generated from the unique linked reports. We kept it manual (entries, or "not applicable" when no report is relied on). Should it be generated?
 
-**(d)** Who may record a reuse or "not applicable" decision — the person assigned to the register's area, the project Lead, or a named function?
+**(d)** Which function is accountable for a reuse or "not applicable" decision — the area assigned to the register, the project Lead, or a named function?
 
 ## Question 40 — The approved change before the new formula version, and changes recorded after they happened: have we read your answer correctly?
 
 *Where in the application:* **Formula BOM** ("Propose a new formula version"), **Change Control** ("Open Change Request" and the change's Assessment tab), and the **Development Iteration Log**.
 
-You told us that for a change to a controlled, locked or released formula the linked master change record is approved before the controlled replacement version is created; evaluation samples may be made under the submitted change as clearly unapproved trials, and cannot overwrite or release the controlled version; routine pre-lock iterations stay in the iteration log; the Major-version rule of Question 11 stays; NP's commercial approval and the qualified technical approvals remain part of the route; and a change recorded after it happened is recorded promptly, with the same gate and release controls, its actual impact assessed, a deviation raised where necessary, the affected current readiness held or reopened until it is reviewed, and the real implementation date and approval gap preserved. We built it as follows:
+You told us that for a change to a controlled, locked or released formula the linked master change record is approved before the controlled replacement version is created; evaluation samples may be made under the submitted change as clearly unapproved trials, and cannot overwrite or release the controlled version; routine pre-lock iterations stay in the iteration log; the Major-version rule of Round 5 question 11 stays; NP's commercial approval and the qualified technical approvals remain part of the route; and a change recorded after it happened is recorded promptly, with the same gate and release controls, its actual impact assessed, a deviation raised where necessary, the affected current readiness held or reopened until it is reviewed, and the real implementation date and approval gap preserved. We built it as follows:
 
 - **A controlled formula.** A formula is controlled once it has been approved (Gate 5 passed, now or before a Backtrack). For such a formula a new version is proposed against an **approved master change record**: a formulation change that has been assessed, approved to implement (Approved – Implementation Pending, or In Implementation), has had its technical areas assessed by the accountable functions, and does not already carry a version. It is checked again when the version is confirmed. The version implements that change; no second change record is raised for it. A formula that has never been approved keeps the earlier route (a Major version raises its own change record).
-- **Editing the controlled formula** now needs a formulation change that is **approved** to implement; a change that is only submitted or under review is not enough.
+- **Editing the controlled formula** now needs a formulation change that is **approved** to implement; a change that is only submitted or under review is not enough. It is also allowed while that change is Verification Pending, because a correction found there belongs to the same approved change.
 - **Trials.** An iteration-log row that names a change that is not approved is shown as an **unapproved trial** and cannot be adopted (decision "Adopt this version" or status "Adopted") until the change is approved.
 - **A change recorded after it happened.** The Open Change Request form has "This change has already been made", with the **real implementation date** and the **approval gap**; both are kept exactly as first recorded and cannot be edited later. Such a record is accepted at whatever gate the project is on, and — whatever status it carries, even Completed — it **holds the readiness of the gates it can affect until Quality's change-control reviewer has assessed its impact**; a Material outcome reopens the confirmed gates as for any change. The reviewer also records, in words, whether a deviation is needed and which one; a **Material** outcome needs a Deviation Record that names the change.
 
@@ -997,7 +1002,7 @@ You told us that Gate 4 screens every relevant ingredient or raw-material candid
 
 ## Question 42 — The evidence standard (grades, transferability, search records): have we read your answer correctly?
 
-*Where in the application:* the **Needs → Technology Traceability Matrix** (new columns), the **Evidence Search Register** (was the Literature-Search Method) on the Needs & Scientific Basis page, the claim register on **Evidence Plan & Claim Support** (preliminary grade, how the evidence applies, final grade), the new **Transferability Checks** register on that page, and five new gate items.
+*Where in the application:* the **Needs → Technology Traceability Matrix** (new columns), the **Evidence Search Register** (was the Literature-Search Method) on the Needs & Scientific Basis page, the claim register on **Evidence Plan & Claim Support** (preliminary grade, how the evidence applies, final grade), the new **Transferability Checks** register on that page, and seven new gate items.
 
 You told us that Gate 2 needs the graded scientific basis of the need, Gate 3 the preliminary claim grade and evidence plan, Gate 5 is "progress to formula", Gate 8 updates the grade from completed testing, Gate 10 is before external claims are approved and Gate 11 verifies the authorised final revision; that the standard applies to scientific needs and claims (a purely commercial preference is marked "not an efficacy / scientific assertion" with a rationale); that preliminary and final grades are recorded separately and inadequate evidence cannot authorise an efficacy claim; that transferability is six structured checks, derived and confirmed by a qualified reviewer, capping an inference at C; and that there is one project search register with complete, linked entries. We built it as follows:
 
@@ -1013,7 +1018,7 @@ You told us that Gate 2 needs the graded scientific basis of the need, Gate 3 th
 
 **(c)** Is the holder of Technical Claims (or the Technical claims reviewer) the right "qualified reviewer" for a transferability conclusion?
 
-**(d)** Should a claim excluded from a gate by "Supported" being absent still need a final grade at Gate 10, as built, or only the claims actually going on external material?
+**(d)** Gate 10 asks for a final grade on every claim in scope (not rejected), including one still Pending or Unsupported. Is that right, or only for claims marked Supported or going on external material?
 
 **(e)** Is "a topic is the question text, and a topic is complete when all five sources are recorded" the right way to define one search record, or should a topic be able to cover fewer sources by default?
 
@@ -1048,11 +1053,11 @@ You told us to use explicit functional assignments and not derive authority from
 - **Project team** now shows, for every role, **what it decides** — the decisions in the application that name that role (the not-applicable items it acknowledges, the facts it confirms, the changes it assesses, the claim revisions it approves …). The list is read from the same tables the rules use, so it cannot say something the rules do not. A role no rule names yet says so.
 - **Project team** also shows the **history of who held each function** — who assigned whom, when, and who held it before.
 
-Some words in the Owner cells match none of the functions, and are shown exactly as written. These are the ones we could not place, with how often each appears: **Claims** (11) · **QA** (6) · **PV-PMS** (5) · **Study owner** (5) · **Claims owner** (3) · **Scientific Review** (2) · **NP** (2) · **HOD** (2) · and once each Accountable approver, Brand, Supply, Digital, Platforms, Commercial, PIF owner, Content owner, Reg, Panel, Relevant function owner, Document owner.
+Some words in the Owner cells match none of the functions, and are shown exactly as written. These are the ones we could not place: **Claims**, **QA**, **PV-PMS**, **Study owner**, **Claims owner**, **Scientific Review**, **NP**, **HOD**, Accountable approver, Brand, Supply, Digital, Platforms, Commercial, PIF owner, Content owner, Reg, Panel, Relevant function owner, Document owner.
 
 **(a)** For each of those words, which function does it stand for? In particular: is **Claims** Technical Claims or Regulatory Claims; is **QA** the Quality function; is **Scientific Review** the Safety / Scientific Review function; and is **PV-PMS** one of the Quality sub-roles?
 
-**(b)** Clinical / Study Coordinator, Finance and Legal / IP are named in no decision yet. Which decisions, if any, belong to them?
+**(b)** Clinical / Study Coordinator, Finance, Legal / IP and Project owner are named in no decision yet. Which decisions, if any, belong to them?
 
 **(c)** Is the list of what each role decides right, or is a decision missing from a role or given to the wrong one?
 
@@ -1060,7 +1065,7 @@ Some words in the Owner cells match none of the functions, and are shown exactly
 
 *Where in the application:* **Released Label Control** (the "Artwork Change Control ref" column) and the Gate 11 readiness list.
 
-You told us that "Artwork Change Control ref" points to the actual master Change Control record and not to the name of a trigger, with the trigger / type kept as its own field; that the other change-reference columns resolve to the master record, with legacy FC numbers kept as aliases; and that one artwork revision may implement several linked changes and one change may affect several artwork revisions — support several links, show one primary where useful, check before release that every relevant linked change is resolved or validly accepted, and never silently erase a typed reference that matches nothing. The first two were built with question 11; the rest is now built:
+You told us that "Artwork Change Control ref" points to the actual master Change Control record and not to the name of a trigger, with the trigger / type kept as its own field; that the other change-reference columns resolve to the master record, with legacy FC numbers kept as aliases; and that one artwork revision may implement several linked changes and one change may affect several artwork revisions — support several links, show one primary where useful, check before release that every relevant linked change is resolved or validly accepted, and never silently erase a typed reference that matches nothing. The first two were built with Round 5 question 11; the rest is now built:
 
 - **Several links.** "Artwork Change Control ref" takes several changes picked from the project's Change Control log; the **first is the primary**. One change can be linked from as many labels as it touches.
 - **The type stays its own field.** The row keeps its own "Change type" field; the links do not overwrite it.
@@ -1090,7 +1095,7 @@ You told us to keep the generated Trace ID; that one bulk lot can be used across
 
 **(b)** Is a flag enough, or should a duplicate trace row hold something (for example Gate 11)?
 
-**(c)** Is adding a "Manufacturer / site" column right, or is the site recorded somewhere you already use?
+**(c)** Is adding a "Manufacturer / site" column right? GMP Links already has a "Manufacturing site" column (Gate 11): should Batch Formula Trace take the site from there instead of a second typed column?
 
 ## Question 47 — Proprietary-ingredient names and the label review checklist: have we read your answer correctly?
 
@@ -1148,23 +1153,19 @@ You told us to support successive formula versions and simultaneous variants or 
 
 **(c)** Is confirmation of the approval route by a person in their own name enough, or must it be checked against the project's human-study approval record?
 
-## Question 50 — Pre-work on a register used at several gates: which phase does it belong to?
+## Question 50 — Pre-work on a register used at several gates: which phase does it belong to? (for information — no answer needed)
 
 *Where in the application:* any register tied to more than one gate (for example the Evidence Search Register, Gates 2, 5 and 10), and the Pre-work lines and drawer.
 
-You told us a table saved while its phase has not opened is "pre-work", decided entry by entry by the accountable owner. For a register used at several gates we first read it as belonging to **every** one of their phases, which made entries at its own first gate (Gate 2, Phase 1) pre-work for Phase 2 and Phase 4. That blocked ordinary work, so the application now reads it as belonging to the phase of its **first** gate.
-
-**(a)** Is the phase of such a register the phase of its **first** gate (so entering it at that gate is ordinary work, and only entries made before that phase opens are pre-work), or every phase it is used in (the first reading, which we dropped)?
+No answer is needed. You told us a table saved while its phase has not opened is "pre-work", decided entry by entry by the accountable owner. For a register used at several gates we first read it as belonging to **every** one of their phases, which made entries at its own first gate (Gate 2, Phase 1) pre-work for Phase 2 and Phase 4. That blocked ordinary work, so the application now reads it as belonging to the phase of its **first** gate: entering it at that gate is ordinary work, and only entries made before that phase opens are pre-work. We tell you so that you know how pre-work is counted for such a register.
 
 ## Question 51 — The claim review belongs to the Regulatory and Technical Claims people: have we read it correctly?
 
 *Where in the application:* the Claim -> Evidence Traceability register, Review and Revision tabs (the Regulatory and Technical review outcome, the reviewer, and the approval of a revision).
 
-You said the authorised Regulatory reviewer approves market and wording compliance and the authorised Technical reviewer approves substantiation. In the application a register can be changed in its important cells (a status, an outcome, an approval, who did something) only by the people assigned to the sheet — here the R&I owner, Quality and the Project Manager — so the people you name could not record their own review. We now let the holder of **Regulatory Claims** change the Regulatory review outcome, the Regulatory reviewer and the Regulatory revision approval, and the holder of **Technical Claims** the Technical ones, without letting them add or remove claims.
+You said the authorised Regulatory reviewer approves market and wording compliance and the authorised Technical reviewer approves substantiation. For information: in the application the important cells of a register (a status, an outcome, an approval, who did something) were changeable only by the people assigned to the sheet, so the people you name could not record their own review. The holder of **Regulatory Claims** now records the Regulatory review outcome, the Regulatory reviewer and the Regulatory revision approval, and the holder of **Technical Claims** the Technical ones, without being able to add or remove claims.
 
-**(a)** Is that the right reading, that the review is theirs to record rather than the sheet owner's?
-
-**(b)** Should the sheet owner (R&I) also be able to record a review on their behalf, or only the person who holds the function?
+**(a)** Is that the right reading: the Regulatory and Technical reviews and revision approvals are recorded by the people who hold Regulatory Claims and Technical Claims, rather than by the owner of the sheet?
 
 ## Question 52 — Classifying a raw material for the first time: does it need an impact review?
 
@@ -1197,7 +1198,7 @@ The application now lets Gate 10 settle the dossier and the internal decision, a
 
 **(a)** Is that right — the notification is recorded and signed off at Gate 11?
 
-**(b)** Should the free Notes column be settled at Gate 10 or at Gate 11?
+**(b)** Today the free Notes column is entered at Gate 11 together with the notification fields. Should it be settled at Gate 10 or at Gate 11?
 
 ## Question 55 — A publication channel first needed after Gate 10: may its claim-use decision still be added?
 
@@ -1213,7 +1214,7 @@ The claim-use decisions are recorded at Gates 3 and 10, and the sheet is read-on
 
 *Where in the application:* Artwork / Label Review Checklist, and the "claim revisions approved" line on an approved artwork record.
 
-**(a)** The checks you gave to Regulatory (compliance at Gate 10, the proprietary-extract tags) sit on a sheet whose important cells can be changed only by the people assigned to the sheet (here Packaging), so the Regulatory person could not record a status. The application now lets the Regulatory person record the evidence, status and not-applicable reason on any check of this sheet. Is that right, or only on the checks Regulatory owns?
+**(a)** The checks you gave to Regulatory (compliance at Gate 10, the proprietary-extract tags) are completed by the Regulatory person, who records the evidence, status and not-applicable reason; the other checks stay with Packaging. Is that right: are the Regulatory-owned checks theirs to record?
 
 **(b)** An approved artwork records the revision of each claim it carries. A claim whose revision was never set read "r?". The application now treats it as revision 1. Is a claim's first revision 1, or must it always be set explicitly?
 
@@ -1227,4 +1228,4 @@ The application now offers a seventh choice, "No finding — the review found no
 
 **(a)** Is that how a review with no finding should be recorded, or would you rather the category be left blank?
 
-**(b)** When one review covers several markets and finds nothing, is one entry naming all of them enough? (The application currently asks for an entry for each market.)
+**(b)** One entry can already name several markets, and each market's Gate 12 lane needs at least one entry that names it (or names none). Is one entry naming all markets enough for a review that found nothing, or do you want one entry per market?

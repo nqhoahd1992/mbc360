@@ -1455,7 +1455,8 @@ export function evaluateReadinessCheck(
       return { evaluable: true, satisfied: scaleUpListState(project) === 'complete' };
     // Round 5 question 12: no market added after Gate 1 is still waiting for Regulatory's impact assessment.
     case 'marketAdditionsAssessed':
-      return { evaluable: true, satisfied: pendingMarketAdditions(project).length === 0 };
+      // On a market's own lane only that market's pending assessment counts ("existing markets continue"); the whole-project view needs them all. [ASSUMPTION: R6-Q18]
+      return { evaluable: true, satisfied: (market ? pendingMarketAdditions(project).filter((a) => a.market === market) : pendingMarketAdditions(project)).length === 0 };
     case 'bomMatchesTakenUp':
       return { evaluable: true, satisfied: bomMatchesNotTakenUp(project, check.list, gateId).length === 0 };
     case 'everyMarket': {

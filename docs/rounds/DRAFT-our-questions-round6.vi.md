@@ -2,7 +2,12 @@
 
 **Gửi:** đội chuyên môn (NPD / Quality / Regulatory / Safety)
 
-Vòng này có mười bảy câu. Chúng nảy ra từ đáp án câu 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 và 37 của Vòng 5. Câu 1 hỏi cách đọc những tên người xác nhận trong bảng; câu 2 nhờ các bạn kiểm tra một trang liệt kê mọi vai và thẩm quyền của từng vai; câu 3 hỏi ai được nêu tên để giữ một chức năng trên dự án; câu 4 hỏi thế nào là "thay đổi quan trọng" làm mất hiệu lực một xác nhận; câu 5 hỏi sáu câu trả lời các bạn yêu cầu nên được ghi lại thế nào; câu 6 hỏi một thay đổi ở danh sách công ty nên đến được các dự án đang dựa vào nó như thế nào; câu 7 hỏi các trường của một phát hiện hậu mãi nên điền thế nào; câu 8 hỏi mục readiness nào thuộc riêng một thị trường; câu 9 hỏi cách kiểm các xác nhận của một safety finding bị superseded; câu 10 hỏi thế nào là thay đổi cơ sở trên watch-list và đánh giá lại được xoá thế nào; câu 11 hỏi nên đọc thế nào các chi tiết của supersession một phiên bản theo từng thị trường; câu 12 hỏi nên đọc thế nào "critical" và quy tắc Change Control cho một thay đổi Claims Library; câu 13 hỏi nên đọc thế nào các chi tiết của đánh giá scale-up theo từng vùng.
+Vòng này có năm mươi bảy câu. Chúng nảy ra từ các đáp án của các bạn ở Vòng 5, và từ những chi tiết chúng tôi phát hiện khi xây chúng. Tóm lại:
+
+- **Câu 1 đến 17** là các chi tiết mà đáp án 1 đến 11 và 37 của Vòng 5 để ngỏ: cách đọc tên người xác nhận (1); một trang liệt kê mọi vai và điều mỗi vai quyết định (2); ai được nêu tên để giữ một chức năng (3); điều gì làm mất hiệu lực một xác nhận (4); tiếp xúc có thể lường trước và các điều kiện giám sát chưa có cấu trúc được ghi thế nào (5); một thay đổi ở danh sách công ty đến được các dự án đang dựa vào nó thế nào (6); các trường của một phát hiện hậu mãi được điền thế nào (7); mục readiness nào thuộc riêng một thị trường (8); một safety finding bị superseded được xác nhận thế nào (9); thế nào là thay đổi cơ sở trên watch-list (10); supersession một phiên bản theo từng thị trường (11); "critical" và Change Control cho một thay đổi Claims Library (12); đánh giá scale-up theo từng vùng (13); ai được chấp nhận một watch-list finding (14); một gap được mang bởi Next Action có theo dõi (15); một Change Control nêu một gate đã passed (16); và một bản ghi thay đổi chủ (17).
+- **Câu 18 đến 24** là các chi tiết của những đáp án Vòng 5 khác: thị trường thêm sau Gate 1 (18); đóng một sổ (19); "not applicable" trên một dòng yêu cầu (20); hoãn một yêu cầu Should hoặc Could (21); đánh giá hạn chế và thận trọng chung (22); và hai chỗ một trường nay được điền từ dữ liệu tham chiếu của công ty (23 và 24).
+- **Câu 25 đến 45** hỏi "chúng tôi đã đọc đúng đáp án của các bạn chưa?": kênh xuất bản và quyết định dùng claim (25); rà soát claim ở Gate 3 (26); Gate 10 đến 12 theo từng thị trường và thị trường rút lui (27); hồ sơ quy định theo thành phần (28); costing ở Gate 5 (29); phản hồi hiệu năng và review sớm sau lưu hành (30); một người giữ hai vai (31); một action Critical còn mở (32); cập nhật PIF của thị trường đang bán (33); bản ghi deviation (34); pre-work (35); cơ sở bằng chứng qua các gate và ủy quyền phát hành (36); artwork đã duyệt và lịch sử phát hành (37); yêu cầu pack của thị trường (38); khả năng áp dụng của từng sổ (39); thay đổi đã duyệt đi trước phiên bản công thức mới (40); sàng lọc watch-list ở Gate 4 (41); chuẩn bằng chứng (42); điều kiện đã chấp nhận và vấn đề phát hiện sau khi gate passed (43); mỗi từ Owner đại diện cho chức năng nào (44); nhiều thay đổi đứng sau một nhãn (45).
+- **Câu 46 đến 57** là các phát hiện về sau: Batch Formula Trace (46); tên thành phần độc quyền và checklist nhãn (47); trạng thái bằng chứng của một nguyên liệu (48); nhiều mẫu panel (49); pre-work trên một sổ dùng ở nhiều gate (50); ai ghi rà soát claim (51); phân loại một nguyên liệu lần đầu (52); artwork cho từng thị trường (53); nơi ghi thông báo của cơ quan quản lý (54); một kênh xuất bản lần đầu cần sau Gate 10 (55); ai hoàn thành các check Regulatory trên checklist artwork (56); và một review không thấy gì được ghi thế nào (57).
 
 Chỗ nào ghi "nhóm phát triển phần mềm" là nhóm đang xây ứng dụng, không phải chủ của một dự án phát triển sản phẩm.
 
@@ -36,7 +41,7 @@ Các bạn chưa nói các tên này liên quan với nhau thế nào nên nhóm
 | Safety / study reviewer | Chuyên môn nằm trong **Safety** (cho *Infant testing triggered by use and risk*) | |
 | Authorised human-study reviewer | Một chức năng riêng, không có chức năng nào đứng trước (cho *Human-study approval before recruitment*) | |
 | Technical claims reviewer | Một chức năng riêng, không có chức năng nào đứng trước (cho *Product-performance evidence*) | |
-| Manufacturing / R&I | Hai chức năng riêng, một trong hai được xác nhận (cho *Scale-up / pilot status*, cùng với Quality) | |
+| Manufacturing / R&I | Hai vai riêng — chức năng Manufacturing và vùng rà soát R&I — một trong hai được xác nhận (cho *Scale-up / pilot status*, cùng với Quality) | |
 
 **(a)** Đọc chữ hoa và chữ thường như vậy có đúng không? Nếu không thì đọc thế nào?
 
@@ -54,7 +59,7 @@ Các bạn chưa nói các tên này liên quan với nhau thế nào nên nhóm
 - *Authorised human-study reviewer* — có nằm trong **Clinical / Study Coordinator** không?
 - *Technical claims reviewer* — có nằm trong **Technical Claims** không?
 
-**Chúng tôi đã xây thế nào, để các bạn thấy ảnh hưởng.** Bốn chuyên môn và hai tên đứng riêng mỗi tên là một ô riêng trên form New Project, và sáu ô đó đều không bắt buộc: dự án có thể để trống và khi đó hiện **Unassigned**, item chờ đến khi có người được nêu tên, đúng như các bạn yêu cầu ở đáp án 37(b). Chúng tôi **không** coi người Quality thay được *Quality / microbiology reviewer*, và **không** coi *Authorised human-study reviewer* hay *Technical claims reviewer* là cùng chức năng với các chức năng ở 37(b). Nếu các bạn trả lời khác, chúng tôi đổi ai được xác nhận từng item.
+**Chúng tôi đã xây thế nào, để các bạn thấy ảnh hưởng.** Bốn chuyên môn và hai tên đứng riêng mỗi tên là một ô riêng trên form New Project, và mỗi ô đều bắt buộc như mọi vai khác. Chỉ dự án được tạo trước quy tắc đó mới có thể hiện một ô là **Unassigned**, và khi đó item chờ đến khi có người được nêu tên, đúng như các bạn yêu cầu ở đáp án 37(b). Chúng tôi **không** coi người Quality thay được *Quality / microbiology reviewer*, và **không** coi *Authorised human-study reviewer* hay *Technical claims reviewer* là cùng chức năng với các chức năng ở 37(b). Nếu các bạn trả lời khác, chúng tôi đổi ai được xác nhận từng item.
 
 ---
 
@@ -64,7 +69,7 @@ Các bạn chưa nói các tên này liên quan với nhau thế nào nên nhóm
 
 Ở đáp án 37(b), các bạn yêu cầu ghi lại bảng vai có thẩm quyền và danh sách người được gán. Trang này làm việc đó. Với mỗi vai một dự án có thể nêu tên, trang cho thấy:
 
-- vai được nêu tên khi tạo dự án hay để tùy chọn;
+- đó là vùng rà soát, một chức năng, hay một chuyên môn nằm trong một chức năng;
 - ai giữ vai đó trên dự án này (hoặc Unassigned);
 - vai sở hữu, đồng rà soát và đồng ký bao nhiêu sheet;
 - vai xác nhận những lý do "not applicable" nào (theo đáp án 1(a)), và vai nào khác phải cùng xác nhận một lý do;
@@ -74,15 +79,14 @@ Bên dưới, trang liệt kê thẩm quyền không thuộc về một vai mà 
 
 **(a)** Xin đọc trang. Thẩm quyền của từng vai có đúng không? Xin cho biết chỗ nào sai hoặc thiếu.
 
-**(b)** Trang liệt kê bảy loại thẩm quyền đi theo phân công của dự án thay vì theo một vai. Xin xác nhận hoặc sửa từng loại:
+**(b)** Trang liệt kê bảy loại thẩm quyền đi theo phân công của dự án thay vì theo một vai. Sáu loại nằm dưới đây để các bạn xác nhận hoặc sửa (ai chỉ định người ký một phase hay một gate là do chủ dự án quyết định, nên được hiện trên trang nhưng không hỏi ở đây):
 
 | Hành động | Hiện ai được làm | Đúng chưa? Hoặc phải là gì? |
 |---|---|---|
 | Ghi quyết định của một gate, hoặc backtrack từ gate đó | Người được chỉ định "Approved by" của gate đó, Lead của dự án, hoặc quản trị viên | |
 | Duyệt một phase | Người Lead của dự án đã chỉ định cho dòng đó | |
 | Đổi duyệt PIF, regulatory, claims và launch của một thị trường | Người Regulatory và Project Manager của dự án, Lead của dự án, hoặc quản trị viên | |
-| Xác nhận một phiên bản công thức cũ đã bị thay thế ở một thị trường | Lead của dự án, hoặc quản trị viên | |
-| Chỉ định ai ký một phase hoặc một gate | Lead của dự án, hoặc quản trị viên | |
+| Xác nhận một phiên bản công thức cũ đã bị thay thế ở một thị trường | Mỗi dữ kiện trong mười dữ kiện: người giữ chức năng chịu trách nhiệm về nó; thị trường do Quality điều phối; quá trình chuyển đổi hoàn tất do thẩm quyền Final Approver xác nhận | |
 | Gán hoặc đổi ai giữ một chức năng trên dự án | Lead của dự án, hoặc quản trị viên | |
 | Xác nhận một lý do "not applicable" do hệ thống tự viết | Người giữ chức năng được nêu cho item đó | |
 
@@ -90,7 +94,7 @@ Bên dưới, trang liệt kê thẩm quyền không thuộc về một vai mà 
 
 ## Câu 3 — Ai được nêu tên để giữ một chức năng trên dự án?
 
-*Vị trí trong ứng dụng:* Trên form **New Project** (trang **All Projects**), mục **Functions**; và thẻ **Project team** trên trang tổng quan dự án, nơi Lead của dự án nêu tên hoặc đổi người giữ một chức năng.
+*Vị trí trong ứng dụng:* Trên form **New Project** (trang **All Projects**), mục **Functions**; và thẻ **Project team** trên trang tổng quan dự án, hiện ai giữ từng chức năng; Lead của dự án nêu tên hoặc đổi bằng **Edit project** trên Overview của dự án.
 
 Ở đáp án 37(b), các bạn nói cho phép Lead của dự án "nominate authorised people **from the company role matrix**". Chúng tôi chưa chắc "company role matrix" là gì nên chưa xây giới hạn mà cụm này có thể ngụ ý.
 
@@ -107,7 +111,7 @@ Cách đọc của chúng tôi: đó là danh sách vai toàn công ty các bạ
 - (iii) mở cho bất kỳ ai, như hiện nay;
 - (iv) cách khác (xin mô tả).
 
-**(c)** Nếu có giới hạn (hoặc cảnh báo), mỗi chức năng do vai công ty nào giữ được? Xin điền cột bên phải. Bốn chức năng không có vai khớp rõ ràng trong 17 vai: *Clinical / Study Coordinator*, *Finance*, *Legal / IP* và *Commercial approver*.
+**(c)** Nếu có giới hạn (hoặc cảnh báo), mỗi chức năng do vai công ty nào giữ được? Xin điền cột bên phải. Bốn chức năng không có vai khớp rõ ràng trong 17 vai: *Clinical / Study Coordinator*, *Finance*, *Legal / IP* và *Commercial Approver*.
 
 | Chức năng | Vai công ty được giữ |
 |---|---|
@@ -118,13 +122,15 @@ Cách đọc của chúng tôi: đó là danh sách vai toàn công ty các bạ
 | Manufacturing | |
 | Finance | |
 | Legal / IP | |
-| Commercial approver | |
+| Commercial Approver | |
 | Authorised human-study reviewer | |
 | Technical claims reviewer | |
 | Quality / microbiology reviewer | |
 | Quality / post-market reviewer | |
 | Quality / change-control reviewer | |
 | Safety / study reviewer | |
+
+Quality, Regulatory, Packaging / Artwork và Project owner cũng là các vai mà Lead có thể gán. Chúng có nên cũng bị giới hạn ở một vai công ty tương ứng không?
 
 **(d)** Với chức năng không có vai tương ứng trong 17 vai, nên thêm một vai công ty mới, hay Lead được nêu tên bất kỳ ai?
 
@@ -136,17 +142,20 @@ Cách đọc của chúng tôi: đó là danh sách vai toàn công ty các bạ
 
 Ở đáp án 1(c), các bạn nói "a material change to target users, formula, markets, evidence or the rationale invalidates the affected acknowledgement", mục đó phải được đánh giá lại theo sự thật mới, và "pure spelling or formatting corrections may retain the acknowledgement with a recorded editorial change". Các bạn chưa nói thế nào là quan trọng, nên chúng tôi đọc như sau.
 
-**Chúng tôi đã xây thế nào.** Mỗi xác nhận được ghi lại theo bốn sự thật của dự án, và hết hiệu lực (mục lại chờ xác nhận) ngay khi một trong bốn điều đó đổi:
+**Chúng tôi đã xây thế nào.** Mỗi xác nhận được ghi lại theo các sự thật sau của dự án, và hết hiệu lực (mục lại chờ xác nhận) ngay khi một trong số đó đổi:
 
-- **đối tượng sử dụng** được tick ở Gate 02, và các nhóm tuổi đã xác nhận của sản phẩm family-use;
+- **đối tượng sử dụng** được tick ở Gate 02;
+- **các nhóm tuổi** đã xác nhận của sản phẩm family-use;
 - **thị trường** của dự án;
-- **phiên bản công thức lớn (major)**.
+- **phiên bản công thức lớn (major)**;
+- việc **lý do tiếp xúc có thể lường trước** có được nêu và xác nhận hay không (chỉ tính khi chưa tick đối tượng maternal hay infant nào);
+- các **câu trả lời Yes / No** cho bốn điều kiện giám sát mà ứng dụng không đọc được (câu 5).
 
 Khi đó mục lại chờ xác nhận và người dùng được báo là sự thật đã đổi. Khi gate của mục đã qua thì bằng chứng của nó bị khoá, nên một thay đổi sau đó (ví dụ thêm thị trường sau khi ra mắt) không làm mất hiệu lực; muốn đổi các sự thật đó cho gate đã qua thì phải Backtrack, và Backtrack mở lại gate. Nếu chỉ **câu chữ** của lý do được sửa thì xác nhận vẫn còn và khối ghi rõ là câu chữ đã được chỉnh.
 
-**Chúng tôi chưa xây.** *Bằng chứng* không nằm trong bốn điều trên vì chúng tôi không biết các bạn muốn nói bằng chứng nào. Phiên bản công thức **nhỏ (minor)** không làm mất hiệu lực xác nhận: nó không mở lại gate nào, và làm mất hiệu lực xác nhận của một gate đã qua sẽ mở lại gate đó mà không ai quyết định.
+**Chúng tôi chưa xây.** *Bằng chứng* không nằm trong các điều trên vì chúng tôi không biết các bạn muốn nói bằng chứng nào. Phiên bản công thức **nhỏ (minor)** không làm mất hiệu lực xác nhận: nó không mở lại gate nào, và làm mất hiệu lực xác nhận của một gate đã qua sẽ mở lại gate đó mà không ai quyết định.
 
-**(a)** Danh sách bốn điều trên có đúng không? Xin thêm hoặc bớt.
+**(a)** Danh sách sáu điều trên có đúng không? Xin thêm hoặc bớt.
 
 **(b)** Bằng chứng nào làm mất hiệu lực một xác nhận, nếu có? Ví dụ hồ sơ an toàn, độ ổn định hoặc bằng chứng claim mới hoặc đã đổi, hoặc phân loại rủi ro của thành phần đổi.
 
@@ -175,7 +184,7 @@ Dự án không tick đối tượng maternal hay infant nào và chưa viết l
 
 **(b)** Ai trả lời từng câu, và ở gate nào? Chúng tôi đặt hai câu đầu ở Gate 02 và bốn câu giám sát ở Gate 12.
 
-**(c)** Chúng tôi nay ghi người xác nhận lý do tiếp xúc có thể lường trước, như ở "Administrative-only change" (đáp án 11), nơi các bạn yêu cầu một reviewer có thẩm quyền xác nhận. Bốn câu giám sát còn lại có nên cũng ghi người xác nhận và ngày, như phần nhóm tuổi family-use không? Và ai được coi là người có thẩm quyền cho từng câu? Hiện nay bất kỳ ai đã đăng nhập đều có thể ghi tên mình, và ứng dụng không biết người đó có thẩm quyền hay không.
+**(c)** Bốn câu giám sát đã ghi người xác nhận ("Record as me"); chúng chỉ thiếu ngày (nhóm tuổi family-use thì có ngày). Chúng có nên cũng ghi ngày, như nhóm tuổi family-use không? Và ai được coi là người có thẩm quyền cho từng câu? Hiện nay bất kỳ ai đã đăng nhập đều có thể ghi tên mình, và ứng dụng không biết người đó có thẩm quyền hay không.
 
 **(d)** Xu hướng khiếu nại có đúng là một điều kiện ứng dụng không đọc được không? Chúng tôi hiểu "vấn đề an toàn hoặc biến cố bất lợi ghi trên danh sách phản hồi hậu mãi" chỉ phủ tín hiệu an toàn và biến cố bất lợi, nên xu hướng khiếu nại không có yếu tố an toàn thì ứng dụng không thấy. Xin xác nhận.
 
@@ -187,26 +196,24 @@ Dự án không tick đối tượng maternal hay infant nào và chưa viết l
 
 ## Câu 6 — Một thay đổi ở danh sách công ty nên đến được các dự án đang dựa vào nó như thế nào?
 
-*Vị trí trong ứng dụng:* ba danh sách công ty (Raw Material Risk Overlay, hồ sơ thị trường của Regulatory, Claims Library) và, trong mỗi dự án, **Project Overview**, ở khối "Impact of changes to the company lists".
+*Vị trí trong ứng dụng:* năm danh sách công ty (Raw Material Risk Overlay, hồ sơ thị trường của Regulatory, Claims Library, Restricted & Caution List, Proprietary Ingredient Names — cả năm phát cùng một tín hiệu, và câu hỏi này mô tả cơ chế chung) và, trong mỗi dự án, **Project Overview**, ở khối "Impact of changes to the company lists".
 
 Ở đáp án 1(d), các bạn nói gate đã passed giữ phiên bản danh sách nó đã dùng; một thay đổi liên quan ở danh sách "creates a tracked impact assessment, with an owner and due date"; "a credible Critical safety issue, prohibition or mandatory market restriction puts affected current use/release on hold pending qualified review"; và Safety/Regulatory cùng Quality quyết định phạm vi, mức khẩn và việc có mở lại hay không. Các bạn chưa nói ai phát tín hiệu, ai là owner của đánh giá, và "use/release" nghĩa là gì trong ứng dụng. Chúng tôi đã xây như sau.
 
 - **Gate đã passed giữ danh sách nó đã dùng.** Chỉnh sửa về sau không đổi điều gate đã quyết; dự án hiện thông báo những gì đã thay đổi.
-- **Người sửa danh sách phát tín hiệu.** Khi lưu, họ nói thay đổi có Critical không (vấn đề an toàn, chất cấm hoặc hạn chế thị trường bắt buộc), kèm lý do, và cho hạn mà các dự án bị ảnh hưởng phải rà soát xong.
-- **Mọi dự án đang chạy dựa vào mục đó và đã passed ít nhất một gate nhận một đánh giá tác động**, owner là chức năng đánh giá loại danh sách đó: Safety cho phân loại rủi ro của nguyên liệu; Regulatory cho yêu cầu của thị trường; Technical claims reviewer và Regulatory cho wording claim.
-- **Thay đổi Critical đặt việc phát hành vào trạng thái giữ, và chỉ phát hành.** Gate 10 đến 12 không passed được, và các thị trường mà thay đổi ảnh hưởng không thể được duyệt launch hay ghi ngày launch thực tế, cho đến khi mọi chức năng trong đánh giá đã kết luận. Mọi thứ khác của dự án vẫn mở để sửa. Yêu cầu của một thị trường chỉ giữ thị trường đó; một nguyên liệu hay một claim giữ mọi thị trường của dự án.
+- **Người sửa danh sách phát tín hiệu và đề xuất mức độ nghiêm trọng.** Khi lưu, họ đề xuất một mức (Low, Medium, High hoặc Critical), nói đó có phải vấn đề an toàn khẩn cấp hoặc hạn chế bắt buộc không và có liên quan đến an toàn không, kèm lý do, và cho hạn mà các dự án bị ảnh hưởng phải rà soát xong.
+- **Mọi dự án đang chạy dựa vào mục đó và đã passed ít nhất một gate nhận một đánh giá tác động**, owner là chức năng đánh giá loại danh sách đó: Safety cho phân loại rủi ro của nguyên liệu; Regulatory cho yêu cầu của thị trường; với thay đổi Claims Library, Technical claims reviewer, Regulatory và Quality (thêm Safety khi tích vấn đề an toàn).
+- **Thay đổi Critical đặt việc phát hành vào trạng thái giữ, và chỉ phát hành.** Mức Critical được đề xuất chỉ giữ phát hành sau khi một chức năng có chuyên môn trên dự án đã xác nhận, trừ khi nó khẩn cấp thì giữ ngay (xem chi tiết ở câu 12). Gate 10 đến 12 không passed được, và các thị trường mà thay đổi ảnh hưởng không thể được duyệt launch hay ghi ngày launch thực tế, cho đến khi mọi chức năng trong đánh giá đã kết luận. Mọi thứ khác của dự án vẫn mở để sửa. Yêu cầu của một thị trường chỉ giữ thị trường đó; một nguyên liệu hay một claim giữ mọi thị trường của dự án.
 - **Mỗi chức năng ghi một kết luận**: "No impact", hoặc "Impact on this project" kèm Change Control record xử lý nó, và luôn có rationale. Người đã phát tín hiệu không được kết luận, và tài khoản administrator không thay thế được chức năng.
-- **Thay đổi không đánh dấu Critical** chỉ mở đánh giá; không có gì bị giữ.
+- **Thay đổi không được đề xuất là Critical** chỉ mở đánh giá; không có gì bị giữ.
 
-**(a)** Người sửa danh sách có phải là người phù hợp để nói đó là Critical, hay Safety / Regulatory nên xác nhận trước khi phát hành bị giữ?
+**(a)** "Use/release" có đọc đúng không? Chúng tôi giữ các gate phát hành (10 đến 12) và việc launch của các thị trường bị ảnh hưởng. Trạng thái giữ có nên chặn thêm điều gì, hay nên chạm tới sản phẩm đã bán (ví dụ bằng cách yêu cầu quyết định về việc tiếp tục sử dụng)?
 
-**(b)** "Use/release" có đọc đúng không? Chúng tôi giữ các gate phát hành (10 đến 12) và việc launch của các thị trường bị ảnh hưởng. Trạng thái giữ có nên chặn thêm điều gì, hay nên chạm tới sản phẩm đã bán (ví dụ bằng cách yêu cầu quyết định về việc tiếp tục sử dụng)?
+**(b)** Owner có đúng không: Safety cho phân loại nguyên liệu, Regulatory cho yêu cầu thị trường, và với wording claim là Technical claims reviewer, Regulatory và Quality (thêm Safety khi tích vấn đề an toàn)?
 
-**(c)** Owner có đúng không: Safety cho phân loại nguyên liệu, Regulatory cho yêu cầu thị trường, Technical claims reviewer và Regulatory cho claim?
+**(c)** Dự án chưa passed gate nào có cũng nhận đánh giá không? Chúng tôi bỏ qua vì các check của nó đã đọc danh sách hiện hành.
 
-**(d)** Dự án chưa passed gate nào có cũng nhận đánh giá không? Chúng tôi bỏ qua vì các check của nó đã đọc danh sách hiện hành.
-
-**(e)** Một tác động cần làm lại được kết luận bằng cách nêu Change Control record. Kết luận có nên mở lại các gate bị ảnh hưởng, hay việc đó để người có thẩm quyền quyết như hiện nay?
+**(d)** Một tác động cần làm lại được kết luận bằng cách nêu Change Control record. Kết luận có nên mở lại các gate bị ảnh hưởng, hay việc đó để người có thẩm quyền quyết như hiện nay?
 
 ## Câu 7 — Các trường của một phát hiện hậu mãi nên điền thế nào và trường nào bắt buộc?
 
@@ -214,7 +221,7 @@ Dự án không tick đối tượng maternal hay infant nào và chưa viết l
 
 Ở đáp án 2 các bạn liệt kê mỗi phát hiện mang theo gì: Finding ID tự sinh, source/category, source record link, date identified, affected SKU/formula/batch và market(s), review-cycle ID, severity/priority và disposition; và Yes, No, Pending đều phải có reviewer, ngày và lý do. Tất cả đã được xây. Các bạn chưa nói trường nào bắt buộc hay một số trường nhận giá trị gì, nên chúng tôi đọc như sau:
 
-- **Source / category:** sáu loại ở đáp án 2(b); bắt buộc, vì đó là thứ làm một vấn đề thành phát hiện.
+- **Source / category:** sáu loại ở đáp án 2(b), cộng một loại của chúng tôi, "No finding — the review found nothing" (chỉ trả lời được No), dùng khi một review không thấy gì (xem câu 57); bắt buộc, vì đó là thứ làm một vấn đề thành phát hiện.
 - **Affected market(s):** chọn được nhiều; bắt buộc.
 - **Review cycle:** chọn từ lịch review hậu mãi của dự án (ví dụ "Vietnam, ba tháng") và các review đã ghi; bắt buộc khi dự án có chu kỳ review nào. Chưa thị trường nào launch thì chưa có chu kỳ và chưa đòi.
 - **Severity / priority:** cùng thang Low, Medium, High, Critical dùng ở nơi khác; tùy chọn.
@@ -241,8 +248,8 @@ Dự án không tick đối tượng maternal hay infant nào và chưa viết l
 
 Các bạn nói các thị trường không liên quan được tiếp tục khi đã đủ yêu cầu riêng. Gate 10 đến 12 vốn đã ký theo từng thị trường, nhưng mọi mục readiness đều nhìn cả dự án, nên một phát hiện mở hay một dòng nhãn chưa xong ở Vietnam cũng giữ luôn Singapore. Nay chúng tôi chấm lane của từng thị trường bằng dữ liệu của chính nó. Các bạn chưa liệt kê mục nào thuộc một thị trường, nên chúng tôi đọc theo dữ liệu nào mang thị trường:
 
-- **Chấm theo từng thị trường:** checklist quy định và checklist ASEAN, bằng chứng claim trong sổ SKU claims, duyệt artwork và claim trên artwork, duyệt thông tin công bố, liên kết GMP, nhãn đã phát hành, phê duyệt quy định, phê duyệt launch, chữ ký Gate 10 của từng thị trường, các thay đổi có ghi thị trường, và các mục review hậu mãi, giám sát nền, Change-control.
-- **Chấm cho cả dự án nên giữ mọi thị trường:** công thức và bằng chứng nguyên liệu, bằng chứng an toàn, hồ sơ và nội dung PIF cho trẻ sơ sinh, câu chữ và miễn trừ của bằng chứng claim, sản xuất và đường phát hành, khiếu nại và CAPA, và bốn điều kiện giám sát mà ứng dụng không đọc được.
+- **Chấm theo từng thị trường (tổng cộng 37 mục):** checklist quy định và checklist ASEAN, bằng chứng claim trong sổ SKU claims, duyệt artwork và claim trên artwork, duyệt thông tin công bố, liên kết GMP, nhãn đã phát hành, phê duyệt quy định, phê duyệt launch, chữ ký Gate 10 của từng thị trường, các thay đổi có ghi thị trường, và các mục review hậu mãi, giám sát nền, Change-control. Cũng theo từng thị trường: nội dung PIF cho trẻ sơ sinh, yêu cầu pack của thị trường, các thị trường thêm sau Gate 1, các điều kiện quy định phải đáp ứng trước launch, các liên kết thay đổi artwork, deviation (Gate 11 và 12) và một deviation Critical, đường phát hành, việc triage các tín hiệu hậu mãi, và một bản ghi hậu mãi Critical còn mở.
+- **Chấm cho cả dự án nên giữ mọi thị trường:** công thức và bằng chứng nguyên liệu, bằng chứng an toàn, nội dung hồ sơ, câu chữ và miễn trừ của bằng chứng claim, sản xuất, khiếu nại và CAPA, và bốn điều kiện giám sát mà ứng dụng không đọc được.
 - Một bản ghi không ghi thị trường được hiểu là liên quan mọi thị trường, nên chỉ giữ được một thị trường chứ không thả được.
 
 Hai chỗ chặt hơn trước: một thị trường chưa có phát hiện nào ghi cho nó thì bị giữ ở mục Change-control (một lần review không thấy gì thì ghi một mục No cho thị trường đó), và một dự án sẵn sàng đúng khi mọi thị trường sẵn sàng.
@@ -264,11 +271,7 @@ Chúng tôi đã đi xa hơn các mục readiness, để một thị trường k
 
 **(e)** Một action ở Gate 10 đến 12 không ghi thị trường có đúng là giữ mọi thị trường không?
 
-**(f)** Mỗi thị trường có nên tự đi qua Gate 10, 11, 12 độc lập không? Ví dụ Singapore mở Gate 11 khi Gate 10 của riêng nó đã qua, trong lúc Vietnam còn ở Gate 10. Và Phase 4 có được đóng khi một thị trường đã lưu hành còn thị trường khác chưa qua Gate 10 không?
-
-**(g)** Khi gate của một thị trường bị đưa lùi lại (Backtrack), chỉ ảnh hưởng thị trường đó hay cả các thị trường khác?
-
-**(h)** Khi thêm hoặc rút một thị trường giữa chừng, lộ trình riêng của nó bắt đầu từ gate nào, và các gate nó đã qua thì xử lý ra sao?
+**(f)** Khi làn của một thị trường bị đưa lùi lại bằng Backtrack thủ công, chỉ ảnh hưởng thị trường đó hay cả các thị trường khác?
 
 ## Câu 9 — Safety finding High hoặc Critical bị Superseded: cách kiểm từng xác nhận
 
@@ -297,35 +300,35 @@ Các bạn đã nói cả hai danh sách phải tự đánh dấu khớp với c
 
 - **Cơ sở là tập các nguyên liệu khớp**, mỗi cái theo số CAS hoặc tên mà nó khớp. Phần trăm và thứ tự dòng không thuộc cơ sở, nên một mẻ thử chỉ đổi phần trăm không mở lại gì. Thêm một nguyên liệu khớp mới, hoặc bớt một cái, thì cơ sở đổi.
 - **Phiên bản danh sách** là một nhãn chúng tôi giữ cho các danh sách dựng sẵn và đổi mỗi khi một nhóm, từ khoá hay số CAS đổi. Các danh sách kiểm soát mà các bạn nói chưa được cung cấp.
-- **Đánh giá lại được xoá khi reviewer ghi lại ngày review** (hoặc đổi classification). Không bao giờ tự xoá.
+- **Đánh giá lại được xoá khi reviewer ghi một ngày review mới** (hoặc đổi Gate 4 disposition). Lưu lại cùng ngày cũ thì không xoá, và không bao giờ tự xoá.
 - **Một dòng đang chờ đánh giá lại giữ Gate 4 và Gate 7.** Vì Gate 4 chỉ pass khi không có gì chặn, một Gate 4 đã pass sẽ mở lại khi xuất hiện nguyên liệu khớp mới. Chúng tôi đọc "must reopen its affected review" như vậy, chứ không phải một Backtrack tự động.
 
 **(a)** Cơ sở là tập các nguyên liệu khớp, bỏ phần trăm và thứ tự, có đúng không?
 
 **(b)** "Phiên bản danh sách" nên là gì khi các danh sách kiểm soát đã có?
 
-**(c)** Ghi lại ngày review có đủ để xoá một đánh giá lại không, hay reviewer phải ghi thêm gì?
+**(c)** Ghi một ngày review mới (hoặc đổi disposition) có đủ để xoá một đánh giá lại không, hay reviewer phải ghi thêm gì?
 
 **(d)** Một nguyên liệu khớp mới chỉ nên mở lại dòng đó (và giữ gate tới khi đánh giá lại), hay phải đưa cả dự án về Gate 4 một cách rõ ràng?
 
 ## Câu 11 — Supersession của phiên bản theo từng thị trường: nên đọc thế nào các chi tiết câu trả lời để ngỏ?
 
-*Vị trí trong ứng dụng:* trang **Formula BOM**, card **Formula supersession (per market)**, form **New formula version**, và **Phase 4**, các review sau lưu hành.
+*Vị trí trong ứng dụng:* trang **Formula BOM**, card **Formula supersession (per market)**, form **Propose a new formula version**, và **Phase 4**, các review sau lưu hành.
 
 Các bạn đã nói một phiên bản công thức cũ được supersede thế nào: mỗi dữ kiện trong mười dữ kiện do function chịu trách nhiệm xác nhận, Quality điều phối từng thị trường, final approver có thẩm quyền xác nhận quá trình chuyển đổi hoàn tất; trạng thái giữ theo từng thị trường (Active, Transition, Superseded) và trạng thái phiên bản suy ra từ đó; thay đổi Minor không tự bắt đầu gì; chỉnh sửa chỉ ở tài liệu không cần chuyển đổi tồn kho; phiên bản chưa từng phát hành được supersede khi có xác nhận không phát hành; lịch review của thị trường tiếp tục chạy và công thức đổi đáng kể có các review sớm riêng. Chúng tôi đã xây tất cả. Chỗ nào câu trả lời để ngỏ, chúng tôi đọc như sau:
 
 - **Ai xác nhận dữ kiện nào.** Bản thay thế: R&I. Ngày hiệu lực chuyển đổi: Quality. Ngày release cuối và "không còn lô": Quality hoặc Manufacturing (ai giữ một trong hai trên dự án). Thông báo cơ quan quản lý, artwork và danh sách thành phần, cập nhật PIF: Regulatory. Xử lý tồn kho: Supply Chain. Truyền thông Sales & Marketing và nhà phân phối: Sales & Marketing.
 - **Final approver có thẩm quyền** là người giữ quyền Final Approver, người đã duyệt thương mại cho thay đổi công thức. Admin vẫn giữ toàn quyền.
-- **Ngày triển khai khác trong kế hoạch chuyển đổi** là "ngày hiệu lực chuyển đổi" do người ghi. Ghi ngày là bắt đầu chuyển đổi thị trường đó ngay; chúng tôi không chờ tới ngày đó.
+- **Ngày triển khai khác trong kế hoạch chuyển đổi** là "ngày hiệu lực chuyển đổi" do người ghi. Ghi ngày là bắt đầu chuyển đổi thị trường đó ngay; chúng tôi không chờ tới ngày đó. Việc chuyển đổi cũng bắt đầu khi một phiên bản thay thế Major được duyệt launch ở thị trường đó (Gate 11), không cần ghi ngày nào.
 - **Trạng thái chung của phiên bản:** Superseded khi mọi thị trường đã Superseded; Active nếu còn thị trường nào Active; còn lại là Transition.
-- **Bản sửa chỉ ở tài liệu** do người tạo phiên bản tích chọn (chỉ với Minor, kèm lý do); phiên bản bị sửa được supersede ngay.
+- **Bản sửa chỉ ở tài liệu** do người đề xuất phiên bản tích chọn (chỉ với Minor, kèm lý do); một người Technical hoặc Quality khác với người đề xuất sau đó xác nhận (xem câu 31), và phiên bản bị sửa được supersede ngay.
 - **Review sớm của công thức đổi đáng kể:** chỉ phiên bản **Major** launch ở một thị trường sau lần launch đầu tiên, với review ba tháng (và một tháng nếu giám sát tăng cường), tính từ ngày launch của chính phiên bản đó. Lịch của thị trường vẫn chạy từ lần launch đầu bên cạnh.
 
 **(a)** Cách gán dữ kiện cho function này có đúng không — đặc biệt ngày hiệu lực chuyển đổi thuộc ai?
 
 **(b)** "Final approver có thẩm quyền" là ai trong công ty?
 
-**(c)** Một ngày hiệu lực đã ghi có đủ để bắt đầu chuyển đổi, hay phải chờ tới ngày đó?
+**(c)** Một ngày hiệu lực đã ghi, hoặc việc duyệt launch một bản thay thế Major ở thị trường đó, có đủ để bắt đầu chuyển đổi, hay phải chờ tới một ngày nào đó?
 
 **(d)** Các mốc review sớm của công thức đổi đáng kể là những mốc nào?
 
@@ -349,7 +352,7 @@ Các bạn đã nói một thay đổi Claims Library được đánh giá thế
 
 **(b)** Xác nhận của một function có chuyên môn là đủ, hay Regulatory và Technical phải cùng xác nhận?
 
-**(c)** Chuyển cấp nên làm gì ngoài việc hiện trên màn hình — thông báo cho ai, bằng cách nào?
+**(c)** Chuyển cấp nên làm gì ngoài việc hiện trên màn hình — những chức năng nào phải được báo khi một thay đổi được chuyển cấp?
 
 **(d)** Bốn ảnh hưởng đó có phải toàn bộ danh sách buộc Change Control không?
 
@@ -410,7 +413,7 @@ Các bạn đã nói mọi gap còn tồn tại khi gate đi tiếp — High, Me
 - **Áp cho High, Medium và Low** khi mang qua Proceed with Conditions, và cho cả mức High còn được ghi dù status đã rời Gap.
 - **"Function đủ thẩm quyền chấp nhận rủi ro còn lại"** vẫn là assessor ghi trên đánh giá; chúng tôi chưa kiểm họ thuộc function nào.
 - **"Không liên quan tiền đề bắt buộc về an toàn, quy định hay phát hành"** do chính readiness list đảm nhiệm: một quy tắc bắt buộc bị vi phạm đã là blocker riêng.
-- **Gap Low hoặc Medium đã giải quyết trước khi ký** không cần thêm gì: giải pháp và bằng chứng ghi ở Rationale và Evidence link, ứng dụng không ép.
+- **Gap Low hoặc Medium đã giải quyết trước khi ký** cần giải pháp và một liên kết bằng chứng (hoặc một action có kiểm soát), và được đóng bởi người ghi hành động Resolve.
 - **Các ô cũ Required action và Action owner** dạng văn bản của gap chỉ còn hiển thị như lịch sử và không còn được tính.
 - **Finding** (watch-list và safety finding) vẫn theo luật cũ, một action thật được liên kết và không bị Cancelled, chưa bị đòi đủ các trường.
 
@@ -418,13 +421,11 @@ Các bạn đã nói mọi gap còn tồn tại khi gate đi tiếp — High, Me
 
 **(b)** Có nên áp cùng định nghĩa cho action mang một finding watch-list hay safety không?
 
-**(c)** Gap Low hoặc Medium đã giải quyết trước khi ký có cần bắt buộc ghi giải pháp và bằng chứng không?
-
-**(d)** Function nào nên chấp nhận rủi ro còn lại của một gap High?
+**(c)** Function nào nên chấp nhận rủi ro còn lại của một gap High?
 
 ## Câu 16 — Change Control nêu một gate đã pass: nên đọc thế nào các chi tiết câu trả lời để ngỏ?
 
-*Vị trí trong ứng dụng:* trang **Change Control**, khung chi tiết của một thay đổi, mục "Impact assessment (triage)"; và danh sách readiness của mọi gate chưa pass.
+*Vị trí trong ứng dụng:* trang **Change Control**, khung chi tiết của một thay đổi, tab **Assessment**; và danh sách readiness của mọi gate chưa pass.
 
 Các bạn đã nói một thay đổi được đánh giá tác động có kiểm soát, Quality xác nhận phạm vi đầy đủ, tác động trọng yếu được xác nhận thì mở lại mọi quyết định bị ảnh hưởng và giữ snapshot đã ký trước đó trong lịch sử, chỉnh sửa hành chính không mở lại gì, và thay đổi bị Rejected hoặc Cancelled cần xác nhận đã ghi trước khi khôi phục readiness. Chúng tôi đã xây phần lõi. Chỗ câu trả lời để ngỏ, chúng tôi đọc như sau:
 
@@ -433,12 +434,12 @@ Các bạn đã nói một thay đổi được đánh giá tác động có ki�
 - **Tác động trọng yếu** mở lại mọi gate trong phạm vi Quality xác nhận đang ở trạng thái pass, thành một sự kiện ghi lại với mã CHG, lý do và người thực hiện; các gate sau đó mở theo thứ tự thường.
 - **"Duyệt triển khai"** là lúc thay đổi chuyển sang *Approved - Implementation Pending* (hoặc sau đó); không thể làm vậy trước khi đánh giá.
 - **No material impact** và **Administrative correction** không mở lại gì; bản đánh giá đã ghi cùng lý do chính là phụ lục có kiểm soát.
-- **Bản đánh giá đã ghi không sửa lại sau đó.**
+- **Bản đánh giá đã ghi có thể được sửa lại** bởi cùng người giữ chức năng, kèm lý do; bản trước vẫn nằm trong lịch sử của thay đổi.
 - **Thay đổi Rejected hoặc Cancelled** chỉ tính là đóng khi ghi rằng không có gì được triển khai và không còn tác động tồn dư, hoặc việc hoàn tác đã được xác minh.
 - **Nhiều thay đổi** mỗi cái giữ riêng; đánh giá một cái không giải phóng các cái khác.
-- **Gate 11 và 12** vẫn tự mất pass khi một thay đổi được mở; chúng tôi chưa ghi lý do vào lịch sử gate cho việc đó.
+- **Gate 11 và 12** vẫn tự mất pass khi một thay đổi được mở; lịch sử gate khi đó hiện "Held by a change", kèm lý do.
 
-**Chưa xây:** review Gate 12 liên kết cho thay đổi hậu mãi, theo từng thị trường và version; chọn phạm vi Gate 10–11 **theo từng thị trường** (hiện phạm vi theo gate và mở lại cả hai làn); sửa lại bản đánh giá đã ghi; ghi lý do khi Gate 11–12 tự mất pass.
+**Cũng đã xây:** một review Gate 12 liên kết cho mỗi thị trường và phiên bản công thức khi một thay đổi trọng yếu chạm tới Gate 12; chọn phạm vi Gate 10–11 theo từng thị trường; sửa lại bản đánh giá đã ghi; và lý do trong lịch sử gate khi một gate đã passed thôi được tính là passed vì một thay đổi.
 
 **(a)** Đó có phải người đúng để ghi đánh giá không, và các chức năng kỹ thuật có cần xác nhận thêm không?
 
@@ -446,9 +447,7 @@ Các bạn đã nói một thay đổi được đánh giá tác động có ki�
 
 **(c)** "Duyệt triển khai" có phải là lúc chuyển sang *Approved - Implementation Pending* không?
 
-**(d)** Bản đánh giá đã ghi có được sửa lại không, bởi ai?
-
-**(e)** Phạm vi Gate 10–11 có cần chọn riêng cho từng thị trường không?
+**(d)** Chúng tôi đã xây phạm vi Gate 10–11 theo từng thị trường: vậy có đúng không?
 
 ## Câu 17 — Một bản ghi thay đổi chủ: nên đọc thế nào các chi tiết câu trả lời để ngỏ?
 
@@ -456,17 +455,19 @@ Các bạn đã nói một thay đổi được đánh giá tác động có ki�
 
 Các bạn đã nói có một bản ghi thay đổi chủ, là CHG, các sổ khác là view hoặc bản ghi liên kết; mỗi phiên bản công thức Major giữ một CHG; và thế nào là liên kết hợp lệ. Chúng tôi đã xây bản ghi chủ cho phiên bản Major và quy tắc liên kết. Chỗ câu trả lời để ngỏ, chúng tôi đọc như sau:
 
-- **Mỗi phiên bản công thức Major luôn tạo một CHG chủ.** Nó mở ở trạng thái *Under Review*, risk High, tác động lên công thức, và **chưa có đánh giá tác động**. Đó là thay đổi baseline đã phát hành hay chỉ-phát-triển do Quality đánh giá quyết định (chỉ-phát-triển thì chọn no material impact hoặc administrative), nên thay đổi chỉ-phát-triển không mang tác động release. Phiên bản Minor không tạo CHG vì các bạn viết Major.
+- **Một phiên bản công thức Major chỉ tạo CHG chủ riêng của nó cho công thức chưa từng được duyệt.** Với công thức đã duyệt, phiên bản gắn vào một thay đổi đã được duyệt sẵn và không tạo CHG thứ hai (xem câu 40). CHG mở ở trạng thái *Under Review*, risk High, tác động lên công thức, và **chưa có đánh giá tác động**. Đó là thay đổi baseline đã phát hành hay chỉ-phát-triển do Quality đánh giá quyết định (chỉ-phát-triển thì chọn no material impact hoặc administrative), nên thay đổi chỉ-phát-triển không mang tác động release. Phiên bản Minor không tạo CHG vì các bạn viết Major.
 - **Dòng FC là bí danh của CHG đó**: liên kết tới FC-001 resolve về CHG, và dòng FC không có bản ghi chủ thì không tính.
 - **Liên kết hợp lệ** resolve về thay đổi của dự án này và thay đổi có owner. *Đánh giá* được liên kết thay đổi đang mở hoặc đã hoàn tất, không phải đã rejected, cancelled hay superseded; *triển khai* cần thay đổi đã duyệt triển khai và đã đánh giá tác động; *đóng* cần thay đổi đã hoàn tất kèm final disposition; thay đổi đã hoàn tất luôn là tham chiếu hợp lệ; thay đổi rejected hay cancelled không bao giờ cấp phép triển khai. "Đúng sản phẩm và phạm vi liên quan" chúng tôi đọc là "thuộc dự án này": không so mã sản phẩm gõ tay hay đánh giá phạm vi.
-- **Hôm nay** quy tắc áp cho các ô liên kết một đánh giá tới một thay đổi.
+- **Hôm nay** quy tắc áp ở mọi nơi một thay đổi được liên kết: các liên kết đánh giá, Ingredient Substitution Evidence, thay đổi phạm vi của yêu cầu (Vòng 5 câu 15), phiên bản Major của một công thức đã duyệt, các mẫu panel và nhãn đã phát hành.
 - **CHG chủ chặn Gate 11 cho tới khi đóng**, như mọi thay đổi đang mở ảnh hưởng công thức.
 
 **Đã xây đúng như các bạn mô tả:** Formulation Change Register là một view của bản ghi chủ. Mỗi dòng là một thay đổi ghi trong Change Control log; tiêu đề, SKU, ai yêu cầu và khi nào, thay đổi gì và vì sao, ai thực hiện, thông báo thị trường và đã đóng chưa được đọc từ bản ghi đó và nhập ở đó. Dòng của sổ chỉ giữ lớp phủ riêng: hành động của từng bộ phận, câu hỏi đăng ký lại, câu hỏi truyền thông bốn trạng thái, và quyết định cùng chữ ký của Final Approver. Một thay đổi được tạo ở trang Change Control sẽ đưa dòng của nó vào sổ, và không thêm hay xoá dòng ngay trong sổ được. Phiên bản Minor không tạo bản ghi thay đổi nên không còn ghi dòng.
 
 **Đã xây thêm:** hai sổ luật (Formula Change Control và Artwork Change Control) chỉ liệt kê các loại thay đổi và hiện cạnh mỗi loại các thay đổi thuộc loại đó từ Change Control log, kèm phiên bản cũ, mới và trạng thái; các tham chiếu thay đổi gõ tay ở Product Family & Version Register, Development Iteration Log, sổ Released Label và sổ campaign nay là ô chọn trên log, và tham chiếu không khớp thay đổi nào được gắn cờ và giữ nguyên; Ingredient Substitution Evidence liên kết iteration trước khoá và thay đổi sau khoá; lịch sử phiên bản công thức nêu thay đổi mà phiên bản Major đã tạo; và công thức đã từng được duyệt là baseline có kiểm soát, nên sửa Formula BOM cần một thay đổi công thức đang mở kể cả khi dự án quay lại Gate 5. Dòng sổ luật nào có loại không có trigger trong danh mục của chúng tôi ("Released label / market image mismatch") thì hiện dấu gạch thay vì đoán.
 
-**Chưa xây:** đánh giá, nhiệm vụ và phê duyệt theo từng lĩnh vực liên kết với một thay đổi chủ (hiện chỉ có các vùng tác động); luật baseline có kiểm soát tương tự cho giấy phép thị trường và pack/claim đã phát hành; và kiểm tra để phê duyệt thương mại của Final Approver không bao giờ thay được phê duyệt kỹ thuật, an toàn, quy định và chất lượng (hiện không nơi nào đọc nó như phê duyệt thay thế).
+**Cũng đã xây:** đánh giá theo từng lĩnh vực của một thay đổi chủ (mỗi vùng tác động kỹ thuật do người giữ chức năng của nó đánh giá, và một thay đổi không được duyệt triển khai khi còn thiếu một đánh giá); luật baseline có kiểm soát cho giấy phép thị trường, nhãn đã phát hành và các revision claim đã duyệt; và quy tắc phê duyệt thương mại của Final Approver không thay được các phê duyệt kỹ thuật.
+
+**Chưa xây:** nhiệm vụ theo từng lĩnh vực ngoài bản đánh giá, và một kiểm tra trên màn hình cho luật baseline trước khi lưu (máy chủ từ chối kèm lý do).
 
 **(a)** Phiên bản Minor có cần để lại CHG không?
 
@@ -480,10 +481,12 @@ Các bạn đã nói có một bản ghi thay đổi chủ, là CHG, các sổ k
 
 **(f)** Những thay đổi nào thuộc view công thức? Chúng tôi lấy thay đổi có vùng ảnh hưởng *Formula / ingredient* hoặc *Formula version / pH / process*, hoặc có trigger thuộc nhóm Formula trong danh mục.
 
+**(g)** Cách ánh xạ chúng tôi dùng cho các đánh giá theo lĩnh vực (chức năng nào đánh giá vùng tác động nào) và ba luật baseline (giấy phép thị trường, nhãn đã phát hành, revision claim đã duyệt) chưa được các bạn xác nhận. Xin xác nhận hoặc sửa. Chúng tôi có thể gửi bảng ánh xạ và câu chữ của từng luật.
+
 
 ## Câu 18 — Thêm thị trường sau Gate 1: ta đọc các chi tiết câu trả lời để ngỏ thế nào?
 
-*Ở đâu trong ứng dụng:* tab **Gate 10** và **Gate 11**, thẻ **Markets added after Gate 1**, phía trên **Market Regulatory & Launch Tracking**; thị trường được thêm ở form **New Project** và ở **Project Identification**.
+*Ở đâu trong ứng dụng:* các tab **Gate 10, 11 và 12**, trong thẻ đánh giá của gate, tab **"Impact — <market>"** (hiện cho thị trường thêm sau Gate 1, khi thị trường đó được chọn ở công tắc thị trường); thị trường được thêm ở **New Project**, **Edit project**, **Project Identification** và danh sách "Countries / Markets" của Gate 2.
 
 Các bạn đã nói thị trường thêm sau Gate 1 có track Gate 10–12 riêng và một đánh giá tác động bắt buộc của Regulatory, không release được cho tới khi đánh giá xong trong khi các thị trường khác tiếp tục, và mỗi loại khác biệt mở lại những review nào. Chúng tôi đã xây. Ở chỗ câu trả lời để ngỏ, chúng tôi đọc như sau:
 
@@ -492,7 +495,7 @@ Các bạn đã nói thị trường thêm sau Gate 1 có track Gate 10–12 ri�
 - **Các review bảng của các bạn nêu thẳng tự mở lại** (ingredient: Gate 4; claim: Gate 3; pack: Gate 6; an toàn: Gate 4 và 7) nếu gate đó đang passed. **Các review có điều kiện** ("Gate 5 và 7 nếu công thức hay an toàn đổi", "Gate 9 nếu tương thích chức năng của pack đổi" …) **do Regulatory chọn** trong đánh giá, vì hệ thống không thể phán đoán điều kiện.
 - **"Gate 10–11 liên quan của thị trường"** ta đọc là làn của chính thị trường mới, vốn đã mở vì chưa có chữ ký; chỉ ghi lại.
 - **"Không khác biệt đáng kể"** cần kết luận tương đương của Regulatory và không mở lại gì.
-- **"Không release"** nghĩa là: không launch approval, không ngày launch thật cho thị trường đó, và không ký làn Gate 10–12 của nó. Gate 10, 11 và 12 cũng liệt kê đánh giá đang mở như một yêu cầu, vì hai gate này vốn đòi mọi thị trường sẵn sàng (xem câu 19).
+- **"Không release"** nghĩa là: không launch approval, không ngày launch thật cho thị trường đó, và không ký làn Gate 10–12 của nó. Gate 10, 11 và 12 cũng liệt kê đánh giá đang mở như một yêu cầu. Trên làn riêng của một thị trường, chỉ đánh giá đang chờ của **chính thị trường đó** mới giữ mục này; góc nhìn toàn dự án cần đánh giá của mọi thị trường (xem câu 8 và 27).
 - **"Trừ khi xác định có vấn đề chung"**: Regulatory có thể nêu các thị trường khác của dự án mà cùng phát hiện đó chạm tới. Với các thị trường này, chữ ký Gate 10 và 11 được mở lại (chữ ký cũ giữ trong lịch sử) và thị trường đã bán có thêm một review Gate 12 liên kết bên cạnh các review cũ. Thị trường không được nêu giữ nguyên mọi quyết định.
 - **Thay đổi công thức Major** không bị chạm bởi việc này: nó áp cho công thức của cả dự án, và một phiên bản đã bán ở một thị trường giữ track và chữ ký riêng. Chúng tôi đọc câu "không tự động vô hiệu các thị trường không liên quan dùng công thức đã duyệt không đổi" là đã đúng sẵn.
 - **Đánh giá đã ghi có thể sửa** bởi cùng người, kèm lý do; bản cũ giữ trong lịch sử, gate đã mở vẫn mở. Thị trường đã đánh giá không xoá được, chỉ đánh dấu Withdrawn.
@@ -505,11 +508,9 @@ Các bạn đã nói thị trường thêm sau Gate 1 có track Gate 10–12 ri�
 
 **(d)** "Không release" có đúng là ba điều ở trên không?
 
-**(e)** Việc đánh giá đang mở cũng giữ cả Gate 10 và 11 có chấp nhận được không, khi "các thị trường khác tiếp tục"?
+**(e)** Ở Gate 10, 11 và 12, có đúng là làn riêng của một thị trường chỉ bị giữ bởi đánh giá đang chờ của chính thị trường đó, còn góc nhìn toàn dự án của gate cần đánh giá của mọi thị trường, khi "các thị trường khác tiếp tục"?
 
-**(f)** Đánh giá đã ghi có được sửa lại không?
-
-**(g)** Có đúng là chỉ Regulatory nêu các thị trường khác mà một phát hiện chạm tới, và với các thị trường đó ta mở lại chữ ký Gate 10 và 11 và chỉ mở review Gate 12 cho thị trường đã bán không?
+**(f)** Có đúng là chỉ Regulatory nêu các thị trường khác mà một phát hiện chạm tới, và với các thị trường đó ta mở lại chữ ký Gate 10 và 11 và chỉ mở review Gate 12 cho thị trường đã bán không?
 
 ## Câu 19 — Đóng một sổ: ta đọc các chi tiết câu trả lời để ngỏ thế nào?
 
@@ -518,38 +519,65 @@ Các bạn đã nói thị trường thêm sau Gate 1 có track Gate 10–12 ri�
 Các bạn đã bảo không bắt hai chữ ký mới trên cả 70 sổ: chỉ cần một bước rà soát có kiểm soát cho bằng chứng dùng trong quyết định gate, dùng phê duyệt sẵn có của sổ nếu có; danh sách tham chiếu, ghi chú làm việc và view dẫn xuất không cần nghi thức đóng; chủ bằng chứng cộng một người rà soát độc lập đủ năng lực ký cho một đánh giá thực chất; một người ký hai lần vẫn là một người, nên chặn đóng cho tới khi gán người rà soát khác, và với bản ghi rủi ro thấp thì bỏ chữ ký thứ hai thay vì cảnh báo. Chúng tôi đã xây. Ở chỗ câu trả lời để ngỏ, chúng tôi đọc như sau:
 
 - **"Bằng chứng dùng trong quyết định gate"** là sổ mà danh sách readiness của một gate đọc. Sổ được đóng ở gate đọc nó, hoặc khi chưa có gì của nó được chốt ở gate đó thì ở gate đầu tiên sau đó trong danh sách gate của chính nó có chốt gì đó (Final Safety Sign-off được đọc ở Gate 7 nhưng chốt ở Gate 10). **Sổ không gate nào đọc thì không có bước đóng.** Nó vẫn bị khoá khi mọi gate nó gắn với đã passed.
-- **Người rà soát độc lập bắt buộc ở bảy gate critical** trong câu trả lời câu 23 (3, 4, 7, 8, 9, 10, 11); ở các gate khác (2, 5, 6) chỉ chủ sổ đóng.
+- **Người rà soát độc lập bắt buộc ở bảy gate critical** trong câu trả lời Vòng 5 câu 23 (3, 4, 7, 8, 9, 10, 11); ở các gate khác (2, 5, 6, 12) chỉ chủ sổ đóng.
 - **Người rà soát độc lập** là người được gán vào vùng Co-sign của sổ trên dự án. Chúng tôi không kiểm gì thêm về việc họ có "đủ năng lực" không.
-- **Sổ đã có phê duyệt riêng** (workflow 12 trạng thái của Publication Approval Register, chuỗi duyệt ba vai của Study Protocol Setup, chữ ký Final Approver của Formulation Change Register) không bị đóng lần hai. Trang có sẵn khối Prepared / Reviewed / Approved của workbook giữ khối đó làm chữ ký đóng. Sổ đóng cùng trang của nó thì không ký riêng.
+- **Sổ đã có phê duyệt riêng** (workflow 12 trạng thái của Publication Approval Register, chuỗi duyệt ba vai của Study Protocol Setup, chữ ký Final Approver của Formulation Change Register, và năm sổ mà từng mục tự mang người rà soát riêng: Transferability Checks, Register Applicability Decisions, Market Pack Requirements Checklist, Deviation Records và Evidence Search Register) không bị đóng lần hai. Trang có sẵn khối Prepared / Reviewed / Approved của workbook giữ khối đó làm chữ ký đóng. Sổ đóng cùng trang của nó thì không ký riêng.
 - **"Phê duyệt chuyên môn bổ sung khi cần thẩm quyền Safety, Regulatory, Quality hay NP"**: chúng tôi đọc là đã được đáp ứng bởi vùng review-owner của chính sổ (vùng Safety, Regulatory hay Quality sở hữu sổ) và, với NP, bởi đường chữ ký Final Approver ở trên. Chúng tôi không thêm chữ ký nào nữa.
 - **Một người giữ cả hai vai** chặn việc đóng ở gate critical, và khối đóng cho biết cần đổi ai. Không chặn ở gate mà chỉ chủ sổ ký.
 
-Hiện 78 sổ phân thế này. Xin đánh dấu sổ nào sai.
+Hiện 84 sổ phân thế này. Xin đánh dấu sổ nào sai.
 
-**Closed by its owner and an independent reviewer (owner alone where marked) (20)**
+**Closed by its owner and an independent reviewer (owner alone where marked) (47)**
 
 | Register | Gate(s) |  |
 |---|---|---|
+| Release Authorisation (per market) | 11 |  |
+| Product Safety Profile | 10 |  |
 | Ingredient-Level Safety Matrix | 10 |  |
 | Critical Safety Findings | 07 |  |
 | Final Safety Sign-off | 10 |  |
 | Supplier & Raw Material Evidence | 04, 07 |  |
 | Prohibited Ingredient Watch-list | 04, 07 |  |
 | General Restricted & Caution Assessment | 07 |  |
+| Post-Market Trends | 12 (owner only) |  |
 | Pregnancy / Breastfeeding Caution Limits | 04, 07 |  |
-| Stability, Compatibility & Release Evidence | 09, 11 |  |
-| Packaging Specs & Artwork Evidence | 06 (owner only), 10 |  |
-| Regulatory Checklist Status (per market) | 10 |  |
+| Eye Safety Evidence | 08 |  |
+| Fragrance Workflow | 07 |  |
+| Fragrance / Allergen Log | 07 |  |
+| Microbiology & PET Evidence | 09 |  |
+| Stability, Compatibility & Release Evidence | 09 |  |
+| Potency & Process Control Evidence | 08 |  |
+| Mechanism & Claims Evidence Map | 10 |  |
+| Twinkle 5 Claims Map | 10 |  |
+| Efficacy Assurance Control | 08 |  |
+| Functional Efficacy Evidence | 10 |  |
+| Clinical / Human Evidence | 10 |  |
+| Participant / Sample Log | 08 |  |
+| Efficacy Study Plan | 08 |  |
+| Test Report Index | 12 (owner only) |  |
+| Packaging Specs & Artwork Evidence | 06 (owner only), 10, 11 |  |
+| Artwork / Label Review Checklist | 11 |  |
+| ASEAN PIF / Dossier Map | 10 |  |
+| Regulatory Checklist Status (per market) | 10, 11 |  |
 | ASEAN PIF Checklist (Closure) | 10 |  |
 | SKU Claims / PIF Register | 10 |  |
+| PIF Evidence Closure (Workflow) | 11 |  |
+| Safety / Medical Summary | 10 |  |
+| Batch Formula Trace | 11 |  |
+| Product Family & Version Register | 06 (owner only) |  |
 | Development Brief | 02 (owner only) |  |
 | Vulnerable-User Assessment | 02 (owner only) |  |
 | GMP Links | 11 |  |
+| Product / Project Identification | 08 |  |
 | Released Label vs Current Artwork Register | 11 |  |
+| Platform / Channel Rollout & Stock Confirmation | 11 |  |
+| Carrier / Emollient System Review | 02 (owner only) |  |
+| Carrier Review — Summary | 02 (owner only) |  |
 | Competitor Product Register — Identity, Claims & IP | 03 |  |
 | Prospective Evidence Plan | 05 (owner only) |  |
 | Detailed Test Protocol | 08 |  |
-| Claim -> Evidence Traceability | 03, 10 |  |
+| Claim -> Evidence Traceability | 03, 05 (owner only), 08, 10 |  |
+| Ingredient Monograph | 05 (owner only) |  |
 
 **Closed by the page's own sign-off block (2)**
 
@@ -558,22 +586,26 @@ Hiện 78 sổ phân thế này. Xin đánh dấu sổ nào sai.
 | Needs — Executive Brief | 02 |  |
 | Target Product Profile (TPP) | 05 |  |
 
-**Has its own approval route, so it is not closed a second time (3)**
+**Has its own approval route, so it is not closed a second time (8)**
 
 | Register | Gate(s) | Route |
 |---|---|---|
+| Transferability Checks | — | The reviewer confirms each assessment in their own name |
+| Register Applicability Decisions | — | Each decision is recorded on its row by the person who made it |
+| Market Pack Requirements Checklist | — | Identification and verification are each recorded on the row by the person who did them |
+| Deviation Records | — | The reviewer's own disposition and closure on each deviation |
 | Protocol Setup | — | The three-role study approval trail (rule C2) |
 | Publication Approval Register | — | Its own 12-state approval workflow with Technical and Regulatory reviewers (F11) |
 | Formulation Change Register (Final Approver Controlled) | — | The Final Approver's authenticated signature on each row |
+| Evidence Search Register | — | Each entry's own reviewer and conclusion |
 
-**Closed together with its page (10)**
+**Closed together with its page (9)**
 
 | Register | Gate(s) | Page |
 |---|---|---|
 | Development Iteration Log | — | Signed with Product Development Report |
 | Team Feedback & Competitor Benchmark Notes | — | Signed with Product Development Report |
 | Framed Scientific Research Questions | — | Signed with Needs & Scientific Basis |
-| Literature-Search Method | — | Signed with Needs & Scientific Basis |
 | Anatomy, Physiology, Exposure Science & Contradictory / Null Evidence | — | Signed with Needs & Scientific Basis |
 | Needs -> Technology Traceability Matrix | — | Signed with Needs & Scientific Basis |
 | Comparative Testing Protocol | — | Signed with Competitor Landscape |
@@ -581,50 +613,25 @@ Hiện 78 sổ phân thế này. Xin đánh dấu sổ nào sai.
 | Landscape Decision Summary | — | Signed with Competitor Landscape |
 | Backbone / Platform Technology | — | Signed with Target Product & Tech Platform |
 
-**No close-out: no gate reads it (43)**
+**No close-out: no gate reads it (18)**
 
 | Register | Gate(s) |  |
 |---|---|---|
-| Product Safety Profile | — |  |
 | Publication / Deployment Record | — |  |
 | Ingredient Substitution Evidence | — |  |
-| Eye Safety Evidence | — |  |
-| Fragrance Workflow | — |  |
-| Fragrance / Allergen Log | — |  |
-| Microbiology & PET Evidence | — |  |
-| Potency & Process Control Evidence | — |  |
-| Mechanism & Claims Evidence Map | — |  |
-| Twinkle 5 Claims Map | — |  |
-| Efficacy Assurance Control | — |  |
-| Functional Efficacy Evidence | — |  |
-| Clinical / Human Evidence | — |  |
-| Participant / Sample Log | — |  |
-| Efficacy Study Plan | — |  |
-| Test Report Index | — |  |
-| Artwork / Label Review Checklist | — |  |
 | Artwork Change Control | — |  |
 | Formula Change Control | — |  |
-| ASEAN PIF / Dossier Map | — |  |
 | PIF Evidence Export | — |  |
-| PIF Evidence Closure (Workflow) | — |  |
 | Publication Rules | — |  |
-| Safety / Medical Summary | — |  |
 | Ready-to-Answer Pack | — |  |
 | HCP / Distributor Efficacy Answer | — |  |
 | HCP Test Report Pack | — |  |
-| Batch Formula Trace | — |  |
-| Product Family & Version Register | — |  |
 | Change Templates / Forms | — |  |
 | Social Media & Marketing Campaign Register | — |  |
-| Product / Project Identification | — |  |
-| Platform / Channel Rollout & Stock Confirmation | — |  |
 | Shipment Label & Batch Verification | — |  |
 | Evidence Template Index | — |  |
 | System Requirements | — |  |
 | MBc360 Feedback | — |  |
-| Carrier / Emollient System Review | — |  |
-| Carrier Review — Summary | — |  |
-| Ingredient Monograph | — |  |
 | Evidence Hierarchy | — |  |
 | Transferability & Inference Rules | — |  |
 | Literature-Search & Referencing Standard | — |  |
@@ -634,9 +641,9 @@ Hiện 78 sổ phân thế này. Xin đánh dấu sổ nào sai.
 
 **(b)** Người rà soát độc lập đúng ở bảy gate critical và không ở các gate khác chứ?
 
-**(c)** Vùng Co-sign có đúng là nguồn của "người rà soát độc lập đủ năng lực" không, và có nên không cho dự án tới gate critical khi chưa gán người đó?
+**(c)** Vùng Co-sign có đúng là nguồn của "người rà soát độc lập đủ năng lực" không?
 
-**(d)** Ba sổ có đường phê duyệt riêng có đúng không, và có sổ nào khác nên vào danh sách đó?
+**(d)** Tám sổ có đường phê duyệt riêng có đúng không, và có sổ nào khác nên vào danh sách đó?
 
 **(e)** Vùng review-owner của sổ có thoả "phê duyệt chuyên môn bổ sung" không, hay nên thêm chữ ký Safety, Regulatory, Quality hoặc NP cho những sổ nhất định? Sổ nào?
 
@@ -647,20 +654,18 @@ Hiện 78 sổ phân thế này. Xin đánh dấu sổ nào sai.
 Các bạn đã nói một dòng yêu cầu Phase 2–4 có thể đánh không áp dụng, kèm lý do cụ thể và xác nhận của người rà soát liên quan với mục critical; danh sách các đánh giá bắt buộc phổ quát không bao giờ được bỏ qua (từng test riêng hay compartment có điều kiện bên trong thì được); và các dòng infant có thể N/A khi trigger thực sự không áp dụng, nhưng kết luận an toàn lõi cho trẻ sơ sinh không bỏ qua được khi đã có sử dụng hoặc tiếp xúc với trẻ. Chúng tôi đã xây. Ở chỗ câu trả lời để ngỏ, chúng tôi đọc như sau:
 
 - **"Lý do cụ thể"**: phải có lý do viết ra; chúng tôi không đánh giá nó cụ thể đến đâu (không có độ dài tối thiểu, không kiểm từ ngữ).
-- **"Mục critical"**: với các bảng infant, Skincare-for-Two và human-study ta dùng chính bảng mục critical của các bạn ở câu 1; với các bảng stability, dossier và change-control, một dòng là critical khi nằm ở một trong bảy gate critical của câu 23 (3, 4, 7, 8, 9, 10, 11). Các bảng formulation-design và efficacy ở Gate 5 không critical.
-- **"Người rà soát liên quan"** là người giữ chức năng mà bảng câu 1 gọi tên cho các dòng infant, Skincare-for-Two và human-study (cả hai chức năng nếu bảng nêu hai); với dòng stability là Quality; dòng dossier là Regulatory; dòng đóng change-control là Quality / change-control reviewer. Xác nhận là xác nhận **câu chữ**: nếu lý do bị sửa sau đó thì không còn tính và người rà soát phải xem lại. Không ai được thay cho một chức năng không có người giữ, và admin không phải người giữ.
+- **"Mục critical"**: với các bảng infant, Skincare-for-Two và human-study ta dùng chính bảng mục critical của các bạn ở Vòng 5 câu 1; với các bảng stability, dossier và change-control, một dòng là critical khi nằm ở một trong bảy gate critical của Vòng 5 câu 23 (3, 4, 7, 8, 9, 10, 11). Các bảng formulation-design và efficacy ở Gate 5 không critical.
+- **"Người rà soát liên quan"** là người giữ chức năng mà bảng Vòng 5 câu 1 gọi tên cho các dòng infant, Skincare-for-Two và human-study (cả hai chức năng nếu bảng nêu hai); với dòng stability là Quality; dòng dossier là Regulatory; dòng đóng change-control là Quality / change-control reviewer. Xác nhận là xác nhận **câu chữ**: nếu lý do bị sửa sau đó thì không còn tính và người rà soát phải xem lại. Không ai được thay cho một chức năng không có người giữ, và admin không phải người giữ.
 - **Các đánh giá bắt buộc phổ quát** mà các bạn liệt kê được đáp ứng trong ứng dụng như sau. *Định danh, mục đích sử dụng và phạm vi thị trường*: thị trường và đối tượng dùng được ghi ở màn hình riêng và không đánh N/A được. *Định danh và truy vết công thức*: các kiểm tra định danh của Formula BOM, không có N/A. *Sàng lọc hạn chế/thận trọng thành phần chung*: Key Gate Check Gate 7 "General restricted and caution ingredient assessment completed" không còn nhận N/A. *Kết luận an toàn cuối*: Final Safety Sign-off, vốn chỉ nhận N/A ở dòng pregnancy / breastfeeding. *Đánh giá chất lượng sản phẩm, ổn định và rủi ro vi sinh*: các dòng "Stability program selected", "Preservation / microbiology checks selected" và "Release readiness risks closed" không bao giờ nhận N/A; các dòng stability khác (ví dụ "Pack compatibility assessed") được N/A. *Đóng hồ sơ và tuân thủ áp dụng*: "Product Safety Summary" và "PIF/CPSR export-ready" không bao giờ nhận N/A; các dòng dossier khác thì được. *Review hậu mãi đến hạn*: các review Gate 12 không có N/A. *Kiểm soát phát hành đã duyệt*: chúng tôi không tìm thấy dòng yêu cầu nào đại diện cho nó nên không thêm gì.
-- **Kết luận an toàn lõi cho trẻ sơ sinh** là dòng "Infant-use safety conclusion" của bảng infant Gate 10. Một compartment nằm ngoài phạm vi được ghi N/A cho cả compartment bằng trigger của nó (không dùng cho trẻ, không có người dùng thai kỳ), kèm xác nhận của người rà soát theo câu 1; bốn bảng compartment không có N/A theo từng dòng.
+- **Kết luận an toàn lõi cho trẻ sơ sinh** là dòng "Infant-use safety conclusion" của bảng infant Gate 10. Một compartment nằm ngoài phạm vi được ghi N/A cho cả compartment bằng trigger của nó (không dùng cho trẻ, không có người dùng thai kỳ), kèm xác nhận của người rà soát theo Vòng 5 câu 1; bốn bảng compartment không có N/A theo từng dòng.
 
-**(a)** Có nên kiểm "cụ thể" bằng cách nào đó không, ví dụ độ dài tối thiểu hay một trường bắt buộc như "điều gì khiến nó không áp dụng"?
+**(a)** "Critical" đọc vậy có đúng không: bảng Vòng 5 câu 1 của các bạn cho các bảng infant, Skincare-for-Two và human-study, và bảy gate critical cho các bảng còn lại?
 
-**(b)** "Critical" đọc vậy có đúng không: bảng câu 1 cho các bảng infant, Skincare-for-Two và human-study, và bảy gate critical cho các bảng còn lại?
+**(b)** Quality (stability), Regulatory (dossier) và Quality / change-control reviewer (đóng change-control) có phải đúng chức năng để xác nhận không?
 
-**(c)** Quality (stability), Regulatory (dossier) và Quality / change-control reviewer (đóng change-control) có phải đúng chức năng để xác nhận không?
+**(c)** Danh sách dòng không bao giờ nhận N/A có đúng không: ba dòng stability, hai dòng dossier, sàng lọc hạn chế/thận trọng chung ở Gate 7 và infant-use safety conclusion? Thiếu hoặc nên bỏ dòng nào?
 
-**(d)** Danh sách dòng không bao giờ nhận N/A có đúng không: ba dòng stability, hai dòng dossier, sàng lọc hạn chế/thận trọng chung ở Gate 7 và infant-use safety conclusion? Thiếu hoặc nên bỏ dòng nào?
-
-**(e)** Dòng yêu cầu nào, nếu có, đại diện cho "kiểm soát phát hành đã duyệt"?
+**(d)** Dòng yêu cầu nào, nếu có, đại diện cho "kiểm soát phát hành đã duyệt"?
 
 ## Câu 21 — Hoãn một yêu cầu Should hoặc Could: ta đọc các chi tiết câu trả lời để ngỏ thế nào?
 
@@ -714,9 +719,9 @@ Các bạn đã nói Regulatory và Safety cung cấp và phê duyệt các ngu�
 
 Các bạn đã nói một claim dùng lại wording đã duyệt bằng cách liên kết một mục Claims Library, và một claim thực sự mới có thể được đề xuất không liên kết, khai "New claim — not yet in Claims Library", kích hoạt Regulatory và Technical review.
 
-Sổ claim nhắc lại ba thứ mà mục thư viện đã có — wording, claim category và claim risk — và cả ba gõ tay, nên claim và mục có thể lệch nhau. Chúng tôi đã đổi để **khi claim được liên kết, ba thứ đó lấy từ mục và không gõ đè được** (ô nào mục để trống thì vẫn gõ), và khai "Linked to Claims Library" đi theo liên kết. Một claim **không** liên kết là claim mới và vẫn gõ như trước. Bỏ liên kết thì bỏ khai "Linked", nên người dùng khai "New claim" có chủ đích. Khi wording của mục thư viện đổi sau đó, claim đã liên kết theo nó ở lần lưu sổ kế tiếp, và vì wording lúc đó khác wording đã review, điều kiện sẵn có "wording khác wording đã review" đưa claim về lại rà soát.
+Sổ claim nhắc lại ba thứ mà mục thư viện đã có — wording, claim category và claim risk — và cả ba gõ tay, nên claim và mục có thể lệch nhau. Để các bạn biết, hiện nay cách nó hoạt động là: **khi claim được liên kết, ba thứ đó lấy từ mục và không gõ đè được** (ô nào mục để trống thì vẫn gõ), và khai "Linked to Claims Library" đi theo liên kết. Một claim **không** liên kết là claim mới và vẫn gõ như trước. Bỏ liên kết thì bỏ khai "Linked", nên người dùng khai "New claim" có chủ đích. Khi wording của mục thư viện đổi sau đó, claim đã liên kết theo nó ở lần lưu sổ kế tiếp, và vì wording lúc đó khác wording đã review, điều kiện sẵn có "wording khác wording đã review" đưa claim về lại rà soát.
 
-**(a)** Có đúng là claim dùng lại wording đã duyệt thì chỉ đọc, và muốn đổi thì bỏ liên kết rồi khai claim mới không?
+**(a)** Việc đổi wording Claims Library đã duyệt có phải là một claim mới không (một liên kết thư viện mới, hoặc đánh dấu "New claim")? Chúng tôi hiển thị wording dùng lại là cố định.
 
 **(b)** Có đúng là mục thư viện được sửa wording thì lan sang mọi claim đã liên kết và đưa chúng về review không?
 
@@ -728,7 +733,7 @@ Sổ claim nhắc lại ba thứ mà mục thư viện đã có — wording, cla
 
 *Ở đâu trong ứng dụng:* sổ **Regulatory Checklist Status (per market)**, cột "Required dossier type"; **Company Reference Data → Market profiles**.
 
-Hồ sơ thị trường đã có dossier type mà Regulatory đặt cho thị trường đó, còn Regulatory Checklist Status hỏi "Required dossier type" cho từng thị trường và để gõ tay. Chúng tôi đã đổi để **chọn thị trường thì dossier type được điền từ hồ sơ của thị trường đó, khi hồ sơ nêu một loại**, chỉ đọc, và thay đổi hồ sơ về sau thấy ngay; hồ sơ không nêu thì vẫn gõ ở sổ. Chúng tôi không điền "Checklist or evidence link" từ evidence link của hồ sơ, vì chưa chắc hai ô là một.
+Hồ sơ thị trường đã có dossier type mà Regulatory đặt cho thị trường đó, còn Regulatory Checklist Status hỏi "Required dossier type" cho từng thị trường và để gõ tay. Để các bạn biết, hiện nay cách nó hoạt động là: **chọn thị trường thì dossier type được điền từ hồ sơ của thị trường đó, khi hồ sơ nêu một loại**, chỉ đọc, và thay đổi hồ sơ về sau thấy ngay; hồ sơ không nêu thì vẫn gõ ở sổ. Chúng tôi không điền "Checklist or evidence link" từ evidence link của hồ sơ, vì chưa chắc hai ô là một.
 
 **(a)** "Required dossier type" của sổ có đúng là dossier type của hồ sơ thị trường không?
 
@@ -740,9 +745,9 @@ Hồ sơ thị trường đã có dossier type mà Regulatory đặt cho thị t
 
 Các bạn đã cho danh sách kênh của công ty, nói rằng "Release to Print" là một sự kiện của kênh Packaging/label cùng với Published/Deployed, Updated, Withdrawn và Superseded, và việc in thật được ghi riêng với việc đưa ra thị trường. Các bạn cũng nói "Complete" là trạng thái công việc, không phải phê duyệt, và liệt kê quyết định dùng claim (Pending · Approved · Approved with Conditions · Not Approved · Withdrawn) cùng những gì nó ghi; artwork và publication đọc quyết định đó và revision khớp.
 
-Chúng tôi đã xây như sau. **Mỗi dòng của Publication / Deployment Record là một sự kiện của một kênh** — in thật và đưa ra thị trường là hai dòng — và Release to Print chỉ được dùng với kênh Packaging/label. Một sự kiện đưa ra cần ngày thật và thị trường, và với một claim thì cần quyết định dùng claim phủ đúng thị trường và kênh đó; Withdrawn và Superseded cần ngày gỡ hoặc thay thế. **Quyết định dùng claim nằm ở SKU Claims / PIF Register** (một dòng cho mỗi claim, SKU, thị trường và kênh), cùng ngày quyết định, hạn chế, điều kiện, ngày rà soát và phê duyệt Technical, Regulatory. Chính hệ thống ghi những gì quyết định dựa trên — revision và wording của claim và phiên bản công thức — vào lúc quyết định được ghi. **Một dòng chỉ cho phép dùng khi quyết định là Approved** (hoặc Approved with Conditions khi điều kiện đã được xác nhận đáp ứng) **và revision đã ghi là revision hiện tại của claim**; quyết định trống đọc là Pending, nên dòng chỉ Complete không cho phép gì. Phê duyệt Regulatory cần khi dòng ghi cần Regulatory review, phê duyệt Technical cần khi claim chưa được phủ bởi một mục Claims Library đã duyệt; mỗi phê duyệt do người giữ chức năng đó (Regulatory Claims hoặc Technical Claims) ghi, dưới tên mình; người này được khai báo khi tạo dự án. Artwork là kênh Packaging/label. Các dòng có sẵn không được gán quyết định: dòng chỉ Complete nay đọc là Pending.
+Chúng tôi đã xây như sau. **Mỗi dòng của Publication / Deployment Record là một sự kiện của một kênh** — in thật và đưa ra thị trường là hai dòng — và Release to Print chỉ được dùng với kênh Packaging/label. Một sự kiện đưa ra cần ngày thật và thị trường, và với một claim thì cần quyết định dùng claim phủ đúng thị trường và kênh đó; Withdrawn và Superseded cần ngày gỡ hoặc thay thế. **Quyết định dùng claim nằm ở SKU Claims / PIF Register** (một dòng cho mỗi claim, SKU, thị trường và kênh), cùng ngày quyết định, hạn chế, điều kiện, ngày rà soát và phê duyệt Technical, Regulatory. Chính hệ thống ghi những gì quyết định dựa trên — revision và wording của claim và phiên bản công thức — vào lúc quyết định được ghi. **Một dòng chỉ cho phép dùng khi quyết định là Approved** (hoặc Approved with Conditions khi điều kiện đã được xác nhận đáp ứng) **và revision đã ghi là revision hiện tại của claim**; quyết định trống đọc là Pending, nên dòng chỉ Complete không cho phép gì. Phê duyệt Regulatory cần khi dòng ghi cần Regulatory review, phê duyệt Technical cần khi claim không dùng lại một mục thư viện Approved hiện hành kèm việc phù hợp với sản phẩm, bằng chứng, thị trường và kênh đã được ghi (xem câu 26); mỗi phê duyệt do người giữ chức năng đó (Regulatory Claims hoặc Technical Claims) ghi, dưới tên mình; người này được khai báo khi tạo dự án. Artwork là kênh Packaging/label. Các dòng có sẵn không được gán quyết định: dòng chỉ Complete nay đọc là Pending.
 
-Chúng tôi đọc "khi cần" là: phê duyệt Regulatory khi cần Regulatory review, phê duyệt Technical khi claim chưa được phủ bởi mục thư viện đã duyệt. Nếu chỗ nào chưa đúng ý các bạn, xin cho chúng tôi biết.
+Chúng tôi đọc "khi cần" là: phê duyệt Regulatory khi cần Regulatory review, phê duyệt Technical khi claim không dùng lại một mục thư viện Approved hiện hành kèm việc phù hợp đã được ghi. Nếu chỗ nào chưa đúng ý các bạn, xin cho chúng tôi biết.
 
 **(a)** Một quyết định dùng claim còn hiệu lực khi công thức đổi (ví dụ phiên bản Major), hoặc khi ngày rà soát qua đi, hay phải quyết định lại? Chúng tôi chỉ cho nó hết hiệu lực khi revision của claim đổi.
 
@@ -776,9 +781,9 @@ Chúng tôi đã xây như sau. Làn của một thị trường ở Gate 10, 11
 
 Các bạn nói hồ sơ của một thị trường gồm nhiều thành phần, phê duyệt có điều kiện chỉ qua Gate 10 khi điều kiện được ghi lại và gắn với hành động có kiểm soát, điều kiện bắt buộc trước ra mắt chặn Gate 11, và phê duyệt Regulatory nội bộ với thông báo hay ủy quyền bên ngoài không thay thế nhau.
 
-Chúng tôi đã xây như sau. **Mọi thị trường sản phẩm còn theo đuổi đều có dòng riêng trong Regulatory Checklist Status, kể cả thị trường ASEAN** (checklist ASEAN PIF là bằng chứng dùng chung, không phải kết luận của chính thị trường). Một dòng là một **thành phần**, có ID sinh tự động, tên, phiên bản, link checklist hay bằng chứng, người phụ trách, trạng thái checklist và phê duyệt Regulatory; mọi thành phần của một thị trường phải xong. Thành phần **Approved with Conditions** ghi các điều kiện, nói rõ phải đạt trước ra mắt hay được làm sau (quyết định cho phép), và Next Action có kiểm soát đang mang chúng. Điều kiện bắt buộc **trước ra mắt** chặn Gate 11 cho đến khi hành động của nó Closed. **Thông báo hay ủy quyền bên ngoài** là một trường riêng cạnh phê duyệt nội bộ — Not required, Required and not yet notified, Notified, Authorised — và bản đã thực hiện cần link bằng chứng. **Regulatory status** của thị trường trên thẻ theo dõi không còn gõ tay: nó được suy ra từ các thành phần (chưa có, đang làm, bị chặn, đã duyệt, không áp dụng). Nếu chỗ nào chưa đúng ý các bạn, xin cho chúng tôi biết.
+Chúng tôi đã xây như sau. **Mọi thị trường sản phẩm còn theo đuổi đều có dòng riêng trong Regulatory Checklist Status, kể cả thị trường ASEAN** (checklist ASEAN PIF là bằng chứng dùng chung, không phải kết luận của chính thị trường). Một dòng là một **thành phần**, có ID sinh tự động, tên, phiên bản, link checklist hay bằng chứng, người phụ trách, trạng thái checklist và phê duyệt Regulatory; mọi thành phần của một thị trường phải xong. Thành phần **Approved with Conditions** ghi các điều kiện, nói rõ phải đạt trước ra mắt hay được làm sau (quyết định cho phép), và Next Action có kiểm soát đang mang chúng. Điều kiện bắt buộc **trước ra mắt** chặn Gate 11 cho đến khi hành động của nó Closed. **Thông báo hay ủy quyền bên ngoài** là một trường riêng cạnh phê duyệt nội bộ — "Not required", "Required — not yet notified", "Notified / submitted", "Authorised / accepted" — và bản đã thực hiện cần link bằng chứng. **Regulatory status** của thị trường trên thẻ theo dõi không còn gõ tay: nó được suy ra từ các thành phần (chưa có, đang làm, bị chặn, đã duyệt, không áp dụng). Nếu chỗ nào chưa đúng ý các bạn, xin cho chúng tôi biết.
 
-**(a)** Thông báo hay ủy quyền bên ngoài mà thị trường yêu cầu phải có trước Gate 10, hay chỉ cần trước khi ra mắt (Gate 11)? Hiện chúng tôi chặn Gate 11 vì nó, không chặn Gate 10.
+**(a)** Thông báo hay ủy quyền bên ngoài mà thị trường yêu cầu phải có trước Gate 10, hay chỉ cần trước khi ra mắt (Gate 11)? Hiện chúng tôi chặn Gate 11 vì nó, không chặn Gate 10: Gate 10 chỉ cần trạng thái được nêu (và link bằng chứng của nó khi thông báo đã được thực hiện); Gate 11 chặn khi nó còn ở Required và chưa được thực hiện.
 
 ## Câu 29 — Costing ở Gate 5 của dự án phụ thuộc thương mại: chúng tôi đọc câu trả lời có đúng không?
 
@@ -796,7 +801,7 @@ Chúng tôi đã xây như sau. Proceed thường chỉ nhận **Commercially Fe
 
 Các bạn nói triage và giao việc chỉ đóng bước tiếp nhận, phát hiện về hiệu năng cần đánh giá, kết luận, bằng chứng, tác động lên claim và chất lượng và quyết định Change Control, việc khắc phục cần đóng đã xác minh hoặc một hành động không Critical đang mở được chấp nhận rõ ràng, vấn đề Critical chưa giải quyết chặn việc đóng; biến cố bất lợi đáng kể, tín hiệu chất lượng trọng yếu, yêu cầu của cơ quan quản lý hay xu hướng khiếu nại có ý nghĩa kéo rà soát lên sớm; xu hướng ghi không có ngưỡng số; và năm loại báo cáo được phân biệt.
 
-Chúng tôi đã xây như sau. **Mọi bản ghi post-market đều được triage**: loại (năm loại của các bạn), có đáng kể hay không, người rà soát và quyết định leo thang (kéo rà soát lên sớm, triage an toàn khẩn, hoặc xử lý trong triage). Một **câu hỏi về hiệu năng hay hiệu quả** được xử lý ngay trong bản ghi: đánh giá, kết luận, bằng chứng, tác động lên claim và chất lượng, quyết định Change Control; việc khắc phục hoặc đã đóng và được người xác minh ghi lại, hoặc còn mở, không Critical, được chấp nhận rõ ràng kèm hạn trong lần rà soát hiện tại. **Một vấn đề Critical còn mở chặn Gate 12** dù mọi thứ khác đã ổn. **Xu hướng** là các dòng của một sổ mới với các trường các bạn liệt kê (mẫu số tuỳ chọn); người rà soát kết luận xu hướng có ý nghĩa hay không, và xu hướng có ý nghĩa kéo rà soát lên. Rà soát được kéo lên khi bản ghi do người rà soát leo thang, khi một báo cáo an toàn, chất lượng, quy định hay hiệu năng đáng kể, khi có xu hướng có ý nghĩa, khi nguồn là cơ quan quản lý, hoặc khi có biến cố bất lợi được tick ở danh sách Gate 12; một vấn đề chất lượng được tick không còn tự kéo, và một câu hỏi thông thường về câu chữ claim không còn tính là phản hồi hiệu năng. Nếu chỗ nào chưa đúng ý các bạn, xin cho chúng tôi biết.
+Chúng tôi đã xây như sau. **Mọi bản ghi post-market đều được triage**: loại (năm loại của các bạn), có đáng kể hay không, người rà soát và quyết định leo thang (kéo rà soát lên sớm, triage an toàn khẩn, hoặc xử lý trong triage). Một **câu hỏi về hiệu năng hay hiệu quả** được xử lý ngay trong bản ghi: đánh giá, kết luận, bằng chứng, tác động lên claim và chất lượng, quyết định Change Control; việc khắc phục hoặc đã đóng và được người xác minh ghi lại, hoặc còn mở, không Critical, được chấp nhận rõ ràng kèm hạn trong lần rà soát hiện tại. **Một vấn đề Critical còn mở chặn Gate 12** dù mọi thứ khác đã ổn. **Xu hướng** là các dòng của một sổ mới với các trường các bạn liệt kê (mẫu số tuỳ chọn); người rà soát kết luận xu hướng có ý nghĩa hay không, và xu hướng có ý nghĩa kéo rà soát lên. Rà soát được kéo lên khi bản ghi do người rà soát leo thang, khi một báo cáo an toàn, chất lượng, quy định hay hiệu năng đáng kể, khi có xu hướng có ý nghĩa, khi nguồn là cơ quan quản lý, hoặc khi loại vấn đề là "Safety or adverse event"; một vấn đề chất lượng được tick không còn tự kéo, và một câu hỏi thông thường về câu chữ claim không còn tính là phản hồi hiệu năng. Nếu chỗ nào chưa đúng ý các bạn, xin cho chúng tôi biết.
 
 **(a)** Ai quyết định một biến cố bất lợi hay tín hiệu chất lượng là "đáng kể", và quyết định thế nào: người rà soát tự đánh giá khi triage (như đã xây), hay theo tiêu chí công ty đặt?
 
@@ -808,7 +813,7 @@ Các bạn nói ở bảy gate trọng yếu Prepared, Reviewed và Approved là
 
 - **(a) Gate.** "Khác người" xét theo tài khoản, trên từng bản ghi; một người vẫn có thể chuẩn bị nhiều gate khác nhau. Người đại diện chức năng của gate trọng yếu giữ chữ ký Reviewed hoặc Approved và không được giữ thêm chữ ký nào khác. Chỉ định người ký, chỉ định người đại diện và ký đều từ chối khi có xung đột.
 - **(b) Action.** Loại action là trường mới với các giá trị Administrative, Safety, Regulatory, Claims, Release, Material quality và Other, lấy từ các rủi ro các bạn nêu. Một action cần xác minh độc lập khi là Critical hoặc High, hoặc khi loại thuộc năm rủi ro đó. Người nêu action (hoặc Lead) chỉ định **người xác minh**, người này không được là chủ action và là người duy nhất đóng nó. "Đủ năng lực" là người được chỉ định; chúng tôi không gắn với một chức năng. Một action **hành chính rủi ro thấp** là loại Administrative ở mức Low hoặc Medium: chủ action được đóng khi đã điền liên kết bằng chứng. Action khác không cần xác minh độc lập giữ quy tắc hiện tại (người nêu, chủ gate hoặc người có quyền quyết định gate đóng, không bao giờ là chủ action). **Huỷ** mọi action không phải hành chính rủi ro thấp cần người có quyền quyết định gate của nó (người ký Approved-by, Lead hoặc quản trị viên — không phải chủ action), kèm lý do bằng văn bản và đánh giá tác động. Action chưa ghi loại được coi là thực chất. Loại và người xác minh chỉ người tạo action, Lead hoặc quản trị viên được sửa, nên chủ action không thể tự đổi loại để tự đóng.
-- **(c) Phiên bản công thức.** Tạo một phiên bản gồm hai hành động. Người khởi xướng **đề xuất** (chưa có gì đổi); một người khác có thẩm quyền Technical hoặc Quality **xác nhận**, lúc đó phiên bản được tạo và, với thay đổi Major, Gate 4–9 mở lại. Người đề xuất và người xác nhận được ghi riêng trên phiên bản. Mỗi lúc chỉ một đề xuất chờ; người đề xuất, Lead hoặc quản trị viên có thể rút lại.
+- **(c) Phiên bản công thức.** Tạo một phiên bản gồm hai hành động. Người khởi xướng **đề xuất** (chưa có gì đổi); một người khác có thẩm quyền Technical hoặc Quality **xác nhận**, lúc đó phiên bản được tạo và, với thay đổi Major, Gate 4–9 mở lại (với công thức đã từng được duyệt thì cần trước một bản ghi Change Control đã duyệt, xem câu 40). Người đề xuất và người xác nhận được ghi riêng trên phiên bản. Mỗi lúc chỉ một đề xuất chờ; người đề xuất, Lead hoặc quản trị viên có thể rút lại.
 - **(d) Phase.** Người chuẩn bị không được là người rà soát hay phê duyệt; người rà soát có thể phê duyệt. Câu cuối của các bạn — phê duyệt phase đưa ra quyết định trọng yếu mới thì cần ba người — hệ thống không nhận ra được, nên không thực thi.
 
 **(a)** "Low hoặc Medium, loại Administrative" có đúng là ranh giới cho action chủ được tự đóng không, hay chỉ Low?
@@ -851,7 +856,7 @@ Các bạn nói không ép rút phiên bản đã duyệt chỉ vì mở một b
 
 ## Câu 34 — Bản ghi deviation: chúng tôi đọc câu trả lời có đúng không?
 
-*Ở đâu trong ứng dụng:* sổ mới **Deviation Records** (Sales & Marketing, cạnh Publication / Deployment Record); trang **Published Information Approval** (danh sách cảnh báo và phần Validity review mới trên mỗi dòng); danh sách readiness của Gate 11 và Gate 12.
+*Ở đâu trong ứng dụng:* sổ mới **Deviation Records** (Regulatory, cạnh Publication / Deployment Record); trang **Published Information Approval** (danh sách cảnh báo và phần Validity review mới trên mỗi dòng); danh sách readiness của Gate 11 và Gate 12.
 
 Các bạn nói chặn phát hành trong workflow là đúng và nội dung phát hiện đã đăng ngoài workflow được ghi như một deviation, không bao giờ gắn nhãn đã duyệt về sau; deviation ghi những gì, với bằng chứng sự cố gốc được giữ nguyên; một sai lệch an toàn, tuân thủ, claim hoặc phiên bản chưa giải quyết chặn lần phát hành bị ảnh hưởng ở Gate 11 (không bao giờ chặn sản phẩm hay thị trường không liên quan), Gate 12 ghi nhận và rà soát deviation và một deviation Critical chưa giải quyết chặn việc đóng đợt rà soát bị ảnh hưởng, deviation không Critical có thể ở lại dưới các hành động kiểm soát được chấp nhận rõ ràng; và nội dung hết hạn, đến hạn rà soát, bị rút hay bị thay thế hiện thành cảnh báo cho chủ của nó, kèm theo dõi xử lý. Chúng tôi đã xây như sau:
 
@@ -860,11 +865,11 @@ Các bạn nói chặn phát hành trong workflow là đúng và nội dung phá
 - **Gate 12.** Mọi deviation của thị trường cần người rà soát và một disposition khác Open; deviation Critical giữ việc đóng của thị trường đó cho tới khi được đóng (hành động được chấp nhận không thay cho deviation Critical), kể cả với Proceed with Conditions.
 - **Cảnh báo nội dung.** Thông tin đã phát hành quá hạn rà soát, hoặc có claim không còn Supported hay wording đã duyệt bị rút, hiện cho chủ nội dung tới khi có người ghi quyết định (đã rà soát lại và vẫn hợp lệ, hạn chế sử dụng, rút hoặc thay thế, đã nêu deviation) kèm ngày; hạn rà soát đến được hiện như yêu cầu rà soát lại, không phải bằng chứng đã đăng bất hợp pháp, và claim không được hỗ trợ hay bị rút được đánh dấu cần ngăn chặn ngay.
 
-**(a)** Như mọi bằng chứng gate, sổ chỉ đọc khi cả Gate 11 và Gate 12 đã qua, nên deviation phát hiện sau đó cần Backtrack mới ghi được. Có nên cho ghi deviation bất cứ lúc nào, kể cả sau khi Gate 12 đã qua không?
+Để các bạn biết: một deviation phát hiện sau khi Gate 12 đã qua được ghi qua đường "problem found after a gate passed", hoặc bằng Backtrack.
 
-**(b)** Safety, Compliance, Claims và Version mismatch có đúng là các loại giữ Gate 11 không, và "Other" chỉ ghi-và-rà-soát có đúng không?
+**(a)** Safety, Compliance, Claims và Version mismatch có đúng là các loại giữ Gate 11 không, và "Other" chỉ ghi-và-rà-soát có đúng không?
 
-**(c)** Ghi quyết định ngay trên dòng thông tin công bố (disposition, ngày và hạn chế sử dụng nếu có) có đúng là cách "theo dõi xử lý" một cảnh báo nội dung không?
+**(b)** Ghi quyết định ngay trên dòng thông tin công bố (disposition, ngày và hạn chế sử dụng nếu có) có đúng là cách "theo dõi xử lý" một cảnh báo nội dung không?
 
 ## Câu 35 — Pre-work: chúng tôi đọc câu trả lời có đúng không?
 
@@ -875,17 +880,17 @@ Các bạn nói chủ sở hữu lĩnh vực chịu trách nhiệm chấp nhận
 - **Một mục** là một bảng đã lưu của phase — một mục checklist, một mục yêu cầu, Key Gate Checks của một gate, hoặc một sổ — được ghi lại khi lưu lúc phase chưa mở. Nó được đánh dấu ai lưu và khi nào, và giữ dấu cho tới khi được quyết định; lưu lại trước khi có quyết định thì làm mới dấu.
 - **Ai quyết định.** Người được giao lĩnh vực sở hữu bảng đó trên dự án này luôn được. Chủ rà soát phase và Lead của dự án (và quản trị viên) được quyết định lĩnh vực không phải Safety hay Regulatory. Với lĩnh vực Regulatory, Quality & GMP (sở hữu các sheet an toàn công thức) và Safety chỉ chủ sở hữu chịu trách nhiệm được — lãnh đạo thì không.
 - **Một quyết định** là Accepted, Updated (chấp nhận sau khi người rà soát đã sửa, kèm điều đã sửa) hoặc Rejected (phải làm lại, kèm điều sai), ghi người rà soát và ngày. Quyết định theo danh sách tường minh các mục được tick; nếu người đó không được quyết định một mục nào trong số đó thì không ghi gì cả.
-- **Đóng phase.** Phase đóng được khi không còn mục nào chờ; mục bị rejected chờ tới khi được lưu lại. Phase không có mục nào được đánh dấu thì không có pre-work để rà soát, nên nút "Accept pre-work" duy nhất cũ không còn. Các bảng lưu trước khi có tính năng này không được đánh dấu.
+- **Đóng phase.** Phase đóng được khi không còn mục nào chờ. Một mục bị rejected giữ phase; khi bảng của nó được lưu lại sau khi phase đã mở, nó trở về "Pre-work" và được quyết định lại. Phase không có mục nào được đánh dấu thì không có pre-work để rà soát, nên nút "Accept pre-work" duy nhất cũ không còn. Các bảng lưu trước khi có tính năng này không được đánh dấu. Một sổ dùng ở nhiều gate được tính theo phase của gate đầu tiên của nó (xem câu 50).
 
-**(a)** "Một bảng đã lưu" có đúng là cỡ của một mục không, hay các bạn cần đánh dấu riêng từng dòng hay từng ô tick?
+**(a)** Có đủ không nếu cả một bảng đã lưu là một mục để rà soát, hay người rà soát phải chấp nhận hoặc từ chối từng dòng riêng?
 
 **(b)** Regulatory, Quality & GMP và Safety có đúng là các lĩnh vực lãnh đạo không được chấp nhận kết luận, và chủ rà soát phase có được điều phối bằng cách quyết định phần còn lại không?
 
-**(c)** Mục bị rejected nên chặn phase tới khi làm lại (như đã xây), hay tới khi bản thay thế được chấp nhận?
+**(c)** Mục bị rejected nên chặn phase tới khi bảng của nó được lưu lại và quyết định lại (như đã xây), hay tới khi bản thay thế được chấp nhận?
 
 ## Câu 36 — Cơ sở bằng chứng qua các gate và việc cho phép phát hành: chúng tôi đọc câu trả lời có đúng không?
 
-*Ở đâu trong ứng dụng:* (a) **Claim → Evidence Traceability** (các tab Evidence plan và Evidence and release của một claim) và danh sách readiness của Gate 3, 5, 8, 10; (b) **Stability, Compatibility & Release Evidence** và sổ mới **Release Authorisation (per market)**, cùng danh sách readiness của Gate 9 và Gate 11.
+*Ở đâu trong ứng dụng:* (a) **Claim → Evidence Traceability** (các tab Claim và Evidence and release của một claim) và danh sách readiness của Gate 3, 5, 8, 10; (b) **Stability, Compatibility & Release Evidence** và sổ mới **Release Authorisation (per market)**, cùng danh sách readiness của Gate 9 và Gate 11.
 
 Các bạn nói cơ sở bằng chứng cần có được đề xuất ở Gate 3 và kế hoạch được xác nhận trước Gate 5 — một quyết định lập kế hoạch có phiên bản, không phải bằng chứng đã chứng minh; Gate 8 ghi điều thực sự đã chứng minh và Gate 10 xác nhận cơ sở đó hỗ trợ wording cuối; thay đổi trọng yếu cần bản sửa đổi có kiểm soát và rà soát lại có mục tiêu, không sửa âm thầm hay tự động backtrack các quyết định không bị ảnh hưởng; claim về tác dụng của thành phẩm không thể được miễn chỉ bằng cách chọn bằng chứng cấp thành phần; và kết luận ổn định/tương thích ghi ở Gate 9 trong khi việc cho phép phát hành theo từng thị trường và phiên bản là một bản ghi riêng ở Gate 11, liên kết với bằng chứng Gate 9 đã duyệt và quy trình phát hành của Quality, còn việc xuất lô thực tế vẫn liên kết với hồ sơ GMP / Quality bên ngoài. Chúng tôi đã xây như sau:
 
@@ -921,9 +926,9 @@ Các bạn nói đọc cả hai sổ: sổ packaging giữ bản sửa đổi ar
 
 *Ở đâu trong ứng dụng:* trang công ty **Market profiles** (yêu cầu bao bì, câu trả lời "không áp dụng" mới kèm lý do, ngày hiệu lực, người ghi nhận), trang **Packaging Specs & Artwork Evidence** của dự án (sổ mới **Market Pack Requirements Checklist**), và các mục Gate 6, Gate 10, Gate 11 về yêu cầu bao bì theo thị trường.
 
-Các bạn nói Regulatory duy trì hồ sơ thị trường có phiên bản, kèm nguồn, ngày hiệu lực và người review; các yêu cầu áp dụng được liên kết với checklist packaging / artwork của dự án; Gate 6 đóng việc xác định và phân công, Gate 10 xác minh artwork hoặc hồ sơ cuối đạt yêu cầu, Gate 11 xác minh phiên bản đã duyệt để phát hành; một trường hồ sơ thị trường đã điền không phải bằng chứng sản phẩm tuân thủ; để trống là chưa đánh giá, và N/A cần lý do đã được review; thay đổi hồ sơ có liên quan kích hoạt đánh giá tác động của câu 1(d). Chúng tôi đã xây như sau:
+Các bạn nói Regulatory duy trì hồ sơ thị trường có phiên bản, kèm nguồn, ngày hiệu lực và người review; các yêu cầu áp dụng được liên kết với checklist packaging / artwork của dự án; Gate 6 đóng việc xác định và phân công, Gate 10 xác minh artwork hoặc hồ sơ cuối đạt yêu cầu, Gate 11 xác minh phiên bản đã duyệt để phát hành; một trường hồ sơ thị trường đã điền không phải bằng chứng sản phẩm tuân thủ; để trống là chưa đánh giá, và N/A cần lý do đã được review; thay đổi hồ sơ có liên quan kích hoạt đánh giá tác động của Vòng 5 câu 1(d). Chúng tôi đã xây như sau:
 
-- **Hồ sơ thị trường.** Giữ nguồn (liên kết bằng chứng) và lịch sử phiên bản, thêm **ngày hiệu lực** và câu trả lời **"không áp dụng" kèm lý do**. Máy chủ ghi ai đặt câu trả lời về bao bì và khi nào. Khối yêu cầu bao bì để trống là **chưa đánh giá**, không bao giờ là "không có yêu cầu"; "không áp dụng" không lưu được nếu thiếu lý do hoặc nếu đồng thời có yêu cầu. Đổi yêu cầu bao bì vẫn phát tín hiệu đánh giá tác động của câu 1(d).
+- **Hồ sơ thị trường.** Giữ nguồn (liên kết bằng chứng) và lịch sử phiên bản, thêm **ngày hiệu lực** và câu trả lời **"không áp dụng" kèm lý do**. Máy chủ ghi ai đặt câu trả lời về bao bì và khi nào. Khối yêu cầu bao bì để trống là **chưa đánh giá**, không bao giờ là "không có yêu cầu"; "không áp dụng" không lưu được nếu thiếu lý do hoặc nếu đồng thời có yêu cầu. Đổi yêu cầu bao bì vẫn phát tín hiệu đánh giá tác động của Vòng 5 câu 1(d).
 - **Checklist của dự án.** Sổ mới **Market Pack Requirements Checklist** đưa ra một dòng cho mỗi thị trường dự án bán mà hồ sơ có yêu cầu. Dòng hiện yêu cầu và phiên bản hồ sơ ở thời điểm hiện tại, và ghi ai được phân công, ai xác định, mức tuân thủ của artwork / hồ sơ cuối (Not assessed / Compliant / Not compliant / N/A), bằng chứng, lý do N/A đã review, phiên bản đã duyệt được xác minh để phát hành, và ai xác minh.
 - **Gate 6** (mục có sẵn, nay chặn thị trường chưa ai đánh giá): mọi thị trường có hồ sơ đã đánh giá, và mọi thị trường có yêu cầu đã được một người xác định và phân công. **Gate 10** (mục mới, theo thị trường): artwork / hồ sơ cuối được một người xác minh — Compliant kèm bằng chứng, hoặc N/A kèm lý do đã review. **Gate 11** (mục mới, theo thị trường): như vậy, và nêu rõ phiên bản đã duyệt đang phát hành.
 - **Hồ sơ đổi thì cả hai hành động thành cũ.** Máy chủ ghi phiên bản hồ sơ mà mỗi lần xác định và xác minh dựa vào; hồ sơ lên phiên bản mới thì phải làm lại cả hai.
@@ -934,13 +939,13 @@ Các bạn nói Regulatory duy trì hồ sơ thị trường có phiên bản, k
 
 **(c)** Gate 10 và Gate 11 có cần hai lần xác minh riêng (artwork / hồ sơ cuối, rồi phiên bản duyệt để phát hành), hay một lần xác minh phiên bản đã duyệt là đủ?
 
-**(d)** Ai được ghi xác minh — người được phân công cho yêu cầu của thị trường, hay chỉ Regulatory hoặc Packaging?
+**(d)** Chức năng nào chịu trách nhiệm về việc xác minh — chức năng được phân công cho yêu cầu của thị trường, hay chỉ Regulatory hoặc Packaging?
 
 ## Câu 39 — Áp dụng theo từng sổ trong 78 sổ: chúng tôi đọc bảng của các bạn có đúng không?
 
 *Ở đâu trong ứng dụng:* mọi trang sổ (một dải **Applicability** mới phía trên bảng), sổ mới **Register Applicability Decisions** (System Guide & Reference), **Gate Rules & Sheet Map** (nhãn "Applicability" mới cho mỗi sheet), và khoảng ba mươi mục gate mới.
 
-Bảng của các bạn gán cho mỗi sổ một quy tắc (Required, Conditional, Reference, Optional, bản ghi sự kiện), một gate và điều kiện thoả, đồng thời nói rằng "Conditional" cần một quyết định áp dụng có tài liệu, bằng chứng sẵn có có thể dùng lại khi phiên bản và phạm vi áp dụng đã được xác nhận, và "no claims" chỉ miễn các sổ/hoạt động riêng cho claim sau khi đã kiểm tra nhãn, website và tài liệu dự kiến khác. Chúng tôi đã xây như sau:
+Bảng của các bạn gán cho mỗi sổ một quy tắc (Required, Scope-dependent, Conditional, Reference, Optional, Event record, Own rules), một gate và điều kiện thoả, đồng thời nói rằng "Conditional" cần một quyết định áp dụng có tài liệu, bằng chứng sẵn có có thể dùng lại khi phiên bản và phạm vi áp dụng đã được xác nhận, và "no claims" chỉ miễn các sổ/hoạt động riêng cho claim sau khi đã kiểm tra nhãn, website và tài liệu dự kiến khác. Chúng tôi đã xây như sau:
 
 - **Một bảng duy nhất.** Mỗi sổ mang quy tắc của các bạn và lời "when / what satisfies it"; hiện phía trên sổ và trên Sheet Map.
 - **Một quyết định thay cho dòng nhập.** Nơi bảng cho phép thay thế, một người ghi ngay trên trang sổ **Reuse an approved record** (đường dẫn tới bản ghi đó và vì sao phiên bản, phạm vi của nó áp dụng) hoặc **Not applicable** (lý do đã được review), dưới tên chính mình; ngày do máy chủ ghi. Những sổ các bạn đặt Required mà không có cách thay (ví dụ Ingredient-Level Safety Matrix, GMP Links, Released Label vs Current Artwork) chỉ nhận dòng nhập. **Not applicable** với sổ đối thủ, câu hỏi nghiên cứu và các mục các bạn ghi "administrative-only waiver" chỉ được chấp nhận trên dự án đã xác nhận là chỉ hành chính; loại thay đổi để trống không phải là miễn trừ.
@@ -955,16 +960,16 @@ Bảng của các bạn gán cho mỗi sổ một quy tắc (Required, Condition
 
 **(c)** Test Report Index: các bạn nói có thể sinh từ các báo cáo liên kết duy nhất. Chúng tôi giữ nhập tay (dòng nhập, hoặc "not applicable" khi không dựa vào báo cáo nào). Có nên sinh tự động không?
 
-**(d)** Ai được ghi quyết định reuse hoặc "not applicable" — người được phân công cho khu vực của sổ, Lead dự án, hay một function có tên?
+**(d)** Chức năng nào chịu trách nhiệm về quyết định reuse hoặc "not applicable" — khu vực được phân công cho sổ, Lead dự án, hay một function có tên?
 
 ## Câu 40 — Change đã duyệt trước phiên bản công thức mới, và change được ghi sau khi đã xảy ra: chúng tôi đọc câu trả lời có đúng không?
 
 *Ở đâu trong ứng dụng:* **Formula BOM** ("Propose a new formula version"), **Change Control** ("Open Change Request" và tab Assessment của change), và **Development Iteration Log**.
 
-Các bạn nói rằng với thay đổi của công thức đã kiểm soát, đã khoá hoặc đã phát hành thì bản ghi change chủ (master CHG) liên kết được duyệt trước khi tạo phiên bản thay thế có kiểm soát; mẫu đánh giá có thể làm dưới CHG đã nộp như các thử nghiệm chưa duyệt, ghi rõ, và không được ghi đè hay phát hành phiên bản có kiểm soát; các lần lặp trước khi khoá vẫn dùng iteration log; quy tắc Major ở câu 11 giữ nguyên; phê duyệt thương mại của NP và các phê duyệt kỹ thuật đủ thẩm quyền vẫn nằm trong lộ trình; và thay đổi được ghi sau khi đã xảy ra phải được ghi ngay, áp dụng cùng kiểm soát gate và phát hành, đánh giá tác động thực tế, nêu deviation khi cần, giữ hoặc mở lại mức sẵn sàng hiện hành bị ảnh hưởng cho tới khi được review, và giữ nguyên ngày triển khai thực tế cùng khoảng trống phê duyệt. Chúng tôi đã xây như sau:
+Các bạn nói rằng với thay đổi của công thức đã kiểm soát, đã khoá hoặc đã phát hành thì bản ghi change chủ (master CHG) liên kết được duyệt trước khi tạo phiên bản thay thế có kiểm soát; mẫu đánh giá có thể làm dưới CHG đã nộp như các thử nghiệm chưa duyệt, ghi rõ, và không được ghi đè hay phát hành phiên bản có kiểm soát; các lần lặp trước khi khoá vẫn dùng iteration log; quy tắc Major ở Vòng 5 câu 11 giữ nguyên; phê duyệt thương mại của NP và các phê duyệt kỹ thuật đủ thẩm quyền vẫn nằm trong lộ trình; và thay đổi được ghi sau khi đã xảy ra phải được ghi ngay, áp dụng cùng kiểm soát gate và phát hành, đánh giá tác động thực tế, nêu deviation khi cần, giữ hoặc mở lại mức sẵn sàng hiện hành bị ảnh hưởng cho tới khi được review, và giữ nguyên ngày triển khai thực tế cùng khoảng trống phê duyệt. Chúng tôi đã xây như sau:
 
 - **Công thức đã kiểm soát.** Công thức được coi là đã kiểm soát khi đã từng được duyệt (Gate 5 đã qua, bây giờ hoặc trước một Backtrack). Với công thức đó, phiên bản mới được đề xuất theo một **bản ghi change chủ đã duyệt**: change về công thức đã được đánh giá, được duyệt triển khai (Approved – Implementation Pending hoặc In Implementation), các mảng kỹ thuật đã được function chịu trách nhiệm đánh giá, và chưa mang phiên bản nào. Kiểm tra lại khi xác nhận phiên bản. Phiên bản thực hiện change đó; không tạo bản ghi change thứ hai. Công thức chưa từng được duyệt giữ lộ trình cũ (phiên bản Major tự tạo bản ghi change).
-- **Sửa công thức đã kiểm soát** nay cần một change về công thức đã **được duyệt triển khai**; change mới nộp hoặc đang xem xét thì chưa đủ.
+- **Sửa công thức đã kiểm soát** nay cần một change về công thức đã **được duyệt triển khai**; change mới nộp hoặc đang xem xét thì chưa đủ. Việc sửa cũng được phép khi change đó ở trạng thái Verification Pending, vì một chỉnh sửa phát hiện ở đó thuộc cùng change đã duyệt.
 - **Thử nghiệm.** Dòng iteration log nêu một change chưa được duyệt được hiện là **thử nghiệm chưa duyệt** và không thể được chọn (quyết định "Adopt this version" hoặc trạng thái "Adopted") cho tới khi change được duyệt.
 - **Change ghi sau khi đã xảy ra.** Form Open Change Request có "This change has already been made", kèm **ngày triển khai thực tế** và **khoảng trống phê duyệt**; cả hai được giữ nguyên như lần ghi đầu và không sửa được sau đó. Bản ghi như vậy được nhận ở bất kỳ gate nào của dự án, và — dù status là gì, kể cả Completed — nó **giữ mức sẵn sàng của các gate nó có thể ảnh hưởng cho tới khi reviewer change-control của Quality đánh giá tác động**; kết quả Material mở lại các gate đã xác nhận như mọi change khác. Reviewer cũng ghi bằng lời có cần deviation không và là cái nào; kết quả **Material** cần một Deviation Record nêu change đó.
 
@@ -996,7 +1001,7 @@ Các bạn nói rằng Gate 4 sàng lọc mọi ứng viên nguyên liệu / th�
 
 ## Câu 42 — Chuẩn bằng chứng (thang, tính chuyển giao, nhật ký tìm kiếm): chúng tôi đọc câu trả lời có đúng không?
 
-*Ở đâu trong ứng dụng:* **Needs → Technology Traceability Matrix** (các cột mới), **Evidence Search Register** (trước là Literature-Search Method) trên trang Needs & Scientific Basis, sổ claim ở **Evidence Plan & Claim Support** (thang sơ bộ, bằng chứng áp dụng thế nào, thang cuối), sổ mới **Transferability Checks** trên trang đó, và năm mục gate mới.
+*Ở đâu trong ứng dụng:* **Needs → Technology Traceability Matrix** (các cột mới), **Evidence Search Register** (trước là Literature-Search Method) trên trang Needs & Scientific Basis, sổ claim ở **Evidence Plan & Claim Support** (thang sơ bộ, bằng chứng áp dụng thế nào, thang cuối), sổ mới **Transferability Checks** trên trang đó, và bảy mục gate mới.
 
 Các bạn nói Gate 2 cần cơ sở khoa học đã chấm thang của nhu cầu, Gate 3 cần thang claim sơ bộ và kế hoạch bằng chứng, Gate 5 là "tiến sang công thức", Gate 8 cập nhật thang từ kết quả thử nghiệm, Gate 10 là trước khi duyệt claim ra ngoài và Gate 11 xác minh bản sửa đổi cuối đã được cho phép; chuẩn áp dụng cho nhu cầu khoa học và claim (một ưu tiên thuần thương mại ghi "không phải khẳng định hiệu quả / khoa học" kèm lý do); thang sơ bộ và thang cuối ghi riêng và bằng chứng chưa đủ không thể cho phép một claim hiệu quả; tính chuyển giao là sáu kiểm tra có cấu trúc, kết luận được suy ra và do người review đủ thẩm quyền xác nhận, suy luận bị chặn ở C; và có một sổ tìm kiếm của dự án với các mục đầy đủ, có liên kết. Chúng tôi đã xây như sau:
 
@@ -1012,7 +1017,7 @@ Các bạn nói Gate 2 cần cơ sở khoa học đã chấm thang của nhu c�
 
 **(c)** Người giữ Technical Claims (hoặc Technical claims reviewer) có phải "người review đủ thẩm quyền" đúng cho kết luận chuyển giao không?
 
-**(d)** Claim không được đánh dấu Supported có vẫn cần thang cuối ở Gate 10 như đã xây, hay chỉ các claim thật sự đi vào tài liệu bên ngoài?
+**(d)** Gate 10 đòi một thang cuối cho mọi claim trong phạm vi (không bị loại), kể cả claim còn Pending hay Unsupported. Có đúng không, hay chỉ cho các claim đánh dấu Supported hoặc đi vào tài liệu bên ngoài?
 
 **(e)** "Chủ đề là nội dung câu hỏi, và chủ đề đầy đủ khi cả năm nguồn đều có mục" có phải cách đúng để định nghĩa một bản ghi tìm kiếm, hay một chủ đề nên có thể bao phủ ít nguồn hơn theo mặc định?
 
@@ -1047,11 +1052,11 @@ Các bạn nói hãy dùng phân công chức năng tường minh và đừng su
 - **Project team** nay hiện, với mọi vai, **vai đó quyết định những gì** — các quyết định trong ứng dụng nêu tên vai đó (những mục not-applicable nó xác nhận, những dữ kiện nó xác nhận, những thay đổi nó đánh giá, những phiên bản claim nó duyệt …). Danh sách đọc từ chính các bảng mà luật đọc, nên không thể nói điều luật không nói. Vai nào chưa có luật nào nêu thì ghi rõ như vậy.
 - **Project team** cũng hiện **lịch sử ai giữ chức năng nào** — ai gán cho ai, khi nào, và ai giữ trước đó.
 
-Một số chữ trong các ô Owner không khớp chức năng nào và được hiện đúng như đã viết. Đây là những chữ chúng tôi chưa xếp được, kèm số lần xuất hiện: **Claims** (11) · **QA** (6) · **PV-PMS** (5) · **Study owner** (5) · **Claims owner** (3) · **Scientific Review** (2) · **NP** (2) · **HOD** (2) · và mỗi chữ một lần Accountable approver, Brand, Supply, Digital, Platforms, Commercial, PIF owner, Content owner, Reg, Panel, Relevant function owner, Document owner.
+Một số chữ trong các ô Owner không khớp chức năng nào và được hiện đúng như đã viết. Đây là những chữ chúng tôi chưa xếp được: **Claims**, **QA**, **PV-PMS**, **Study owner**, **Claims owner**, **Scientific Review**, **NP**, **HOD**, Accountable approver, Brand, Supply, Digital, Platforms, Commercial, PIF owner, Content owner, Reg, Panel, Relevant function owner, Document owner.
 
 **(a)** Với từng chữ đó, nó đại diện cho chức năng nào? Cụ thể: **Claims** là Technical Claims hay Regulatory Claims; **QA** có phải chức năng Quality; **Scientific Review** có phải chức năng Safety / Scientific Review; và **PV-PMS** có phải một trong các vai con của Quality?
 
-**(b)** Clinical / Study Coordinator, Finance và Legal / IP chưa được nêu trong quyết định nào. Quyết định nào, nếu có, thuộc về họ?
+**(b)** Clinical / Study Coordinator, Finance, Legal / IP và Project owner chưa được nêu trong quyết định nào. Quyết định nào, nếu có, thuộc về họ?
 
 **(c)** Danh sách mỗi vai quyết định những gì có đúng không, hay thiếu một quyết định ở một vai hoặc giao nhầm vai?
 
@@ -1059,7 +1064,7 @@ Một số chữ trong các ô Owner không khớp chức năng nào và đượ
 
 *Ở đâu trong ứng dụng:* **Released Label Control** (cột "Artwork Change Control ref") và danh sách readiness của Gate 11.
 
-Các bạn nói "Artwork Change Control ref" trỏ tới bản ghi Change Control chính chứ không phải tên một trigger, trigger / loại giữ thành một trường riêng; các cột tham chiếu thay đổi khác trỏ về bản ghi chính, số FC cũ giữ làm bí danh; và một phiên bản artwork có thể triển khai nhiều thay đổi liên kết, một thay đổi có thể ảnh hưởng nhiều phiên bản artwork — hỗ trợ nhiều liên kết, hiện một bản ghi chính khi cần, kiểm tra trước phát hành rằng mọi thay đổi liên quan đã được giải quyết hoặc chấp nhận hợp lệ, và không bao giờ lặng lẽ xoá một tham chiếu gõ tay không khớp. Hai ý đầu đã xây cùng câu 11; phần còn lại nay đã xây:
+Các bạn nói "Artwork Change Control ref" trỏ tới bản ghi Change Control chính chứ không phải tên một trigger, trigger / loại giữ thành một trường riêng; các cột tham chiếu thay đổi khác trỏ về bản ghi chính, số FC cũ giữ làm bí danh; và một phiên bản artwork có thể triển khai nhiều thay đổi liên kết, một thay đổi có thể ảnh hưởng nhiều phiên bản artwork — hỗ trợ nhiều liên kết, hiện một bản ghi chính khi cần, kiểm tra trước phát hành rằng mọi thay đổi liên quan đã được giải quyết hoặc chấp nhận hợp lệ, và không bao giờ lặng lẽ xoá một tham chiếu gõ tay không khớp. Hai ý đầu đã xây cùng Vòng 5 câu 11; phần còn lại nay đã xây:
 
 - **Nhiều liên kết.** "Artwork Change Control ref" nhận nhiều thay đổi chọn từ nhật ký Change Control của dự án; **cái đầu là bản ghi chính**. Một thay đổi có thể được nhiều nhãn liên kết.
 - **Loại vẫn là một trường riêng.** Dòng giữ trường "Change type" của chính nó; các liên kết không ghi đè lên nó.
@@ -1089,7 +1094,7 @@ Các bạn nói hãy giữ Trace ID đã sinh; một lô lớn có thể dùng c
 
 **(b)** Chỉ gắn cờ là đủ, hay một dòng trace trùng phải giữ lại điều gì (ví dụ Gate 11)?
 
-**(c)** Thêm cột "Manufacturer / site" có đúng không, hay nơi sản xuất đã được ghi ở chỗ các bạn đang dùng?
+**(c)** Thêm cột "Manufacturer / site" có đúng không? GMP Links đã có cột "Manufacturing site" (Gate 11): Batch Formula Trace có nên lấy nơi sản xuất từ đó thay vì một cột gõ tay thứ hai không?
 
 ## Câu 47 — Tên thành phần độc quyền và checklist rà soát nhãn: chúng tôi đọc câu trả lời có đúng không?
 
@@ -1147,23 +1152,19 @@ Các bạn nói hãy hỗ trợ các phiên bản công thức nối tiếp và 
 
 **(c)** Việc một người xác nhận đường duyệt dưới tên mình có đủ không, hay phải đối chiếu với hồ sơ phê duyệt nghiên cứu người của dự án?
 
-## Câu 50 — Pre-work của một sổ dùng ở nhiều gate: nó thuộc phase nào?
+## Câu 50 — Pre-work của một sổ dùng ở nhiều gate: nó thuộc phase nào? (để biết — không cần trả lời)
 
 *Ở đâu trong ứng dụng:* mọi sổ gắn với nhiều hơn một gate (ví dụ Evidence Search Register, Gate 2, 5 và 10), cùng các dòng Pre-work và drawer của nó.
 
-Các bạn nói một bảng lưu khi phase của nó chưa mở là "pre-work", do chủ chịu trách nhiệm quyết định từng mục. Với sổ dùng ở nhiều gate, lúc đầu chúng tôi đọc là nó thuộc về **mọi** phase của các gate đó, khiến mục nhập ngay tại gate đầu (Gate 2, Phase 1) thành pre-work của Phase 2 và Phase 4. Cách đọc đó cản việc bình thường, nên ứng dụng giờ đọc là nó thuộc phase của gate **đầu tiên**.
-
-**(a)** Phase của một sổ như vậy là phase của gate **đầu tiên** (nhập ở gate đó là việc bình thường, chỉ mục nhập trước khi phase ấy mở mới là pre-work), hay mọi phase nó được dùng (cách đọc đầu tiên, đã bỏ)?
+Không cần trả lời. Các bạn nói một bảng lưu khi phase của nó chưa mở là "pre-work", do chủ chịu trách nhiệm quyết định từng mục. Với sổ dùng ở nhiều gate, lúc đầu chúng tôi đọc là nó thuộc về **mọi** phase của các gate đó, khiến mục nhập ngay tại gate đầu (Gate 2, Phase 1) thành pre-work của Phase 2 và Phase 4. Cách đọc đó cản việc bình thường, nên ứng dụng giờ đọc là nó thuộc phase của gate **đầu tiên**: nhập ở gate đó là việc bình thường, chỉ mục nhập trước khi phase ấy mở mới là pre-work. Chúng tôi báo để các bạn biết pre-work được tính thế nào cho một sổ như vậy.
 
 ## Câu 51 — Việc xem xét claim thuộc người giữ Regulatory Claims và Technical Claims: chúng tôi đọc đúng chưa?
 
 *Ở đâu trong ứng dụng:* sổ Claim -> Evidence Traceability, tab Review và Revision (kết luận review Regulatory và Technical, người review, và phê duyệt một revision).
 
-Các bạn nói người Regulatory được ủy quyền duyệt tính tuân thủ thị trường và câu chữ, người Technical được ủy quyền duyệt tính chứng minh. Trong ứng dụng, các ô quan trọng của một sổ (trạng thái, kết luận, phê duyệt, người đã làm) chỉ những người được gán cho sheet mới đổi được — ở đây là chủ R&I, Quality và Project Manager — nên người các bạn nêu không tự ghi được review của mình. Giờ người giữ **Regulatory Claims** đổi được kết luận review Regulatory, người review Regulatory và phê duyệt revision của Regulatory; người giữ **Technical Claims** đổi được phần Technical; họ không thêm hoặc xóa được claim.
+Các bạn nói người Regulatory được ủy quyền duyệt tính tuân thủ thị trường và câu chữ, người Technical được ủy quyền duyệt tính chứng minh. Để các bạn biết: trong ứng dụng, các ô quan trọng của một sổ (trạng thái, kết luận, phê duyệt, người đã làm) trước đây chỉ những người được gán cho sheet mới đổi được, nên người các bạn nêu không tự ghi được review của mình. Giờ người giữ **Regulatory Claims** đổi được kết luận review Regulatory, người review Regulatory và phê duyệt revision của Regulatory; người giữ **Technical Claims** đổi được phần Technical; họ không thêm hoặc xóa được claim.
 
-**(a)** Đọc như vậy có đúng không, tức việc review do họ ghi chứ không phải chủ sheet?
-
-**(b)** Chủ sheet (R&I) có được ghi review thay họ không, hay chỉ người giữ chức năng?
+**(a)** Đọc như vậy có đúng không: các review và phê duyệt revision của Regulatory và Technical do những người giữ Regulatory Claims và Technical Claims ghi, chứ không phải chủ sheet?
 
 ## Câu 52 — Phân loại một nguyên liệu lần đầu: có cần đánh giá tác động không?
 
@@ -1196,7 +1197,7 @@ Anh/chị đã nói phê duyệt nội bộ của Regulatory và thông báo / c
 
 **(a)** Như vậy có đúng không — thông báo được ghi và ký ở Gate 11?
 
-**(b)** Cột Notes tự do nên chốt ở Gate 10 hay Gate 11?
+**(b)** Hiện cột Notes tự do được nhập ở Gate 11 cùng với các trường thông báo. Nó nên được chốt ở Gate 10 hay Gate 11?
 
 ## Câu 55 — Một kênh công bố chỉ cần đến sau Gate 10: còn thêm được quyết định claim-use không?
 
@@ -1212,7 +1213,7 @@ Quyết định claim-use được ghi ở Gate 3 và 10, và sổ chỉ đọc 
 
 *Vị trí trong ứng dụng:* Artwork / Label Review Checklist, và dòng "claim revisions approved" của một bản ghi artwork đã duyệt.
 
-**(a)** Các kiểm tra anh/chị giao cho Regulatory (tuân thủ ở Gate 10, các tag chiết xuất độc quyền) nằm trên một sổ mà các ô quan trọng chỉ người được giao sổ (ở đây là Packaging) mới sửa được, nên người của Regulatory không ghi được trạng thái. Ứng dụng giờ cho người giữ vai Regulatory ghi bằng chứng, trạng thái và lý do "không áp dụng" của bất kỳ kiểm tra nào trên sổ này. Như vậy có đúng không, hay chỉ trên các kiểm tra Regulatory sở hữu?
+**(a)** Các kiểm tra anh/chị giao cho Regulatory (tuân thủ ở Gate 10, các tag chiết xuất độc quyền) do người của Regulatory hoàn tất, người này ghi bằng chứng, trạng thái và lý do "không áp dụng"; các kiểm tra còn lại vẫn thuộc Packaging. Như vậy có đúng không: các kiểm tra do Regulatory sở hữu có phải do họ ghi không?
 
 **(b)** Artwork đã duyệt ghi revision của từng claim nó mang. Một claim chưa bao giờ đặt revision từng hiện "r?". Ứng dụng giờ coi đó là revision 1. Revision đầu của một claim là 1, hay luôn phải đặt tường minh?
 
@@ -1226,4 +1227,4 @@ Anh/chị nói khi một review không thấy finding nào thì ghi một mục,
 
 **(a)** Review không thấy gì có nên ghi như vậy không, hay anh/chị muốn để trống nhóm?
 
-**(b)** Khi một review chung nhiều thị trường không thấy gì, một mục nêu tên tất cả các thị trường có đủ không? (Hiện ứng dụng đòi một mục cho mỗi thị trường.)
+**(b)** Một mục đã có thể nêu tên nhiều thị trường, và làn Gate 12 của mỗi thị trường cần ít nhất một mục nêu tên nó (hoặc không nêu thị trường nào). Với một review không thấy gì, một mục nêu tên tất cả các thị trường có đủ không, hay anh/chị muốn một mục cho mỗi thị trường?

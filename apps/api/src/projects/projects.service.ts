@@ -2856,7 +2856,19 @@ export class ProjectsService {
     user: SessionUser,
   ): Promise<void> {
     for (const phase of new Set(phases.filter((x): x is number => typeof x === 'number'))) {
-      if (phase <= 1 || phaseProgress(project, phase).state !== 'locked') continue;
+      if (phase <= 1) continue;
+      if (phaseProgress(project, phase).state !== 'locked') {
+        // The phase has opened. A table the accountable owner REJECTED is redone and saved again: it goes back to waiting for a decision, otherwise a
+        // rejected entry could never be settled and the phase could never close. An entry in any other state is left alone. [ASSUMPTION: R6-Q35]
+        const rejected = project.preWorkEntries.find((e) => e.phase === phase && e.kind === kind && e.key === key && e.status === 'Rejected');
+        if (rejected) {
+          await tx.preWorkEntry.update({
+            where: { projectId_phase_kind_key: { projectId: project.identity.id, phase, kind, key } },
+            data: { enteredBy: user.displayName, enteredAt: new Date(), status: 'Pre-work', reviewedBy: null, reviewedAt: null },
+          });
+        }
+        continue;
+      }
       const mark = { enteredBy: user.displayName, enteredAt: new Date(), status: 'Pre-work', reviewedBy: null, reviewedAt: null, note: null, label };
       await tx.preWorkEntry.upsert({
         where: { projectId_phase_kind_key: { projectId: project.identity.id, phase, kind, key } },

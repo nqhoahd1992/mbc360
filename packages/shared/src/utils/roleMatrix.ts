@@ -116,8 +116,8 @@ export const PROJECT_WIDE_AUTHORITY: { action: string; whoMay: string }[] = [
   { action: "Record a gate's decision, or backtrack from it", whoMay: 'The person nominated as "Approved by" for that gate, the project Lead, or an administrator' },
   { action: 'Approve a phase ("Approved by" row of the close-out)', whoMay: 'The person the project Lead nominated for that row' },
   { action: "Change a market's PIF, regulatory, claims and launch approvals", whoMay: 'The project\'s Regulatory and Project Manager people, the project Lead, or an administrator' },
-  { action: 'Confirm that an old formula version is superseded in a market', whoMay: 'The project Lead, or an administrator' },
-  { action: 'Nominate who signs a phase or a gate', whoMay: 'The project Lead, or an administrator' },
+  { action: 'Confirm that an old formula version is superseded in a market', whoMay: 'Each of the ten facts: the person holding the function accountable for it; the market is coordinated by Quality and the completed transition confirmed by the Final Approver authority (never an administrator in place of a function)' },
+  { action: 'Nominate who signs a phase or a gate', whoMay: 'A phase: the project Lead (or an administrator). A gate: the gate Owner nominates Prepared by and Reviewed by; the project Lead (or an administrator) nominates Approved by and the independent function representative' },
   { action: 'Assign or change who holds a function on the project', whoMay: 'The project Lead, or an administrator' },
   { action: 'Acknowledge a "not applicable" reason the system wrote', whoMay: 'The person holding the function named for that item (see the table above); never an administrator or the Lead on their own account' },
 ];

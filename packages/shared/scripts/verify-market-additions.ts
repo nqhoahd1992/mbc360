@@ -99,6 +99,10 @@ t('the linked review has its own milestone, named for the added market', marketA
     t(`${id} is satisfied once assessed`, item(done, gate, id)?.satisfied === true);
     t(`${id} is satisfied on a project with no added market`, item(base(), gate, id)?.satisfied === true);
   }
+  // R6-Q18: on a market's own lane only that market's pending assessment holds the item ("existing markets continue").
+  const lane = (proj: ProjectData, gate: string, id: string, m: string) => gateReadinessChecklist(proj, gate, undefined, m).find((i) => i.id === id);
+  t('the pending market lane is held', lane(p, 'SG10', 'sg10-market-additions', 'Australia')?.satisfied === false);
+  t('another market lane is not held by it', lane(p, 'SG10', 'sg10-market-additions', 'Vietnam')?.satisfied === true);
 }
 
 console.log(bad === 0 ? '\nAll cases pass.' : `\n${bad} case(s) FAILED.`);
