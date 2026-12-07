@@ -73,6 +73,7 @@ import { READINESS_WORKFLOW_ORDER } from '../src/config/readinessOrder';
 import { PHASE_CONFIGS } from '../src/config/phases';
 import { getRegisterConfig } from '../src/config/registers';
 import { RM_EVIDENCE_REGISTER } from '../src/utils/rmEvidence';
+import { VERSION_MATCHED_REGISTERS, evidenceRedoCatalog } from '../src/utils/evidenceRedo';
 import { REGISTER_READS_BY_GATE, TRIGGER_READS_BY_GATE } from '../src/config/registerColumnReads';
 import { columnOwnerGateIds } from '../src/utils/registerColumnGates';
 import { gateRefGateIds } from '../src/utils/gateRefs';
@@ -664,6 +665,9 @@ function sourcesOf(check: ReadinessCheck): EvidenceSource[] {
       return [registerSource('releaseAuthorisation')];
     case 'registerApplicable':
       return [registerSource(check.register), registerSource('registerApplicability')];
+    // The evidence a Major version may have invalidated (every register evidenceRedoCatalog lists) and the decision, stored on the master change record.
+    case 'evidenceRedone':
+      return [...evidenceRedoCatalog().map((t) => registerSource(t.key)), { label: 'change records', lockRef: 'NONE', note: 'the redo decision is written by its own act, not a gate lock' }];
     case 'needsGraded':
       return [registerSource('needsTechnologyTraceability')];
     case 'claimsPreliminaryGraded':
@@ -871,6 +875,35 @@ function verifyRegisterGateLists(): void {
   }
 }
 
+// S10 — evidence of one formula version must not satisfy a later version's gate. A Major version reopens Gates 04-12 and clears the
+// signatures, but not the evidence under them, so a readiness check that only asks "is it filled in" lets the new version pass on the old
+// version's stability data (found 2026-12-07 at Gate 09). A debt counter, not a failure: whether the old evidence still counts is a business
+// rule for the SME, not something this script can decide. Two lists are printed — registers that carry a version column no check compares to the
+// project's current version, and registers read at a gate the cascade reopens that carry no version at all (so nothing could be compared).
+// VERSION_MATCHED is written by hand because "compares to project.formulaVersion" is code, not config: add a register here only after the check
+// that does it exists.
+const VERSION_MATCHED = new Set(VERSION_MATCHED_REGISTERS);
+const CASCADE_FIRST_GATE = 5; // SG04 is also reopened, but it screens materials, not a formula's behaviour
+const versionDebt = { unmatched: [] as string[], unversioned: [] as string[] };
+function verifyVersionScoped(): void {
+  const unmatched = new Map<string, Set<string>>();
+  const unversioned = new Map<string, Set<string>>();
+  for (const [gate, regs] of Object.entries(REGISTER_READS_BY_GATE)) {
+    const n = Number(gate.slice(2));
+    if (n < CASCADE_FIRST_GATE || n > 11) continue;
+    for (const register of Object.keys(regs)) {
+      const config = getRegisterConfig(register);
+      if (!config || config.mode === 'fixed' || register === 'registerApplicability' || VERSION_MATCHED.has(register)) continue;
+      const hasVersion = config.columns.some((c) => c.key === 'formulaVersion');
+      const bucket = hasVersion ? unmatched : unversioned;
+      (bucket.get(register) ?? bucket.set(register, new Set()).get(register)!).add(gate);
+    }
+  }
+  const fmt = (m: Map<string, Set<string>>) => [...m].map(([r, g]) => `${r} (${[...g].sort().join(', ')})`).sort();
+  versionDebt.unmatched = fmt(unmatched);
+  versionDebt.unversioned = fmt(unversioned);
+}
+
 // S7 — the checked-in column-read map must match a fresh trace.
 function verifyColumnReadsFresh(): void {
   const { reads, errors } = traceColumnReads();
@@ -935,6 +968,7 @@ const openEvidence = verifyEvidenceFrozen();
 verifyRegisterReads();
 verifyColumnReadsFresh();
 verifyRegisterGateLists();
+verifyVersionScoped();
 
 // S9 — the readiness list's work order (config/readinessOrder.ts) must name every item of every gate, and nothing else. A requirement added
 // without a place in the order would sink to an arbitrary position, and a stale id would silently stop ordering anything. Signature items are
@@ -1023,6 +1057,14 @@ for (const e of [...openEvidence].sort((a, b) => a.source.label.localeCompare(b.
 if (declaredExemptions.length > 0) {
   console.log(`\n--- Miễn trừ S2 đã khai (${declaredExemptions.length}) ---`);
   for (const e of declaredExemptions) console.log(`  ${e.gate} ${e.id}: ${e.why}`);
+}
+
+if (versionDebt.unmatched.length + versionDebt.unversioned.length > 0) {
+  console.log('\n--- S10: evidence not tied to the formula version (a Major version reopens these gates but keeps the evidence) ---');
+  console.log(`  Carry a "formulaVersion" column that no check compares to the current version (${versionDebt.unmatched.length}):`);
+  for (const r of versionDebt.unmatched) console.log(`    ${r}`);
+  console.log(`  Free-form registers read there with no version column at all (${versionDebt.unversioned.length}) — nothing could be compared:`);
+  for (const r of versionDebt.unversioned) console.log(`    ${r}`);
 }
 
 if (registerGateNotes.length > 0) {

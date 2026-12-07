@@ -87,6 +87,7 @@ export const READINESS_WORKFLOW_ORDER: Record<string, string[]> = {
   // rationale → the target product and the technology behind it → the evidence plan, the claims' grade and the search record → costing →
   // the development decision.
   SG05: [
+    'sg05-redo-evidence',
     'sg05-version',
     'sg05-composition',
     'sg05-ph',
@@ -131,6 +132,7 @@ export const READINESS_WORKFLOW_ORDER: Record<string, string[]> = {
   // maternal / infant compartments; the restrictions linked; the conclusion; the final safety release; no open finding. The safety
   // reviewer's approval is a signature and comes last.
   SG07: [
+    'sg07-redo-evidence',
     'sg07-rm-evidence-complete',
     'sg07-rm-evidence-non-formula',
     'sg07-bom-reconciled',
@@ -160,6 +162,7 @@ export const READINESS_WORKFLOW_ORDER: Record<string, string[]> = {
   // The plan → what must be tested → the methods and their acceptance criteria → the detailed protocol and the study plans → the
   // human-study approval (before anybody is recruited) → the tests triggered by use → the reports → what was demonstrated → the final grade.
   SG08: [
+    'sg08-redo-evidence',
     'sg08-plan',
     'sg08-required-tests',
     'sg08-methods',
@@ -180,6 +183,7 @@ export const READINESS_WORKFLOW_ORDER: Record<string, string[]> = {
   // Stability and its criteria → the pack and preservative checks → scale-up and the infant testing → the conclusion → deviations and
   // risks reviewed → the release-readiness conclusion → the retest / CAPA pathway that follows from it.
   SG09: [
+    'sg09-redo-evidence',
     'sg09-stability',
     'sg09-acceptance',
     'sg09-pack-compat',
@@ -197,6 +201,7 @@ export const READINESS_WORKFLOW_ORDER: Record<string, string[]> = {
   // performance evidence → the evidence standard (hierarchy, exemptions, basis, grade, search) → the approved wording → the dossier and
   // each market's checklist → the label and artwork review → published information → the market's pack rules → regulatory approval.
   SG10: [
+    'sg10-redo-evidence',
     'sg10-rm-evidence-complete',
     'sg10-rm-evidence-non-formula',
     'sg10-cosmetri-formula',
@@ -232,6 +237,7 @@ export const READINESS_WORKFLOW_ORDER: Record<string, string[]> = {
   // the changes linked to it → the Quality release pathway → published information → deviations and open changes → the regulatory
   // conditions → the rollout and the launch approval → the launch sign-off record.
   SG11: [
+    'sg11-redo-evidence',
     'sg11-gate10',
     'sg11-market-additions',
     'sg11-formula',

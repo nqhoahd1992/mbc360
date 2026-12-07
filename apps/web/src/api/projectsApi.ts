@@ -658,6 +658,18 @@ export const assessChangeArea = (id: string, changeId: string, body: { area: str
     body: JSON.stringify({ ...body, expectedVersion: v }),
   });
 
+export const recordEvidenceRedo = (id: string, changeId: string, items: { key: string; decision: 'Redo' | 'Reuse'; reason?: string }[], v: number) =>
+  request<ProjectEnvelope>(`/projects/${encodeURIComponent(id)}/changes/${encodeURIComponent(changeId)}/evidence-redo`, {
+    method: 'POST',
+    body: JSON.stringify({ items, expectedVersion: v }),
+  });
+
+export const confirmEvidenceRedone = (id: string, changeId: string, key: string, v: number) =>
+  request<ProjectEnvelope>(`/projects/${encodeURIComponent(id)}/changes/${encodeURIComponent(changeId)}/evidence-redo/${encodeURIComponent(key)}/redone`, {
+    method: 'POST',
+    body: JSON.stringify({ expectedVersion: v }),
+  });
+
 export const resolveGap = (id: string, gateId: string, v: number) =>
   request<ProjectEnvelope>(`/projects/${encodeURIComponent(id)}/gates/${encodeURIComponent(gateId)}/gap/resolve`, {
     method: 'POST',

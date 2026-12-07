@@ -1421,6 +1421,22 @@ export interface FormulaVersionProposal {
   proposedAt: string;
 }
 
+// One kind of evidence (a register read by Gates 05-11) and what was decided about it for the new formula version.
+export interface EvidenceRedoItem {
+  key: string;
+  decision: 'Redo' | 'Reuse';
+  // Why the earlier version's evidence still holds. Required when the item showed a clear sign of belonging to the earlier version.
+  reason?: string;
+  // A register with no formula-version column cannot show that it was redone, so the holder of the function says so.
+  redoneBy?: string;
+  redoneAt?: string;
+}
+export interface EvidenceRedoRecord {
+  items: EvidenceRedoItem[];
+  decidedBy: string;
+  decidedAt: string;
+}
+
 export interface FormulaVersionRecord {
   version: string;
   previousVersion: string;
@@ -1771,6 +1787,9 @@ export interface ChangeRecord {
   confirmedMarkets?: string[];
   // Area-specific assessments of this change, each recorded by the holder of the accountable function (Round 5 question 11). Server-written.
   areaAssessments?: { area: string; outcome: string; note?: string; assessedBy: string; assessedAt: string }[];
+  // Which recorded evidence no longer holds for the formula version this change creates, decided by Quality / change-control (2026-12-07,
+  // `utils/evidenceRedo.ts`). Server-written. [ASSUMPTION: R6-Q58]
+  evidenceRedo?: EvidenceRedoRecord;
   // "Rejected/Cancelled changes need recorded confirmation that no controlled implementation occurred and no residual impact
   // remains" — or, if implementation did occur, that its reversal or correction was verified.
   restoreConfirmation?: string;

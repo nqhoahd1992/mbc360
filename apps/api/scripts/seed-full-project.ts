@@ -27,6 +27,7 @@ import { GATES, EIGHT_ANGLES } from '../../../packages/shared/src/config/gates';
 import { CHANGE_TRIGGERS, MAJOR_CHANGE_CRITERIA } from '../../../packages/shared/src/config/changeTriggers';
 import { changeTriggerAvailability } from '../../../packages/shared/src/utils/changeAccess';
 import { requirementSectionLockedAsNotApplicable } from '../../../packages/shared/src/utils/gateProgress';
+import { evidenceRedoCatalog, evidenceRedoSuggested } from '../../../packages/shared/src/utils/evidenceRedo';
 import { PHASE_CONFIGS } from '../../../packages/shared/src/config/phases';
 import { REGISTER_CONFIGS, type RegisterColumn, type RegisterConfig } from '../../../packages/shared/src/config/registers';
 import { REVIEW_ROLES } from '../../../packages/shared/src/config/reviewers';
@@ -361,6 +362,7 @@ async function main() {
     // assessed and it is closed. This is the dev tool's one bypass: write the triage and the closure straight to the database, so the gates that
     // follow can pass again.
     await step('close the change record F2.0 raised (impact assessed, completed)', async () => {
+      await reload();
       const gateIds = ['SG04', 'SG05', 'SG06', 'SG07', 'SG08', 'SG09', 'SG10', 'SG11', 'SG12'];
       await prisma.changeRecord.updateMany({
         where: { projectId: id, status: 'Under Review', trigger: { contains: 'F2.0' } },
@@ -377,6 +379,17 @@ async function main() {
           closureEvidence: 'seed',
           closureImpactedVersions: 'F2.0',
           closureVerifier: adminName,
+          // 2026-12-07: the Major version's evidence decision (Quality / change-control). The dev tool's bypass records everything as reused, with the
+          // reason a suggested item needs, so the gates that follow can pass again; a real project decides item by item (EvidenceRedoModal).
+          evidenceRedo: {
+            items: evidenceRedoCatalog().map((t) => ({
+              key: t.key,
+              decision: 'Reuse',
+              ...(evidenceRedoSuggested(project, t.key) ? { reason: `${SEED}: seeded data, nothing is re-tested` } : {}),
+            })),
+            decidedBy: adminName,
+            decidedAt: new Date().toISOString(),
+          },
         },
       });
     });

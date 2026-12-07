@@ -1068,6 +1068,27 @@ export class ProjectsController {
     return this.projects.assessChangeArea(user, id, changeId, body, body.expectedVersion);
   }
 
+  @Post(':id/changes/:changeId/evidence-redo')
+  recordEvidenceRedo(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Param('changeId') changeId: string,
+    @Body() body: { items: { key: string; decision: 'Redo' | 'Reuse'; reason?: string }[]; expectedVersion: number },
+  ): Promise<ProjectEnvelope> {
+    return this.projects.recordEvidenceRedo(user, id, changeId, body, body.expectedVersion);
+  }
+
+  @Post(':id/changes/:changeId/evidence-redo/:key/redone')
+  confirmEvidenceRedone(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Param('changeId') changeId: string,
+    @Param('key') key: string,
+    @Body() body: { expectedVersion: number },
+  ): Promise<ProjectEnvelope> {
+    return this.projects.confirmEvidenceRedone(user, id, changeId, key, body.expectedVersion);
+  }
+
   @Post(':id/changes/:changeId/triage')
   triageChange(
     @CurrentUser() user: SessionUser,
