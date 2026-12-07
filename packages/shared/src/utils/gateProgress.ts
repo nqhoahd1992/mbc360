@@ -72,7 +72,7 @@ import {
   watchlistRowsInScope,
 } from './watchlistReview';
 import { conditionalSafetyFindings, hardBlockingSafetyFindings } from './safetyFindings';
-import { activeMarketTracks, currentMarketTracks, onMarketTracks, overdueReviews } from './postLaunch';
+import { activeMarketTracks, currentMarketTracks, isMarketLaunched, onMarketTracks, overdueReviews } from './postLaunch';
 import {
   POST_MARKET_TRENDS_REGISTER,
   capaFindingGaps,
@@ -734,7 +734,9 @@ export function evaluateTrigger(project: ProjectData, trigger: ReadinessTrigger)
       // F4: on sale in any version counts; an approval waiting for a launch date is
       // read on the current version's tracks.
       if (onMarketTracks(project).length > 0) return 'applies';
-      const approved = currentMarketTracks(project).some((t) => t.launchApproval === 'Approved');
+      // "Approved but not launched" means exactly that: a track that HAS an actual launch date (and was then withdrawn) keeps its approval but is
+      // not waiting for a launch, so it must not read as not-yet-assessed (it used to block Gate 12 for good on a product withdrawn from its only market).
+      const approved = currentMarketTracks(project).some((t) => t.launchApproval === 'Approved' && !isMarketLaunched(t));
       return approved ? 'notAssessed' : 'doesNotApply';
     }
 

@@ -38,6 +38,22 @@ export interface FixtureVersion {
 export interface MappedProjectOptions {
   // Oldest first, exactly as the server loads them (the newest is the current version).
   versions?: FixtureVersion[];
+  // Ticked options of checklist sections, by section key: { targetUsers: ['Pregnancy'] }.
+  ticks?: Record<string, string[]>;
+  // The project's markets, as chosen on the New Project form.
+  markets?: string[];
+  // Rows of a register, by register key (the row is the data object the register stores).
+  registers?: Record<string, Record<string, unknown>[]>;
+  // Requirement rows: { section: 'projectRequirements', requirement: 'Target cost or commercial boundary', priority: 'Must' }.
+  requirements?: { section: string; requirement: string; priority?: string; status?: string }[];
+  // Columns of the project row itself (assessment answers, formula properties, ...): { humanStudyPlanned: 'Yes' }.
+  columns?: Record<string, unknown>;
+  // Market tracks: { market, actualLaunchDate, launchApproval, ... } (other columns default to "not started").
+  marketTracks?: Record<string, unknown>[];
+  // Post-market change-control assessments (one per finding).
+  changeControlAssessments?: Record<string, unknown>[];
+  // The company reference data the rule engine reads (market profiles, raw material risk overlay, ...).
+  reference?: Record<string, unknown>;
   // Any further relation rows or columns, keyed as on the Prisma row.
   rows?: Record<string, unknown>;
 }
@@ -53,7 +69,30 @@ export function mappedProject(options: MappedProjectOptions = {}): ProjectData {
     majorCriteria: [],
     bomLines: [],
   }));
-  const given: Record<string, unknown> = { ...COLUMNS, formulaVersions: versions, ...(options.rows ?? {}) };
+  const checklistItems = Object.entries(options.ticks ?? {}).flatMap(([sectionKey, labels]) =>
+    labels.map((label, i) => ({ sectionKey, itemOrder: i, label, gate: '02', selected: true, ownerFunction: '', status: 'Y', market: null, isPrimary: false, evidenceLink: null, notes: null })),
+  );
+  const registerRows = Object.entries(options.registers ?? {}).flatMap(([registerKey, rows]) => rows.map((data, rowOrder) => ({ registerKey, rowOrder, data })));
+  const requirementItems = (options.requirements ?? []).map((r, i) => ({
+    sectionKey: r.section, itemOrder: i, gate: '02', requirement: r.requirement, market: null, priority: r.priority ?? null, requirementText: null,
+    minimumRequirement: '', rationale: '', owner: '', status: r.status ?? 'Not Started', naRationale: null, naAcknowledgements: null, deferralActionId: null,
+    scopeChangeId: null, ynna: null, evidenceLink: null, notes: null,
+  }));
+  const marketTracks = (options.marketTracks ?? []).map((t) => ({
+    pifStatus: 'Not Started', regulatoryStatus: 'Not Started', claimsApproval: 'Not Started', launchApproval: 'Not Started', formulaVersionId: null, ...t,
+  }));
+  const given: Record<string, unknown> = {
+    ...COLUMNS,
+    formulaVersions: versions,
+    checklistItems,
+    registerRows,
+    requirementItems,
+    marketTracks,
+    markets: (options.markets ?? []).map((market) => ({ market })),
+    changeControlAssessments: options.changeControlAssessments ?? [],
+    ...(options.columns ?? {}),
+    ...(options.rows ?? {}),
+  };
   const row = new Proxy(given, {
     get(target, key) {
       if (typeof key !== 'string') return undefined;
@@ -62,6 +101,6 @@ export function mappedProject(options: MappedProjectOptions = {}): ProjectData {
       return null;
     },
   });
-  const reference = { marketProfiles: [], rawMaterialRisk: [], claimsLibrary: [], restrictedCaution: [], piNames: [] };
+  const reference = { marketProfiles: [], rmRisk: [], claimsLibrary: [], restrictedCaution: [], piNames: [], ...(options.reference ?? {}) };
   return toProjectData(row as never, [], reference as never);
 }
