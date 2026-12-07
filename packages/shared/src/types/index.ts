@@ -1671,22 +1671,9 @@ export interface PostLaunchReview {
 // modeled here: it's a single org-wide server-held credential, never the
 // browser's business (A3) — see apps/api/src/cosmetri/. The frontend only
 // ever reads its status from GET /api/integrations/cosmetri/status.
+// (The Power Apps raw-material link and the SharePoint / Graph sync settings
+// were dropped on 2026-12-07; no browser-side integration settings remain.)
 // ---------------------------------------------------------------------------
-
-// Tenant/client identity is NOT recorded here: the app registration used for
-// Graph calls is the same one already configured server-side (AUTH_TENANT_ID /
-// AUTH_CLIENT_ID in apps/api/.env, see apps/api/src/mailer/mailer-config.ts)
-// — extended with Graph scopes (e.g. Sites.Read.All) when this sync is built,
-// not a second app entered per-browser-session. Only non-identity, per-sync
-// settings live here.
-export interface GraphSettings {
-  sharepointSiteUrl?: string;
-  rawMaterialListName?: string;
-}
-
-export interface IntegrationSettings {
-  graph: GraphSettings;
-}
 
 // Change-control lifecycle status (confirmed rule F9). "Open" statuses soft-lock
 // the gates the change affects; the four terminal states are treated as closed

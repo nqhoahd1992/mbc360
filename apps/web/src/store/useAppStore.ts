@@ -15,8 +15,6 @@ import type {
   FeedbackSample,
   GateCheck,
   GateRecord,
-  GraphSettings,
-  IntegrationSettings,
   MarketTrack,
   NextAction,
   PackagingBomLine,
@@ -270,12 +268,9 @@ interface AppState {
   setMarkets: (id: string, markets: string[]) => Promise<boolean>;
   setPackagingBomBulk: (id: string, lines: PackagingBomLine[]) => void;
 
-  // Integrations (decision A3): the Power Apps raw-material link was dropped
-  // (2026-12-07); Graph/SharePoint is planned. Cosmetri itself is
-  // NOT here — it's a server-held connection (apps/api/src/cosmetri/), read
-  // via GET /api/integrations/cosmetri/status (see useCosmetriStatus).
-  integrations: IntegrationSettings;
-  setGraphConfig: (patch: Partial<GraphSettings>) => void;
+  // Integrations (decision A3): there are no browser-side integration settings. Cosmetri is
+  // a server-held connection (apps/api/src/cosmetri/), read via
+  // GET /api/integrations/cosmetri/status (see useCosmetriStatus).
 
   setRegisterRowsBulk: (id: string, registerKey: string, rows: RegisterRow[]) => Promise<boolean>;
   // A `signature` column is never part of the bulk save above — the server
@@ -346,10 +341,6 @@ interface AppState {
   assessMarketAddition: (projectId: string, market: string, body: Parameters<typeof projectsApi.assessMarketAddition>[2]) => Promise<boolean>;
 
 }
-
-const DEFAULT_INTEGRATIONS: IntegrationSettings = {
-  graph: {},
-};
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -802,11 +793,6 @@ export const useAppStore = create<AppState>()(
         },
 
 
-        integrations: DEFAULT_INTEGRATIONS,
-        setGraphConfig: (patch) =>
-          set((s) => ({
-            integrations: { ...s.integrations, graph: { ...s.integrations.graph, ...patch } },
-          })),
 
       };
     },
@@ -822,9 +808,9 @@ export const useAppStore = create<AppState>()(
       // this milestone removes. `changes` (Change Control) is still local until
       // Phase 6 migrates it.
       // M3 Phase 2-6 complete: NOTHING project-related is stored in the browser
-      // any more. Only `viewRole` (the demo RBAC simulator) and `integrations`
-      // (Power Apps URL / Graph settings) are still local — both are global
-      // preferences, not project data, and are the last two items on the M3 list.
+      // any more. Only `viewRole` (the demo RBAC simulator) is still local — a
+      // global preference, not project data. (`integrations` was removed 2026-12-07;
+      // an old browser may still hold that key, which is ignored.)
       partialize: (state) => {
         const {
           permissionGrid: _grid,
