@@ -2729,8 +2729,8 @@ export const GATE_READINESS: Record<string, ReadinessRequirement[]> = {
       // answer; Pending assessment blocks, which is the answer's own instruction.
       trigger: 'scaleUpRiskIdentified',
       coverageNote:
-        'triggered by a Major formula change or by the reviewer’s own Yes / Pending answer. ' +
-        'The eighteen areas whose change should prompt a scale-up review (manufacturing site, equipment scale, batch size and the rest) are shown beside the reviewer’s question as guidance; they do not trigger it by themselves.',
+        'triggered by a Major formula change, a new development or any reformulation, or by any affected area picked on an entry of the assessment list. ' +
+        'Otherwise the list must still hold the reviewed “no affected area” record before the item can be treated as not applicable.',
       // The Key Gate Check above ("Pilot/scale-up") AND the assessment list: Round 5 question 7 made the assessment a list with an entry
       // for each affected area, an empty list incomplete, and a Pending entry a block on Gate 9.
       check: {

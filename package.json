@@ -68,6 +68,7 @@
     "preview": "npm run preview -w @mbc360/web",
     "verify:scaffold": "tsx packages/shared/scripts/check-scaffold-drift.ts",
     "verify:totp": "tsx apps/api/scripts/verify-totp.ts",
+    "verify:trigger-scenarios": "tsx apps/api/scripts/verify-trigger-scenarios.ts",
     "verify:nav": "tsx apps/web/scripts/check-nav-coverage.ts",
     "verify:empty-registers": "tsx packages/shared/scripts/verify-empty-registers.ts",
     "verify:signature-content": "tsx packages/shared/scripts/verify-signature-content.ts",

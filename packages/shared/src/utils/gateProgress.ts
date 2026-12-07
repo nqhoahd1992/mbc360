@@ -673,7 +673,13 @@ export function evaluateTrigger(project: ProjectData, trigger: ReadinessTrigger)
     // (R5-Q48, "what is a new formula", is answered by 7(b): New development in either scope, [ASSUMPTION: R5-Q48] kept so the sweep
     // sees the answered question referenced.)
     case 'scaleUpRiskIdentified': {
-      const majorChange = project.formulaVersionHistory.some((v) => v.changeType === 'Major');
+      // `formulaVersionHistory` holds every version EXCEPT the current one (the server's mapper leaves it out), so a Major change that IS the
+      // current version is read from `currentFormulaVersionRecord`. The first version (F1.0) revises nothing and is not a change. (Found
+      // 2026-12-07: reading the history alone meant the trigger never fired for a project standing on a Major version.)
+      const current = project.currentFormulaVersionRecord;
+      const majorChange =
+        project.formulaVersionHistory.some((v) => v.changeType === 'Major') ||
+        (!!current && current.previousVersion !== '' && current.changeType === 'Major');
       if (majorChange) return 'applies';
       const natures = selectedChecklistLabels(project, 'projectNature');
       if (natures.includes('New development') || natures.includes('Reformulation')) return 'applies';
