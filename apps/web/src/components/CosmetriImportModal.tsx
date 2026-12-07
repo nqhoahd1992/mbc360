@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, Select, Spin, Table, Tag, Typography, message } from 'antd';
-import { CloudDownloadOutlined, ExportOutlined } from '@ant-design/icons';
+import { CloudDownloadOutlined } from '@ant-design/icons';
 import {
   cosmetriGetFormulaImport,
   cosmetriListFormulas,
@@ -32,7 +32,6 @@ export default function CosmetriImportModal({
 }) {
   const importCosmetriBom = useAppStore((s) => s.importCosmetriBom);
   const project = useAppStore((s) => s.projects.find((p) => p.identity.id === projectId));
-  const powerAppsUrl = useAppStore((s) => s.integrations.powerApps.newRawMaterialUrl);
 
   const [formulas, setFormulas] = useState<CosmetriFormulaSummary[]>([]);
   const [loadingFormulas, setLoadingFormulas] = useState(false);
@@ -90,8 +89,6 @@ export default function CosmetriImportModal({
     );
     onClose();
   };
-
-  const isPlaceholderUrl = powerAppsUrl.includes('REPLACE-');
 
   return (
     <FormDrawer
@@ -198,22 +195,6 @@ export default function CosmetriImportModal({
           />
         )
       )}
-
-      <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginTop: 12, marginBottom: 0 }}>
-        Raw material not in Cosmetri yet? Raise a <b>Create new raw material</b> change request in
-        Power Apps (request → approval → entered in Cosmetri → available here).{' '}
-        <Button
-          size="small"
-          type="link"
-          icon={<ExportOutlined />}
-          href={powerAppsUrl}
-          target="_blank"
-          disabled={isPlaceholderUrl}
-          style={{ padding: 0 }}
-        >
-          Open request app{isPlaceholderUrl ? ' (URL not configured)' : ''}
-        </Button>
-      </Typography.Paragraph>
     </FormDrawer>
   );
 }

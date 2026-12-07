@@ -1673,12 +1673,6 @@ export interface PostLaunchReview {
 // ever reads its status from GET /api/integrations/cosmetri/status.
 // ---------------------------------------------------------------------------
 
-export interface PowerAppsSettings {
-  // "Create new raw material" change-request app: request -> approval ->
-  // entered in Cosmetri -> available via the API (decision F12/d).
-  newRawMaterialUrl: string;
-}
-
 // Tenant/client identity is NOT recorded here: the app registration used for
 // Graph calls is the same one already configured server-side (AUTH_TENANT_ID /
 // AUTH_CLIENT_ID in apps/api/.env, see apps/api/src/mailer/mailer-config.ts)
@@ -1691,7 +1685,6 @@ export interface GraphSettings {
 }
 
 export interface IntegrationSettings {
-  powerApps: PowerAppsSettings;
   graph: GraphSettings;
 }
 

@@ -270,12 +270,11 @@ interface AppState {
   setMarkets: (id: string, markets: string[]) => Promise<boolean>;
   setPackagingBomBulk: (id: string, lines: PackagingBomLine[]) => void;
 
-  // Integrations (decision A3): Power Apps hosts the "create new raw
-  // material" change request; Graph/SharePoint is planned. Cosmetri itself is
+  // Integrations (decision A3): the Power Apps raw-material link was dropped
+  // (2026-12-07); Graph/SharePoint is planned. Cosmetri itself is
   // NOT here — it's a server-held connection (apps/api/src/cosmetri/), read
   // via GET /api/integrations/cosmetri/status (see useCosmetriStatus).
   integrations: IntegrationSettings;
-  setPowerAppsUrl: (url: string) => void;
   setGraphConfig: (patch: Partial<GraphSettings>) => void;
 
   setRegisterRowsBulk: (id: string, registerKey: string, rows: RegisterRow[]) => Promise<boolean>;
@@ -349,11 +348,6 @@ interface AppState {
 }
 
 const DEFAULT_INTEGRATIONS: IntegrationSettings = {
-  powerApps: {
-    // PLACEHOLDER — replace with the real "Create new raw material" Power Apps
-    // link once available.
-    newRawMaterialUrl: 'https://apps.powerapps.com/play/e/REPLACE-ENV-ID/a/REPLACE-APP-ID',
-  },
   graph: {},
 };
 
@@ -809,10 +803,6 @@ export const useAppStore = create<AppState>()(
 
 
         integrations: DEFAULT_INTEGRATIONS,
-        setPowerAppsUrl: (url) =>
-          set((s) => ({
-            integrations: { ...s.integrations, powerApps: { newRawMaterialUrl: url } },
-          })),
         setGraphConfig: (patch) =>
           set((s) => ({
             integrations: { ...s.integrations, graph: { ...s.integrations.graph, ...patch } },
