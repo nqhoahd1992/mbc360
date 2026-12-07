@@ -18,13 +18,14 @@ const gp = require(join(ROOT, 'packages/shared/dist/utils/gateProgress.js'));
 const { GATES } = require(join(ROOT, 'packages/shared/dist/config/gates.js'));
 const rc = require(join(ROOT, 'packages/shared/dist/utils/registerClosures.js'));
 const snap = require(join(ROOT, 'packages/shared/dist/utils/gateSnapshot.js'));
+const redoRules = require(join(ROOT, 'packages/shared/dist/utils/evidenceRedo.js'));
 const refSnap = require(join(ROOT, 'packages/shared/dist/utils/referenceSnapshot.js'));
 const { registerClosureSignerRole } = require(join(ROOT, 'packages/shared/dist/config/reviewers.js'));
 const { gateSignOffMarkets } = require(join(ROOT, 'packages/shared/dist/config/gateSignOff.js'));
 /* eslint-enable @typescript-eslint/no-require-imports */
 // The same cut the API process makes (harness.js), so readiness evaluated in this process agrees.
 for (const gate of ['SG01', 'SG02', 'SG03', 'SG04', 'SG05', 'SG06', 'SG07', 'SG08', 'SG09', 'SG10', 'SG11', 'SG12']) {
-  GATE_READINESS[gate] = GATE_READINESS[gate].filter((item: { check: { kind: string } }) => item.check.kind === 'gateSignedOff' || item.id === 'sg07-maternal-caution' || item.id === 'sg08-infant-testing');
+  GATE_READINESS[gate] = GATE_READINESS[gate].filter((item: { check: { kind: string } }) => item.check.kind === 'gateSignedOff' || item.check.kind === 'evidenceRedone' || item.id === 'sg07-maternal-caution' || item.id === 'sg08-infant-testing');
 }
 
 const PROJECT = 'MBC-2026-001';
@@ -861,6 +862,55 @@ export async function run(base: string, db: Client): Promise<number> {
   t('the holder records the triage as themselves, with the date', cr.status < 300 && triaged?.impactTriage === 'No material impact' && !!triaged?.triageBy && !!triaged?.triageDate, `${cr.status} ${short(triaged)}`);
   cr = await triage('CHG-E2E-C1');
   t('a recorded triage can be revised by the holder, and the earlier assessment stays in the audit trail', cr.status < 300 && !!(await triage('CHG-E2E-C1')).json?.project, `${cr.status} ${short(cr.json)}`);
+
+  // 2026-12-07: which evidence no longer holds for the formula version a Major change creates is decided by Quality / change-control, per kind of evidence.
+  // Decided here on an open change (before any version exists) — the server rules are what is under test, not the gates.
+  console.log('\n--- Change Control: the decision of which evidence to redo (R6-Q58)');
+  {
+    const redoUrl = `/projects/${PROJECT}/changes/CHG-E2E-C1/evidence-redo`;
+    const catalog = redoRules.evidenceRedoCatalog() as { key: string; hasVersionColumn: boolean }[];
+    const noVersion = catalog.find((c) => !c.hasVersionColumn)!.key;
+    const withVersion = catalog.find((c) => c.hasVersionColumn)!.key;
+    // Every type decided; every Reuse carries a reason so the list is valid whether or not the project has a clear sign for it.
+    const items = (redoKeys: string[]) => catalog.map((c) => ({ key: c.key, decision: redoKeys.includes(c.key) ? 'Redo' : 'Reuse', ...(redoKeys.includes(c.key) ? {} : { reason: 'e2e: still holds' }) }));
+    const asHolder = async (fn: () => Promise<any>) => {
+      triageActs++;
+      await api('admin', 'PUT', `/projects/${PROJECT}/function-assignees`, { assignments: [{ roleKey: 'quality-change-control', userId: sessions['admin'].id }], expectedVersion: await version() });
+      const res = await fn();
+      await db.query(`DELETE FROM project_reviewers WHERE "projectId" = $1 AND "roleKey" = 'quality-change-control'`, [PROJECT]);
+      return res;
+    };
+    const post = async (body: unknown, path = '') => api('admin', 'POST', `${redoUrl}${path}`, { ...(body as object), expectedVersion: await version() });
+    cr = await post({ items: items([]) });
+    t('nobody holds Quality / change-control yet, so nobody can decide (400)', cr.status === 400 && /Nobody is assigned/.test(String(cr.json?.message)), `${cr.status} ${short(cr.json)}`);
+    cr = await post({ items: items([]).slice(1) });
+    t('a decision that leaves a kind of evidence undecided is refused, naming it (400)', cr.status === 400 && /still needs/.test(String(cr.json?.message)), `${cr.status} ${short(cr.json)}`);
+    cr = await post({ items: [...items([]), { key: 'nope', decision: 'Redo' }] });
+    t('an unknown kind of evidence is refused (400)', cr.status === 400, `${cr.status} ${short(cr.json)}`);
+    cr = await post({ items: items([]).map((i) => (i.key === withVersion ? { key: i.key, decision: 'Maybe' } : i)) });
+    t('a decision that is neither Redo nor Reuse is refused (400)', cr.status === 400, `${cr.status} ${short(cr.json)}`);
+    cr = await asHolder(() => post({ items: items([noVersion]) }));
+    const decided = (cr.json?.project?.changes ?? []).find((c: any) => c.changeId === 'CHG-E2E-C1');
+    t('the holder records the decision as themselves, with the date', cr.status < 300 && decided?.evidenceRedo?.decidedBy && decided?.evidenceRedo?.items?.length === catalog.length, `${cr.status} ${short(decided?.evidenceRedo)}`);
+    cr = await putChanges([{ ...closable, evidenceRedo: { items: [], decidedBy: 'forged', decidedAt: '2030-01-01' } }]);
+    const kept = (await project()).changes.find((c: any) => c.changeId === 'CHG-E2E-C1');
+    t('a decision sent by the client in an ordinary save is discarded: the stored one is kept', cr.status < 300 && kept?.evidenceRedo?.decidedBy !== 'forged' && kept?.evidenceRedo?.items?.length === catalog.length, `${cr.status} ${short(kept?.evidenceRedo)}`);
+    cr = await post({}, `/${noVersion}/redone`);
+    t('only the holder confirms an item was redone (400, nobody is assigned)', cr.status === 400 && /Nobody is assigned/.test(String(cr.json?.message)), `${cr.status} ${short(cr.json)}`);
+    cr = await asHolder(() => post({}, `/${withVersion}/redone`));
+    t('a kind that is not marked Redo cannot be confirmed (400)', cr.status === 400 && /not marked Redo/.test(String(cr.json?.message)), `${cr.status} ${short(cr.json)}`);
+    cr = await asHolder(() => post({}, `/${noVersion}/redone`));
+    const redone = (cr.json?.project?.changes ?? []).find((c: any) => c.changeId === 'CHG-E2E-C1')?.evidenceRedo?.items?.find((i: any) => i.key === noVersion);
+    t('a register with no version column is confirmed redone by the holder, as themselves', cr.status < 300 && !!redone?.redoneBy && !!redone?.redoneAt, `${cr.status} ${short(redone)}`);
+    cr = await asHolder(() => post({ items: items([withVersion]) }));
+    t('revising the decision is allowed while the change is open', cr.status < 300, `${cr.status} ${short(cr.json)}`);
+    const revised = (cr.json?.project?.changes ?? []).find((c: any) => c.changeId === 'CHG-E2E-C1')?.evidenceRedo?.items?.find((i: any) => i.key === noVersion);
+    t('...an item no longer marked Redo loses its confirmation', revised?.decision === 'Reuse' && !revised?.redoneBy, short(revised));
+    const auditRows = (await db.query(`SELECT action FROM audit_events WHERE "projectId" = $1 AND action IN ('change.evidence_redo_decided','change.evidence_redone')`, [PROJECT])).rows;
+    t('each act left an audit row (two decisions and one confirmation)', auditRows.length === 3, short(auditRows));
+    cr = await api('admin', 'POST', `/projects/${PROJECT}/changes/CHG-E2E-NOPE/evidence-redo`, { items: items([]), expectedVersion: await version() });
+    t('a change that is not on the project is refused (400)', cr.status === 400, `${cr.status} ${short(cr.json)}`);
+  }
   cr = await putChanges([{ ...closable, status: 'Completed', closedDate: '2030-01-02' }]);
   t('closing as Completed without the final disposition is refused, naming what is missing (400)', cr.status === 400 && /final disposition/.test(String(cr.json?.message)) && /closureOutcome/.test(String(cr.json?.message)), `${cr.status} ${short(cr.json)}`);
   const closed = {
@@ -3664,6 +3714,119 @@ export async function run(base: string, db: Client): Promise<number> {
   // The Low/Medium resolution rule (question 9) is covered by npm run verify:gap-controls: on this project every gate that could carry the field is
   // either signed, held by an open change or not current, so a gate save cannot reach gapBlocksDecision here.
 
+
+  // ============================================================ R6-Q58: the whole life of the evidence decision, on the real endpoints and the real envelope
+  // The version rows are written to the database (like the supersession section above): the route needs Gate 05 to be the open gate, which this project is
+  // far past. What is under test is what follows the version — the gates reading the decision, the endpoints recording it and the lineage after a Minor.
+  console.log('\n--- A Major version made from a change: the decision is required, then the gates read it (R6-Q58)');
+  {
+    const CH = 'CHG-E2E-V2';
+    // ---- a formulation change is not approved to go ahead before the decision is on record
+    {
+      const AP = 'CHG-E2E-AP';
+      const catalogAp = redoRules.evidenceRedoCatalog() as { key: string }[];
+      const allReuse = catalogAp.map((c) => ({ key: c.key, decision: 'Reuse', reason: 'e2e: still holds' }));
+      r = await addChange({ ...newChange(AP, 'pif-any-change'), affectedArea: 'Formula / ingredient' });
+      t('a formulation change is recorded', r.status < 300, `${r.status} ${short(r.json)}`);
+      r = await triage(AP);
+      t('...and its impact is triaged by Quality / change-control', r.status < 300, `${r.status} ${short(r.json)}`);
+      const approve = async () =>
+        putChanges((await changesNow()).map((c: any) => (c.changeId === AP ? { ...c, status: 'Approved - Implementation Pending' } : c)));
+      r = await approve();
+      t('it cannot be approved to go ahead before the evidence decision is on record (400), and the message says where to record it', r.status === 400 && /Assessment tab/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+      await holdFn('quality-change-control', sessions['admin'].id);
+      r = await api('admin', 'POST', `/projects/${PROJECT}/changes/${AP}/evidence-redo`, { items: allReuse, expectedVersion: await version() });
+      await holdFn('quality-change-control', null);
+      t('Quality records the decision', r.status < 300, `${r.status} ${short(r.json)}`);
+      r = await approve();
+      t('...and then the change can be approved to go ahead', r.status < 300, `${r.status} ${short(r.json)}`);
+    }
+
+    r = await addChange({ ...newChange(CH, 'pif-any-change'), affectedArea: 'Formula / ingredient' });
+    t('the master change behind the new version is recorded', r.status < 300, `${r.status} ${short(r.json)}`);
+    const prev = (await db.query(`SELECT id, version FROM formula_versions WHERE "projectId" = $1 ORDER BY "createdAt" DESC LIMIT 1`, [PROJECT])).rows[0];
+    await db.query(
+      `INSERT INTO formula_versions (id, "projectId", version, "previousVersionId", "changeType", status, "linkedChangeId", "createdAt")
+       VALUES ('e2e-redo-major', $1, 'E2E-F2.0', $2, 'Major', 'Active', $3, now() + interval '1 day')`,
+      [PROJECT, prev.id, CH],
+    );
+    const addRow = async (register: string, data: Record<string, unknown>) => {
+      const next = (await db.query(`SELECT coalesce(max("rowOrder"), -1) + 1 AS n FROM register_rows WHERE "projectId" = $1 AND "registerKey" = $2`, [PROJECT, register])).rows[0].n;
+      const id = `e2e-redo-${register}-${next}`;
+      await db.query(`INSERT INTO register_rows (id, "projectId", "registerKey", "rowOrder", data, "updatedAt") VALUES ($1, $2, $3, $4, $5, now())`, [id, PROJECT, register, next, JSON.stringify(data)]);
+      return id;
+    };
+    const insertedRows: string[] = [];
+    insertedRows.push(await addRow('stabilityRelease', { formulaVersion: prev.version, result: 'e2e: earlier version' }));
+    const itemOf = async (gate: string) => gp.gateReadinessChecklist((await project()).project, gate).find((i: any) => i.id === `${gate.toLowerCase()}-redo-evidence`);
+    const GATES_READ = ['SG05', 'SG07', 'SG08', 'SG09', 'SG10', 'SG11'];
+
+    pj = await project();
+    t('the project is now on the Major version the change created', pj.project.formulaVersion === 'E2E-F2.0' && pj.project.currentFormulaVersionRecord?.linkedChangeId === CH && pj.project.currentFormulaVersionRecord?.changeType === 'Major', short(pj.project.currentFormulaVersionRecord));
+    t('...and its evidence is governed', redoRules.evidenceRedoGoverning(pj.project).applies === true);
+    for (const g of GATES_READ) {
+      const it = await itemOf(g);
+      t(`${g}: with no decision recorded the item blocks (a hard block)`, it?.satisfied === false && it?.hardBlock === true, short(it));
+    }
+    t('...and it appears in the hard blockers of Gate 09, so a plain Proceed cannot clear it', gp.hardGateBlockers(pj.project, 'SG09').some((b: any) => b.id === 'sg09-redo-evidence'));
+
+    // the decision: Redo for stability (has a version column) and the safety matrix (has none); everything else is reused
+    const catalog = redoRules.evidenceRedoCatalog() as { key: string; hasVersionColumn: boolean }[];
+    const items = catalog.map((c) => ({ key: c.key, decision: ['stabilityRelease', 'formulationSafetyMatrix'].includes(c.key) ? 'Redo' : 'Reuse', ...(['stabilityRelease', 'formulationSafetyMatrix'].includes(c.key) ? {} : { reason: 'e2e: still holds' }) }));
+    const decideUrl = `/projects/${PROJECT}/changes/${CH}/evidence-redo`;
+    r = await api('admin', 'POST', decideUrl, { items, expectedVersion: await version() });
+    t('without the Quality / change-control function nobody can decide (400)', r.status === 400 && /Nobody is assigned/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    await holdFn('quality-change-control', sessions['admin'].id);
+    r = await api('admin', 'POST', decideUrl, { items, expectedVersion: await version() });
+    t('the holder records the decision', r.status < 300, `${r.status} ${short(r.json)}`);
+    for (const [g, want] of [['SG05', true], ['SG07', false], ['SG08', true], ['SG09', false], ['SG10', true], ['SG11', true]] as const) {
+      const it = await itemOf(g);
+      t(`${g}: ${want ? 'nothing it reads is marked Redo, so it is satisfied' : 'it reads evidence marked Redo that is not redone, so it still blocks'}`, it?.satisfied === want, short(it));
+    }
+    pj = await project();
+    t('...Gate 09 names the stability evidence it is waiting for', redoRules.evidenceRedoGateState(pj.project, 'SG09').open.some((n: string) => /Stability/.test(n)), short(redoRules.evidenceRedoGateState(pj.project, 'SG09')));
+
+    // redoing a register that records the formula version: a row for the new version is enough, and nobody has to say so
+    insertedRows.push(await addRow('stabilityRelease', { formulaVersion: 'E2E-F2.0', result: 'e2e: tested on the new formula' }));
+    t('a stability row recorded for the new version satisfies Gate 09', (await itemOf('SG09'))?.satisfied === true);
+    r = await api('admin', 'POST', `${decideUrl}/stabilityRelease/redone`, { expectedVersion: await version() });
+    t('a register that records the version cannot be confirmed by hand (400)', r.status === 400 && /counts as redone once a row/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+
+    // a register with no version column: the holder says it was redone
+    r = await api('admin', 'POST', `${decideUrl}/formulationSafetyMatrix/redone`, { expectedVersion: await version() });
+    t('the holder confirms the safety matrix was redone', r.status < 300, `${r.status} ${short(r.json)}`);
+    t('...which satisfies Gate 07', (await itemOf('SG07'))?.satisfied === true);
+    for (const g of GATES_READ) t(`${g}: every gate item is now satisfied`, (await itemOf(g))?.satisfied === true);
+
+    // a Minor on top of the Major: the evidence recorded for the Major still counts, the earlier version's still does not
+    await db.query(
+      `INSERT INTO formula_versions (id, "projectId", version, "previousVersionId", "changeType", status, "createdAt") VALUES ('e2e-redo-minor', $1, 'E2E-F2.1', 'e2e-redo-major', 'Minor', 'Active', now() + interval '2 days')`,
+      [PROJECT],
+    );
+    pj = await project();
+    t('after a Minor version the decision still governs (the lineage reaches back to the Major)', redoRules.evidenceRedoGoverning(pj.project).applies === true && pj.project.formulaVersion === 'E2E-F2.1');
+    t('...and evidence recorded for the Major still satisfies Gate 09', (await itemOf('SG09'))?.satisfied === true);
+    await db.query(`DELETE FROM register_rows WHERE id = $1`, [insertedRows[1]]);
+    t('...while with only the earlier version\'s rows left, Gate 09 blocks again', (await itemOf('SG09'))?.satisfied === false);
+    insertedRows.pop();
+
+    // the change closed before anyone could confirm more: it can still be revised while it is the change behind the current Major version
+    await db.query(`UPDATE change_records SET status = 'Completed' WHERE "changeId" = $1`, [CH]);
+    r = await api('admin', 'POST', decideUrl, { items, expectedVersion: await version() });
+    t('a closed change that is still behind the current Major version can have its decision revised', r.status < 300, `${r.status} ${short(r.json)}`);
+    // a later Major version not made from this change replaces it
+    await db.query(
+      `INSERT INTO formula_versions (id, "projectId", version, "previousVersionId", "changeType", status, "createdAt") VALUES ('e2e-redo-major2', $1, 'E2E-F3.0', 'e2e-redo-minor', 'Major', 'Active', now() + interval '3 days')`,
+      [PROJECT],
+    );
+    r = await api('admin', 'POST', decideUrl, { items, expectedVersion: await version() });
+    t('once a later version has replaced it, the closed change\'s decision can no longer be changed (400)', r.status === 400 && /can no longer be changed/.test(String(r.json?.message)), `${r.status} ${short(r.json)}`);
+    t('...and a Major version no change is linked to does not govern', redoRules.evidenceRedoGoverning((await project()).project).applies === false);
+
+    await holdFn('quality-change-control', null);
+    await db.query(`DELETE FROM formula_versions WHERE id IN ('e2e-redo-major2', 'e2e-redo-minor', 'e2e-redo-major')`);
+    for (const id of insertedRows) await db.query(`DELETE FROM register_rows WHERE id = $1`, [id]);
+  }
 
   console.log(bad === 0 ? '\nall passed' : `\n${bad} FAILED`);
   return bad;
