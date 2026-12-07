@@ -2444,6 +2444,22 @@ export async function run(base: string, db: Client): Promise<number> {
       t('...and the phase is settled exactly when no entry at all is waiting', (gp.phaseCompletionChecklist((await project()).project, 3).preWorkAccepted === true) === (left.length === 0));
     }
 
+    // A rejected table, redone and saved again after the phase has opened, goes back to waiting for a decision — otherwise a rejected entry could
+    // never be settled and the phase could never close. [ASSUMPTION: R6-Q35]
+    {
+      await db.query(`UPDATE pre_work_entries SET status = 'Pre-work', "reviewedBy" = NULL, "reviewedAt" = NULL, note = NULL WHERE id = $1`, [mic.id]);
+      w = await decide([{ id: mic.id, decision: 'Rejected', note: 'e2e: to be redone' }]);
+      t('its accountable owner rejects an entry, saying what is wrong', w.status < 300 && (await entriesNow()).find((x) => x.id === mic.id)?.status === 'Rejected', `${w.status} ${short(w.json)}`);
+      t('...and a rejected entry holds the phase', gp.phaseCompletionChecklist((await project()).project, 3).preWorkAccepted === false);
+      w = await decide([{ id: mic.id, decision: 'Accepted' }]);
+      t('...and it cannot be decided again while it is only rejected (403)', w.status === 403, `${w.status} ${short(w.json)}`);
+      w = await api('admin', 'PUT', `/projects/${PROJECT}/registers/microPetEvidence`, { rows: [], expectedVersion: await version() });
+      const again = (await entriesNow()).find((x) => x.id === mic.id);
+      t('saving the table again after the phase opened sends it back to Pre-work', w.status < 300 && again?.status === 'Pre-work' && again.reviewedBy == null, `${w.status} ${short(again)}`);
+      w = await decide([{ id: mic.id, decision: 'Updated', note: 'e2e: redone' }]);
+      t('...and it can then be decided again', w.status < 300 && (await entriesNow()).find((x) => x.id === mic.id)?.status === 'Updated', `${w.status} ${short(w.json)}`);
+    }
+
     // Leave the run as it was.
     await db.query(`UPDATE project_reviewers SET name = $2, "userId" = $3 WHERE "projectId" = $1 AND "roleKey" = 'quality-gmp'`, [PROJECT, savedOwner.name, savedOwner.userId]);
     // eyeSafetyEvidence is left as it is: Gate 7 now reads it (Round 5 question 31), so emptying it after Gate 7 was signed would make that signature stale.
