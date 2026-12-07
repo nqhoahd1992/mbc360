@@ -29,6 +29,7 @@
   "req-sign",
   "critical",
   "req-lock",
+  "req-change",
   "walk",
   "g1-create",
   "g1-overview",
