@@ -4,7 +4,7 @@ Two things that must change together:
 
 | What | Where |
 |---|---|
-| The slides (25), for the director | Claude artifact **https://claude.ai/artifact/TeCmo3yuwR19QE93DruyWX** (slug `d7bf612d-0c41-4f7e-96b4-ad05aa397dc0`). `deck/` here is a **mirror** of it. |
+| The slides (30), for the director | Claude artifact **https://claude.ai/artifact/TeCmo3yuwR19QE93DruyWX** (slug `d7bf612d-0c41-4f7e-96b4-ad05aa397dc0`). `deck/` here is a **mirror** of it. |
 | The speaker document: what to say and an example, per slide, plus appendices (questions, glossary, examples) | `speaker-doc/build.py` → `MBc360_Tai_lieu_noi_thuyet_trinh.html` / `.pdf` |
 
 ## The rule

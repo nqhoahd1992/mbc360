@@ -16,6 +16,10 @@
  "order": [
   "cover",
   "problem",
+  "xl-book",
+  "xl-phase",
+  "xl-register",
+  "xl-map",
   "what",
   "req-overview",
   "req-gate",
@@ -43,7 +47,7 @@
  ],
  "sections": {
   "s1": {
-   "description": "Vấn đề hôm nay và giải pháp MBc360.",
+   "description": "Vấn đề hôm nay, file Excel gồm những gì và giải pháp MBc360.",
    "start": "cover"
   },
   "s2": {
