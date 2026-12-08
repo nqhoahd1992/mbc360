@@ -38,6 +38,11 @@ export const EVIDENCE_REDO_SEEDED_REGISTERS: readonly string[] = ['formulationSa
 
 const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 
+// The Gate 9 scale-up / pilot assessment list is not a register, so it is listed beside them. Its entries carry no formula version, so an entry written
+// for the version a Major change replaces cannot show on its own that it no longer holds (found 2026-12-08: the Key Gate Check plus that old list
+// still satisfied Gate 9). It starts as "Redo" and is confirmed by the function holder like a seeded register. [ASSUMPTION: R6-Q58]
+export const SCALE_UP_REDO_KEY = 'scaleUpAssessments';
+
 export interface EvidenceRedoType {
   key: string;
   title: string;
@@ -59,8 +64,9 @@ export function evidenceRedoCatalog(): EvidenceRedoType[] {
       title: c.title,
       gates: gatesOf.get(c.key)!,
       hasVersionColumn: c.columns.some((col) => col.key === 'formulaVersion'),
-    }))
-    .sort((a, b) => a.gates[0].localeCompare(b.gates[0]) || a.title.localeCompare(b.title));
+    }));
+  catalogCache.push({ key: SCALE_UP_REDO_KEY, title: 'Scale-up and pilot assessment', gates: ['SG09'], hasVersionColumn: false });
+  catalogCache.sort((a, b) => a.gates[0].localeCompare(b.gates[0]) || a.title.localeCompare(b.title));
   return catalogCache;
 }
 
@@ -96,7 +102,7 @@ export function formulaLineage(project: ProjectData): FormulaLineage {
 
 // A clear sign that the evidence belongs to one version: the register has a formula-version column and a row says which version it was recorded for.
 export function evidenceRedoSuggested(project: ProjectData, key: string): boolean {
-  if (EVIDENCE_REDO_SEEDED_REGISTERS.includes(key) && evidenceRedoType(key)) return true;
+  if ((EVIDENCE_REDO_SEEDED_REGISTERS.includes(key) || key === SCALE_UP_REDO_KEY) && evidenceRedoType(key)) return true;
   const type = evidenceRedoType(key);
   if (!type?.hasVersionColumn) return false;
   return (project.registers[key] ?? []).some((r) => text(r.formulaVersion) !== '');
@@ -123,7 +129,9 @@ export function evidenceRedoProblems(project: ProjectData, items: readonly Evide
     const type = evidenceRedoType(item.key);
     if (type && item.decision === 'Reuse' && evidenceRedoSuggested(project, item.key) && text(item.reason) === '') {
       problems.push(
-        EVIDENCE_REDO_SEEDED_REGISTERS.includes(item.key)
+        item.key === SCALE_UP_REDO_KEY
+          ? `${type.title}: why the earlier version's scale-up assessment still holds for the new formula`
+          : EVIDENCE_REDO_SEEDED_REGISTERS.includes(item.key)
           ? `${type.title}: why the earlier version's safety conclusion still holds for the new formula`
           : `${type.title}: why the earlier version's evidence still holds (it has rows recorded for a formula version)`,
       );

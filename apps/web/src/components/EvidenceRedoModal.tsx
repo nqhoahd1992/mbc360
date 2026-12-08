@@ -4,6 +4,7 @@ import { ArrowLeftOutlined, ArrowRightOutlined } from '@ant-design/icons';
 import type { ChangeRecord, EvidenceRedoItem, ProjectData } from '@mbc360/shared/types';
 import {
   evidenceRedoCatalog,
+  SCALE_UP_REDO_KEY,
   evidenceRedoDefaults,
   evidenceRedoProblems,
   evidenceRedoSuggested,
@@ -22,9 +23,11 @@ import './EvidenceRedoModal.css';
 const gateLabel = (gates: string[]) => `Gate ${gates.map((g) => g.slice(2)).join('/')}`;
 
 function metaOf(project: ProjectData, type: EvidenceRedoType): string {
-  const rows = project.registers[type.key] ?? [];
+  const rows = type.key === SCALE_UP_REDO_KEY ? project.scaleUpAssessments : (project.registers[type.key] ?? []);
+  // A list entry carries no formula version, only a register row can.
+  const versionOf = (r: unknown) => (typeof (r as { formulaVersion?: unknown }).formulaVersion === 'string' ? (r as { formulaVersion: string }).formulaVersion.trim() : '');
   if (!type.hasVersionColumn) return `${gateLabel(type.gates)} · No version recorded · ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`;
-  const versions = [...new Set(rows.map((r) => (typeof r.formulaVersion === 'string' ? r.formulaVersion.trim() : '')).filter(Boolean))];
+  const versions = [...new Set(rows.map(versionOf).filter(Boolean))];
   if (versions.length === 0) return `${gateLabel(type.gates)} · No rows yet`;
   return `${gateLabel(type.gates)} · ${rows.length} ${rows.length === 1 ? 'row' : 'rows'} for ${versions.join(', ')}`;
 }

@@ -112,7 +112,7 @@ const redo = (...keys: string[]): EvidenceRedoItem[] => evidenceRedoCatalog().ma
   t('a versioned register with no rows is not suggested', !evidenceRedoSuggested(p, 'microPetEvidence'));
   const defaults = evidenceRedoDefaults(p);
   t('the defaults decide every listed type', defaults.length === evidenceRedoCatalog().length);
-  t('...with Redo only where there is a clear sign, plus the seeded safety sign-offs, which always start as Redo', defaults.filter((d) => d.decision === 'Redo').map((d) => d.key).sort().join() === 'eyeSafetyEvidence,formulationSafetyFinalSignOff,formulationSafetyProfile,medicalSummary,stabilityRelease');
+  t('...with Redo only where there is a clear sign, plus the seeded safety sign-offs and the scale-up assessment, which always start as Redo', defaults.filter((d) => d.decision === 'Redo').map((d) => d.key).sort().join() === 'eyeSafetyEvidence,formulationSafetyFinalSignOff,formulationSafetyProfile,medicalSummary,scaleUpAssessments,stabilityRelease');
   t('the defaults are a valid decision as they stand', evidenceRedoProblems(p, defaults).length === 0);
   const kept = defaults.map((d) => (d.key === 'stabilityRelease' ? { ...d, decision: 'Reuse' as const } : d));
   t('keeping a suggested type as Reuse needs a reason', evidenceRedoProblems(p, kept).some((m) => /Stability/.test(m) && /why/.test(m)));
