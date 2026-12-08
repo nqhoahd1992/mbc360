@@ -33,6 +33,8 @@ export interface FixtureVersion {
   revises?: string;
   changeType?: 'Major' | 'Minor';
   documentationOnly?: boolean;
+  // The master change this version was created from (a Major version of an approved formula).
+  linkedChangeId?: string;
 }
 
 export interface MappedProjectOptions {
@@ -66,6 +68,7 @@ export function mappedProject(options: MappedProjectOptions = {}): ProjectData {
     previousVersionId: v.revises ?? null,
     changeType: v.changeType ?? null,
     documentationOnly: v.documentationOnly ?? false,
+    linkedChangeId: v.linkedChangeId ?? null,
     majorCriteria: [],
     bomLines: [],
   }));

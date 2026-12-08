@@ -51,7 +51,8 @@ const redo = (...keys: string[]): EvidenceRedoItem[] => evidenceRedoCatalog().ma
   const keys = evidenceRedoCatalog().map((c) => c.key);
   t('the catalogue lists what Gates 05-11 read', keys.includes('stabilityRelease') && keys.includes('formulationSafetyMatrix') && keys.includes('microPetEvidence'));
   t('registers that already compare their version are not listed', !['releaseAuthorisation', 'releasedLabelRegister', 'packagingSpecsArtwork'].some((k) => keys.includes(k)));
-  t('fixed (seeded) registers and the applicability register are not listed', !keys.includes('prohibitedIngredients') && !keys.includes('registerApplicability'));
+  t('the watch-lists and the applicability register are not listed', !keys.includes('prohibitedIngredients') && !keys.includes('pbCautionLimits') && !keys.includes('registerApplicability'));
+  t('the seeded safety sign-offs of the formula are listed (a Major version cannot pass Gate 07 / 10 on the earlier version evidence)', ['formulationSafetyFinalSignOff', 'formulationSafetyProfile', 'medicalSummary'].every((k) => keys.includes(k)));
   t('every type names a gate it is read at', evidenceRedoCatalog().every((c) => c.gates.length > 0));
 }
 
@@ -111,7 +112,7 @@ const redo = (...keys: string[]): EvidenceRedoItem[] => evidenceRedoCatalog().ma
   t('a versioned register with no rows is not suggested', !evidenceRedoSuggested(p, 'microPetEvidence'));
   const defaults = evidenceRedoDefaults(p);
   t('the defaults decide every listed type', defaults.length === evidenceRedoCatalog().length);
-  t('...with Redo only where there is a clear sign', defaults.filter((d) => d.decision === 'Redo').map((d) => d.key).sort().join() === 'eyeSafetyEvidence,stabilityRelease');
+  t('...with Redo only where there is a clear sign, plus the seeded safety sign-offs, which always start as Redo', defaults.filter((d) => d.decision === 'Redo').map((d) => d.key).sort().join() === 'eyeSafetyEvidence,formulationSafetyFinalSignOff,formulationSafetyProfile,medicalSummary,stabilityRelease');
   t('the defaults are a valid decision as they stand', evidenceRedoProblems(p, defaults).length === 0);
   const kept = defaults.map((d) => (d.key === 'stabilityRelease' ? { ...d, decision: 'Reuse' as const } : d));
   t('keeping a suggested type as Reuse needs a reason', evidenceRedoProblems(p, kept).some((m) => /Stability/.test(m) && /why/.test(m)));

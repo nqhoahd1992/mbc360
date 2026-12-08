@@ -28,6 +28,14 @@ export const EVIDENCE_REDO_FUNCTION_KEYS = CHANGE_TRIAGE_FUNCTION_KEYS;
 // sweep S10 of `verify:readiness` reads this list.
 export const VERSION_MATCHED_REGISTERS: readonly string[] = ['releaseAuthorisation', 'releasedLabelRegister', 'packagingSpecsArtwork'];
 
+// The safety sign-offs of the formula are seeded (`mode: 'fixed'`) registers, which the catalogue used to leave out — so a Major version could pass Gate 07
+// and Gate 10 on the Final Safety Sign-off, the Product Safety Profile and the Safety / Medical Summary of the version it replaced, and Quality had no way to
+// mark them "Redo" (found 2026-12-08 with a mapper-built project, apps/api/scripts/verify-redo-scenarios.ts). They are listed, and START as "Redo": they carry
+// no formula-version column to show on their own that they were redone, so keeping one as "Reuse" always needs a written reason and a "Redo" is confirmed by
+// the function holder. The other seeded registers stay out: the watch-lists reopen through their own match basis (R5 question 4) and the rest do not describe the
+// formula itself. Which seeded registers belong here is our reading. [ASSUMPTION: R6-Q58]
+export const EVIDENCE_REDO_SEEDED_REGISTERS: readonly string[] = ['formulationSafetyFinalSignOff', 'formulationSafetyProfile', 'medicalSummary'];
+
 const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 
 export interface EvidenceRedoType {
@@ -45,7 +53,7 @@ export function evidenceRedoCatalog(): EvidenceRedoType[] {
   for (const gate of EVIDENCE_REDO_GATE_IDS) {
     for (const key of Object.keys(REGISTER_READS_BY_GATE[gate] ?? {})) (gatesOf.get(key) ?? gatesOf.set(key, []).get(key)!).push(gate);
   }
-  catalogCache = REGISTER_CONFIGS.filter((c) => gatesOf.has(c.key) && c.mode !== 'fixed' && c.key !== 'registerApplicability' && !VERSION_MATCHED_REGISTERS.includes(c.key))
+  catalogCache = REGISTER_CONFIGS.filter((c) => gatesOf.has(c.key) && (c.mode !== 'fixed' || EVIDENCE_REDO_SEEDED_REGISTERS.includes(c.key)) && c.key !== 'registerApplicability' && !VERSION_MATCHED_REGISTERS.includes(c.key))
     .map((c) => ({
       key: c.key,
       title: c.title,
@@ -88,6 +96,7 @@ export function formulaLineage(project: ProjectData): FormulaLineage {
 
 // A clear sign that the evidence belongs to one version: the register has a formula-version column and a row says which version it was recorded for.
 export function evidenceRedoSuggested(project: ProjectData, key: string): boolean {
+  if (EVIDENCE_REDO_SEEDED_REGISTERS.includes(key) && evidenceRedoType(key)) return true;
   const type = evidenceRedoType(key);
   if (!type?.hasVersionColumn) return false;
   return (project.registers[key] ?? []).some((r) => text(r.formulaVersion) !== '');
@@ -113,7 +122,11 @@ export function evidenceRedoProblems(project: ProjectData, items: readonly Evide
   for (const item of items) {
     const type = evidenceRedoType(item.key);
     if (type && item.decision === 'Reuse' && evidenceRedoSuggested(project, item.key) && text(item.reason) === '') {
-      problems.push(`${type.title}: why the earlier version's evidence still holds (it has rows recorded for a formula version)`);
+      problems.push(
+        EVIDENCE_REDO_SEEDED_REGISTERS.includes(item.key)
+          ? `${type.title}: why the earlier version's safety conclusion still holds for the new formula`
+          : `${type.title}: why the earlier version's evidence still holds (it has rows recorded for a formula version)`,
+      );
     }
   }
   return problems;
