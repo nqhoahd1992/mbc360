@@ -15,7 +15,8 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = dirname(here);
-const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+// Line endings are normalised so a checkout with CRLF (git autocrlf on Windows) hashes the same as the artifact's LF file.
+const sha = (file) => createHash('sha256').update(readFileSync(file, 'utf8').split('\r\n').join('\n')).digest('hex');
 const order = JSON.parse(readFileSync(join(root, 'deck', 'deck.json'), 'utf8')).order;
 const slideFile = (id) => join(root, 'deck', 'slides', `${id}.html`);
 const reviewedPath = join(here, 'reviewed.json');
