@@ -2,12 +2,12 @@
 
 **Gửi:** đội chuyên môn (NPD / Quality / Regulatory / Safety)
 
-Vòng này có năm mươi bảy câu. Chúng nảy ra từ các đáp án của các bạn ở Vòng 5, và từ những chi tiết chúng tôi phát hiện khi xây chúng. Tóm lại:
+Vòng này có năm mươi tám câu. Chúng nảy ra từ các đáp án của các bạn ở Vòng 5, và từ những chi tiết chúng tôi phát hiện khi xây chúng. Tóm lại:
 
 - **Câu 1 đến 17** là các chi tiết mà đáp án 1 đến 11 và 37 của Vòng 5 để ngỏ: cách đọc tên người xác nhận (1); một trang liệt kê mọi vai và điều mỗi vai quyết định (2); ai được nêu tên để giữ một chức năng (3); điều gì làm mất hiệu lực một xác nhận (4); tiếp xúc có thể lường trước và các điều kiện giám sát chưa có cấu trúc được ghi thế nào (5); một thay đổi ở danh sách công ty đến được các dự án đang dựa vào nó thế nào (6); các trường của một phát hiện hậu mãi được điền thế nào (7); mục readiness nào thuộc riêng một thị trường (8); một safety finding bị superseded được xác nhận thế nào (9); thế nào là thay đổi cơ sở trên watch-list (10); supersession một phiên bản theo từng thị trường (11); "critical" và Change Control cho một thay đổi Claims Library (12); đánh giá scale-up theo từng vùng (13); ai được chấp nhận một watch-list finding (14); một gap được mang bởi Next Action có theo dõi (15); một Change Control nêu một gate đã passed (16); và một bản ghi thay đổi chủ (17).
 - **Câu 18 đến 24** là các chi tiết của những đáp án Vòng 5 khác: thị trường thêm sau Gate 1 (18); đóng một sổ (19); "not applicable" trên một dòng yêu cầu (20); hoãn một yêu cầu Should hoặc Could (21); đánh giá hạn chế và thận trọng chung (22); và hai chỗ một trường nay được điền từ dữ liệu tham chiếu của công ty (23 và 24).
 - **Câu 25 đến 45** hỏi "chúng tôi đã đọc đúng đáp án của các bạn chưa?": kênh xuất bản và quyết định dùng claim (25); rà soát claim ở Gate 3 (26); Gate 10 đến 12 theo từng thị trường và thị trường rút lui (27); hồ sơ quy định theo thành phần (28); costing ở Gate 5 (29); phản hồi hiệu năng và review sớm sau lưu hành (30); một người giữ hai vai (31); một action Critical còn mở (32); cập nhật PIF của thị trường đang bán (33); bản ghi deviation (34); pre-work (35); cơ sở bằng chứng qua các gate và ủy quyền phát hành (36); artwork đã duyệt và lịch sử phát hành (37); yêu cầu pack của thị trường (38); khả năng áp dụng của từng sổ (39); thay đổi đã duyệt đi trước phiên bản công thức mới (40); sàng lọc watch-list ở Gate 4 (41); chuẩn bằng chứng (42); điều kiện đã chấp nhận và vấn đề phát hiện sau khi gate passed (43); mỗi từ Owner đại diện cho chức năng nào (44); nhiều thay đổi đứng sau một nhãn (45).
-- **Câu 46 đến 57** là các phát hiện về sau: Batch Formula Trace (46); tên thành phần độc quyền và checklist nhãn (47); trạng thái bằng chứng của một nguyên liệu (48); nhiều mẫu panel (49); pre-work trên một sổ dùng ở nhiều gate (50); ai ghi rà soát claim (51); phân loại một nguyên liệu lần đầu (52); artwork cho từng thị trường (53); nơi ghi thông báo của cơ quan quản lý (54); một kênh xuất bản lần đầu cần sau Gate 10 (55); ai hoàn thành các check Regulatory trên checklist artwork (56); và một review không thấy gì được ghi thế nào (57).
+- **Câu 46 đến 58** là các phát hiện về sau: Batch Formula Trace (46); tên thành phần độc quyền và checklist nhãn (47); trạng thái bằng chứng của một nguyên liệu (48); nhiều mẫu panel (49); pre-work trên một sổ dùng ở nhiều gate (50); ai ghi rà soát claim (51); phân loại một nguyên liệu lần đầu (52); artwork cho từng thị trường (53); nơi ghi thông báo của cơ quan quản lý (54); một kênh xuất bản lần đầu cần sau Gate 10 (55); ai hoàn thành các check Regulatory trên checklist artwork (56); và một review không thấy gì được ghi thế nào (57).
 
 Chỗ nào ghi "nhóm phát triển phần mềm" là nhóm đang xây ứng dụng, không phải chủ của một dự án phát triển sản phẩm.
 
@@ -1228,3 +1228,26 @@ Anh/chị nói khi một review không thấy finding nào thì ghi một mục,
 **(a)** Review không thấy gì có nên ghi như vậy không, hay anh/chị muốn để trống nhóm?
 
 **(b)** Một mục đã có thể nêu tên nhiều thị trường, và làn Gate 12 của mỗi thị trường cần ít nhất một mục nêu tên nó (hoặc không nêu thị trường nào). Với một review không thấy gì, một mục nêu tên tất cả các thị trường có đủ không, hay anh/chị muốn một mục cho mỗi thị trường?
+
+---
+## Câu 58 — Đổi công thức đã duyệt sang phiên bản Major mới: những bản ghi nào mô tả chính công thức?
+
+*Ở đâu trong ứng dụng:* Change Control, khi duyệt một thay đổi công thức; rồi Gate 5 đến 11.
+
+Khi tạo một phiên bản công thức Major, các gate từ Gate 4 đến Gate 9 được mở lại, nhưng các bản ghi đã điền cho phiên bản cũ vẫn nằm đó. Vì vậy phiên bản mới có thể qua một gate bằng dữ liệu stability, an toàn hay nghiên cứu của phiên bản cũ. Để ngăn việc đó, người triage thay đổi (Quality / change-control) giờ quyết định, với từng loại bản ghi dưới đây, nó phải làm lại cho phiên bản mới hay bản cũ vẫn đúng (kèm lý do ghi lại). Phần mềm không tự quyết gì, và người đó luôn chọn được cả hai hướng. Điều chúng tôi cần ở các bạn là danh sách để họ chọn.
+
+Danh sách có 33 loại, xếp theo gate đầu tiên đọc chúng:
+
+- **Gate 5:** Claim → Evidence Traceability · Costing and commercial feasibility · Evidence Search Register · Needs → Technology Traceability Matrix · Potency & Process Control Evidence · Product Family & Version Register · Prospective Evidence Plan · Transferability Checks
+- **Gate 7:** Critical Safety Findings · Eye Safety Evidence · Final Safety Sign-off · General Restricted & Caution Assessment · Ingredient-Level Safety Matrix · Product Safety Profile · Supplier & Raw Material Evidence
+- **Gate 8:** Clinical / Human Evidence · Detailed Test Protocol · Efficacy Study Plan · Functional Efficacy Evidence · Participant / Sample Log · Study and human-trial approvals · Test Report Index
+- **Gate 9:** Microbiology & PET Evidence · Scale-up and pilot assessment · Stability, Compatibility & Release Evidence
+- **Gate 10 đến 11:** Publication Approval Register · Regulatory Checklist Status (per market) · Safety / Medical Summary · SKU Claims / PIF Register · Batch Formula Trace · Deviation Records · GMP Links · Platform / Channel Rollout & Stock Confirmation
+
+Cố ý để ngoài: hai danh sách theo dõi thành phần (chúng tự mở lại khi các thành phần khớp của công thức đổi), và Release Authorisation, Released Label Control cùng bản ghi artwork đã duyệt (chúng đã đối chiếu phiên bản với công thức hiện tại).
+
+**(a)** Có loại nào trong danh sách là sai, vì nó không mô tả công thức và không bao giờ cần làm lại không?
+
+**(b)** Có loại nào còn thiếu, vì một phiên bản Major mới sẽ làm nó không còn đúng không?
+
+**(c)** Có loại nào luôn phải làm lại với mọi phiên bản Major, hoặc không bao giờ, không?

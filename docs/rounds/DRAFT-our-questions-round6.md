@@ -2,12 +2,12 @@
 
 **For:** the subject-matter team (NPD / Quality / Regulatory / Safety)
 
-This round has fifty-seven questions. They follow from your answers in Round 5, and from details we found while building them. In short:
+This round has fifty-eight questions. They follow from your answers in Round 5, and from details we found while building them. In short:
 
 - **Questions 1 to 17** are the details your Round 5 answers 1 to 11 and 37 leave open: how to read the reviewer names (1); a page listing every role and what it decides (2); who may be named to hold a function (3); what voids an acknowledgement (4); how foreseeable contact and the unstructured surveillance conditions are recorded (5); how a change to a company list reaches the projects relying on it (6); how the fields of a post-market finding are filled (7); which readiness items belong to one market (8); how a superseded safety finding is confirmed (9); what counts as a change of basis on the watch-lists (10); a version's supersession market by market (11); "critical" and Change Control for a Claims Library change (12); the scale-up assessment area by area (13); who may accept a watch-list finding (14); a gap carried by a tracked Next Action (15); a Change Control that names a passed gate (16); and one master change record (17).
 - **Questions 18 to 24** are details of other Round 5 answers: a market added after Gate 1 (18); closing a register (19); "not applicable" on a requirement row (20); deferring a Should or Could requirement (21); the general restricted-and-caution assessment (22); and two places where a field is now filled from company reference data (23 and 24).
 - **Questions 25 to 45** ask "have we read your answer correctly?": publication channels and the claim-use decision (25); the claim review at Gate 3 (26); Gates 10 to 12 per market and withdrawn markets (27); the regulatory dossier by component (28); costing at Gate 5 (29); performance feedback and early post-launch review (30); one person holding two roles (31); an open Critical action (32); updating the PIF of a market on sale (33); deviation records (34); pre-work (35); the evidence basis across the gates and release authorisation (36); approved artwork and release history (37); market pack requirements (38); register applicability (39); the approved change before the new formula version (40); watch-list screening at Gate 4 (41); the evidence standard (42); accepted conditions and problems found after a gate passed (43); which function each Owner word stands for (44); several changes behind one label (45).
-- **Questions 46 to 57** are later findings: Batch Formula Trace (46); proprietary-ingredient names and the label checklist (47); the evidence disposition of a raw material (48); several panel samples (49); pre-work on a register used at several gates (50); who records the claim review (51); classifying a raw material for the first time (52); artwork for each market (53); where the authority's notification is recorded (54); a publication channel first needed after Gate 10 (55); who completes the Regulatory checks on the artwork checklist (56); and how a review that found nothing is recorded (57).
+- **Questions 46 to 58** are later findings: Batch Formula Trace (46); proprietary-ingredient names and the label checklist (47); the evidence disposition of a raw material (48); several panel samples (49); pre-work on a register used at several gates (50); who records the claim review (51); classifying a raw material for the first time (52); artwork for each market (53); where the authority's notification is recorded (54); a publication channel first needed after Gate 10 (55); who completes the Regulatory checks on the artwork checklist (56); how a review that found nothing is recorded (57); and which records describe the formula when a Major version is made (58).
 
 Where we say "the software development team" we mean the team building this application — not the owner of any product development project.
 
@@ -1229,3 +1229,26 @@ The application now offers a seventh choice, "No finding — the review found no
 **(a)** Is that how a review with no finding should be recorded, or would you rather the category be left blank?
 
 **(b)** One entry can already name several markets, and each market's Gate 12 lane needs at least one entry that names it (or names none). Is one entry naming all markets enough for a review that found nothing, or do you want one entry per market?
+
+---
+## Question 58 — Changing an approved formula to a new Major version: which records describe the formula itself?
+
+*Where in the application:* Change Control, when a formula change is approved; then Gates 5 to 11.
+
+When a Major formula version is made, the gates from Gate 4 to Gate 9 reopen, but the records filled in for the earlier version stay in place. So the new version could pass a gate on the earlier version's stability, safety or study data. To prevent that, the person who triages the change (Quality / change-control) now decides, for each kind of record below, whether it has to be redone for the new version or whether the earlier one still holds (with the reason written down). Nothing is decided by the software, and the person can always choose either way. What we need from you is the list they choose from.
+
+The list has 33 kinds, by the first gate that reads them:
+
+- **Gate 5:** Claim → Evidence Traceability · Costing and commercial feasibility · Evidence Search Register · Needs → Technology Traceability Matrix · Potency & Process Control Evidence · Product Family & Version Register · Prospective Evidence Plan · Transferability Checks
+- **Gate 7:** Critical Safety Findings · Eye Safety Evidence · Final Safety Sign-off · General Restricted & Caution Assessment · Ingredient-Level Safety Matrix · Product Safety Profile · Supplier & Raw Material Evidence
+- **Gate 8:** Clinical / Human Evidence · Detailed Test Protocol · Efficacy Study Plan · Functional Efficacy Evidence · Participant / Sample Log · Study and human-trial approvals · Test Report Index
+- **Gate 9:** Microbiology & PET Evidence · Scale-up and pilot assessment · Stability, Compatibility & Release Evidence
+- **Gates 10 to 11:** Publication Approval Register · Regulatory Checklist Status (per market) · Safety / Medical Summary · SKU Claims / PIF Register · Batch Formula Trace · Deviation Records · GMP Links · Platform / Channel Rollout & Stock Confirmation
+
+Left out on purpose: the two ingredient watch-lists (they reopen on their own when the formula's matching ingredients change), and the Release Authorisation, the Released Label Control and the approved artwork record (they already compare their version with the current formula).
+
+**(a)** Is any kind in the list wrong, because it does not describe the formula and never needs redoing?
+
+**(b)** Is any kind missing, because a new Major version would make it untrue?
+
+**(c)** Should any kind always be redone for every Major version, or never?
