@@ -104,7 +104,8 @@ body.append(slide('req-assess','Assessment và Acknowledgement: khác nhau thế
      'Assessment “thay đổi chỉ mang tính hành chính?” (Gate 3) không có Acknowledgement nào vì mục của nó không nằm trong danh sách quan trọng.',
      'Trong 32 mục Conditional có điều kiện kích hoạt, 27 mục có Acknowledgement. Phần lớn điều kiện của chúng lấy từ dữ liệu khác chứ không từ một Assessment: nguyên liệu bị đánh dấu rủi ro, nhóm sản phẩm dễ nhiễm vi sinh, thị trường ASEAN, claim cần Regulatory xem.']))
 body.append(slide('req-critical','Conditional quan trọng: “không áp dụng” phải được xác nhận','1 phút',
- ['Ba bước: (1) <b>phải đánh giá</b>, chưa đánh giá thì gate bị chặn, không có mặc định “qua”; (2) nếu kết quả là không áp dụng, <b>hệ thống ghi lý do</b> từ chính dữ liệu dự án, không ai gõ tay; (3) <b>người đúng chức năng xác nhận</b>, chưa xác nhận thì vẫn chặn.',
+ ['Ba bước: (1) <b>phải đánh giá</b>, chưa đánh giá thì gate bị chặn, không có mặc định “qua”; (2) nếu kết quả là không áp dụng thì phải <b>có lý do</b>: hoặc hệ thống tự ghi từ dữ liệu dự án, hoặc người dùng chọn N/A kèm lý do ở bảng yêu cầu Phase 2 đến 4 (trẻ sơ sinh, thai kỳ, nghiên cứu trên người, độ ổn định, hồ sơ quy định, đóng Change Control); (3) <b>người đúng chức năng xác nhận</b>, chưa xác nhận thì vẫn chặn.',
+  'Một số dòng của các bảng đó không bao giờ được chọn N/A, ví dụ ba dòng về độ ổn định và hai dòng về hồ sơ quy định.',
   'Proceed with Conditions không gỡ được chặn này.',
   'Chức năng chưa có ai đảm nhiệm hiện “Unassigned” và chặn. Lead hay quản trị viên không thay thế được.',
   'Nếu dữ liệu đổi làm lý do không còn đúng, xác nhận cũ mất hiệu lực. Không có nút từ chối: người không đồng ý thì sửa dữ kiện đứng sau lý do.'],
@@ -112,7 +113,7 @@ body.append(slide('req-critical','Conditional quan trọng: “không áp dụng
      '<i>(minh họa)</i> Sản phẩm kem tay chỉ dành cho người lớn, không tick nhóm mẹ bầu hay trẻ sơ sinh. Hệ thống ghi lý do “không có nhóm người dùng đặc biệt nên không áp dụng”. Người giữ chức năng liên quan (ví dụ Safety) xác nhận lý do đó. Nếu sau đó ai đó muốn tick “Pregnancy”, hệ thống từ chối cho tới khi xác nhận kia được rút, để không có xác nhận nào đứng trên một lý do đã sai.']))
 body.append(slide('req-hard','Đi tiếp có điều kiện, nhưng không phải điều gì cũng gỡ được','1 phút',
  ['Thực tế không phải việc nào cũng xong trước gate. Proceed with Conditions cho phép đi tiếp, <b>chỉ với việc mức thường</b>, và việc đó phải thành một Next Action có người phụ trách, hạn, tiêu chí hoàn thành, điều kiện báo cấp trên.',
-  'Không gỡ được bằng Proceed with Conditions: việc mức Critical còn mở; bằng chứng bắt buộc chưa đủ; kiểm tra an toàn cho nhóm người dùng đặc biệt (mẹ bầu, cho con bú).',
+  'Không gỡ được bằng Proceed with Conditions: việc mức Critical còn mở; bằng chứng bắt buộc chưa đủ, hoặc lý do không áp dụng của mục quan trọng chưa được người giữ chức năng xác nhận; kiểm tra an toàn cho nhóm người dùng đặc biệt (mẹ bầu, cho con bú).',
   'Sau khi gate qua, điều kiện vẫn bị theo dõi; nới lỏng một điều kiện phải qua một bước xem xét có ghi lại.'],
  ex=['<i>(minh họa)</i> Gate 5 còn một việc thường: “chốt báo giá bao bì”. Ghi thành Next Action (người phụ trách: Procurement, hạn: trước Gate 6, tiêu chí: có báo giá bằng văn bản). Gate đi tiếp bằng Proceed with Conditions.',
      '<i>(minh họa)</i> Gate 7 còn một việc mức Critical về an toàn: dù ghi đầy đủ, Proceed with Conditions vẫn bị từ chối cho tới khi việc đó đóng.']))
