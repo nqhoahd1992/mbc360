@@ -42,6 +42,16 @@ const text = (value: unknown): string => (typeof value === 'string' ? value.trim
 // for the version a Major change replaces cannot show on its own that it no longer holds (found 2026-12-08: the Key Gate Check plus that old list
 // still satisfied Gate 9). It starts as "Redo" and is confirmed by the function holder like a seeded register. [ASSUMPTION: R6-Q58]
 export const SCALE_UP_REDO_KEY = 'scaleUpAssessments';
+// Two more records that are not registers and carry no formula version: the costing / commercial feasibility result (Gate 05) and the study approval
+// trail (Gate 08). Both were satisfied by what had been recorded for the earlier version. Same handling as the scale-up list. [ASSUMPTION: R6-Q58]
+export const COMMERCIAL_REDO_KEY = 'commercialFeasibility';
+export const STUDY_REDO_KEY = 'studyApprovals';
+export const EVIDENCE_REDO_RECORDS: readonly { key: string; title: string; gate: string; what: string }[] = [
+  { key: SCALE_UP_REDO_KEY, title: 'Scale-up and pilot assessment', gate: 'SG09', what: 'scale-up assessment' },
+  { key: COMMERCIAL_REDO_KEY, title: 'Costing and commercial feasibility', gate: 'SG05', what: 'costing and feasibility result' },
+  { key: STUDY_REDO_KEY, title: 'Study and human-trial approvals', gate: 'SG08', what: 'study approval' },
+];
+export const isRecordRedoKey = (key: string): boolean => EVIDENCE_REDO_RECORDS.some((r) => r.key === key);
 
 export interface EvidenceRedoType {
   key: string;
@@ -65,7 +75,7 @@ export function evidenceRedoCatalog(): EvidenceRedoType[] {
       gates: gatesOf.get(c.key)!,
       hasVersionColumn: c.columns.some((col) => col.key === 'formulaVersion'),
     }));
-  catalogCache.push({ key: SCALE_UP_REDO_KEY, title: 'Scale-up and pilot assessment', gates: ['SG09'], hasVersionColumn: false });
+  for (const r of EVIDENCE_REDO_RECORDS) catalogCache.push({ key: r.key, title: r.title, gates: [r.gate], hasVersionColumn: false });
   catalogCache.sort((a, b) => a.gates[0].localeCompare(b.gates[0]) || a.title.localeCompare(b.title));
   return catalogCache;
 }
@@ -102,7 +112,7 @@ export function formulaLineage(project: ProjectData): FormulaLineage {
 
 // A clear sign that the evidence belongs to one version: the register has a formula-version column and a row says which version it was recorded for.
 export function evidenceRedoSuggested(project: ProjectData, key: string): boolean {
-  if ((EVIDENCE_REDO_SEEDED_REGISTERS.includes(key) || key === SCALE_UP_REDO_KEY) && evidenceRedoType(key)) return true;
+  if ((EVIDENCE_REDO_SEEDED_REGISTERS.includes(key) || isRecordRedoKey(key)) && evidenceRedoType(key)) return true;
   const type = evidenceRedoType(key);
   if (!type?.hasVersionColumn) return false;
   return (project.registers[key] ?? []).some((r) => text(r.formulaVersion) !== '');
@@ -129,8 +139,8 @@ export function evidenceRedoProblems(project: ProjectData, items: readonly Evide
     const type = evidenceRedoType(item.key);
     if (type && item.decision === 'Reuse' && evidenceRedoSuggested(project, item.key) && text(item.reason) === '') {
       problems.push(
-        item.key === SCALE_UP_REDO_KEY
-          ? `${type.title}: why the earlier version's scale-up assessment still holds for the new formula`
+        isRecordRedoKey(item.key)
+          ? `${type.title}: why the earlier version's ${EVIDENCE_REDO_RECORDS.find((r) => r.key === item.key)!.what} still holds for the new formula`
           : EVIDENCE_REDO_SEEDED_REGISTERS.includes(item.key)
           ? `${type.title}: why the earlier version's safety conclusion still holds for the new formula`
           : `${type.title}: why the earlier version's evidence still holds (it has rows recorded for a formula version)`,

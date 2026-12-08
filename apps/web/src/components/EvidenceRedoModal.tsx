@@ -4,7 +4,9 @@ import { ArrowLeftOutlined, ArrowRightOutlined } from '@ant-design/icons';
 import type { ChangeRecord, EvidenceRedoItem, ProjectData } from '@mbc360/shared/types';
 import {
   evidenceRedoCatalog,
+  COMMERCIAL_REDO_KEY,
   SCALE_UP_REDO_KEY,
+  STUDY_REDO_KEY,
   evidenceRedoDefaults,
   evidenceRedoProblems,
   evidenceRedoSuggested,
@@ -23,7 +25,13 @@ import './EvidenceRedoModal.css';
 const gateLabel = (gates: string[]) => `Gate ${gates.map((g) => g.slice(2)).join('/')}`;
 
 function metaOf(project: ProjectData, type: EvidenceRedoType): string {
-  const rows = type.key === SCALE_UP_REDO_KEY ? project.scaleUpAssessments : (project.registers[type.key] ?? []);
+  const rows = type.key === SCALE_UP_REDO_KEY
+      ? project.scaleUpAssessments
+      : type.key === STUDY_REDO_KEY
+        ? project.studyApprovals
+        : type.key === COMMERCIAL_REDO_KEY
+          ? [project.costing]
+          : (project.registers[type.key] ?? []);
   // A list entry carries no formula version, only a register row can.
   const versionOf = (r: unknown) => (typeof (r as { formulaVersion?: unknown }).formulaVersion === 'string' ? (r as { formulaVersion: string }).formulaVersion.trim() : '');
   if (!type.hasVersionColumn) return `${gateLabel(type.gates)} · No version recorded · ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`;

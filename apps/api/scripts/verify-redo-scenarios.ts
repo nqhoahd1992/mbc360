@@ -46,16 +46,19 @@ const item = (project: ReturnType<typeof majorProject>, gate: string, id: string
   for (const k of SAFETY_SIGNOFFS) t(`${k} starts as Redo (a safety conclusion about the formula is not reused silently)`, defaults.find((d) => d.key === k)?.decision === 'Redo');
 }
 
-// ---- Gate 9: the scale-up and pilot assessment of the earlier version -----------------------------------------------------------------------
-{
-  const K = 'scaleUpAssessments';
-  t('the catalogue lists the scale-up assessment, so Quality can decide it', evidenceRedoCatalog().some((c) => c.key === K));
-  t('it starts as Redo', evidenceRedoDefaults(majorProject()).find((d) => d.key === K)?.decision === 'Redo');
+// ---- Records that are not registers: scale-up (Gate 9), costing and feasibility (Gate 5), study approvals (Gate 8) -------------------------------
+for (const [K, gate, id, title] of [
+  ['scaleUpAssessments', 'SG09', 'sg09-redo-evidence', 'Scale-up and pilot assessment'],
+  ['commercialFeasibility', 'SG05', 'sg05-redo-evidence', 'Costing and commercial feasibility'],
+  ['studyApprovals', 'SG08', 'sg08-redo-evidence', 'Study and human-trial approvals'],
+] as const) {
+  t(`the catalogue lists ${K}, so Quality can decide it`, evidenceRedoCatalog().some((c) => c.key === K));
+  t(`${K} starts as Redo`, evidenceRedoDefaults(majorProject()).find((d) => d.key === K)?.decision === 'Redo');
   const noReason = evidenceRedoProblems(majorProject(), evidenceRedoCatalog().map((c) => ({ key: c.key, decision: 'Reuse' as const })));
-  t('keeping it as Reuse needs a written reason', noReason.some((p) => /Scale-up and pilot assessment/.test(p)), JSON.stringify(noReason.slice(0, 4)));
-  t('marked Redo and not yet redone: Gate 9 is held', item(majorProject(decision([K])), 'SG09', 'sg09-redo-evidence')?.satisfied === false);
-  t('marked Redo and confirmed redone: Gate 9 is released', item(majorProject(decision([K], [K])), 'SG09', 'sg09-redo-evidence')?.satisfied === true);
-  t('decided Reuse with a reason: Gate 9 is released', item(majorProject(decision([])), 'SG09', 'sg09-redo-evidence')?.satisfied === true);
+  t(`${K}: keeping it as Reuse needs a written reason`, noReason.some((p) => p.startsWith(title)), JSON.stringify(noReason.slice(0, 4)));
+  t(`${K}: marked Redo and not yet redone: ${gate} is held`, item(majorProject(decision([K])), gate, id)?.satisfied === false);
+  t(`${K}: marked Redo and confirmed redone: ${gate} is released`, item(majorProject(decision([K], [K])), gate, id)?.satisfied === true);
+  t(`${K}: decided Reuse with a reason: ${gate} is released`, item(majorProject(decision([])), gate, id)?.satisfied === true);
 }
 
 // ---- Gate 7: the Final Safety Sign-off of the earlier version -----------------------------------------------------------------------------

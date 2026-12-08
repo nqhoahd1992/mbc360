@@ -73,7 +73,7 @@ import { READINESS_WORKFLOW_ORDER } from '../src/config/readinessOrder';
 import { PHASE_CONFIGS } from '../src/config/phases';
 import { getRegisterConfig } from '../src/config/registers';
 import { RM_EVIDENCE_REGISTER } from '../src/utils/rmEvidence';
-import { VERSION_MATCHED_REGISTERS, SCALE_UP_REDO_KEY, evidenceRedoCatalog } from '../src/utils/evidenceRedo';
+import { VERSION_MATCHED_REGISTERS, isRecordRedoKey, evidenceRedoCatalog } from '../src/utils/evidenceRedo';
 import { REGISTER_READS_BY_GATE, TRIGGER_READS_BY_GATE } from '../src/config/registerColumnReads';
 import { columnOwnerGateIds } from '../src/utils/registerColumnGates';
 import { gateRefGateIds } from '../src/utils/gateRefs';
@@ -667,7 +667,7 @@ function sourcesOf(check: ReadinessCheck): EvidenceSource[] {
       return [registerSource(check.register), registerSource('registerApplicability')];
     // The evidence a Major version may have invalidated (every register evidenceRedoCatalog lists) and the decision, stored on the master change record.
     case 'evidenceRedone':
-      return [...evidenceRedoCatalog().filter((t) => t.key !== SCALE_UP_REDO_KEY).map((t) => registerSource(t.key)), { label: 'change records', lockRef: 'NONE', note: 'the redo decision is written by its own act, not a gate lock' }];
+      return [...evidenceRedoCatalog().filter((t) => !isRecordRedoKey(t.key)).map((t) => registerSource(t.key)), { label: 'change records', lockRef: 'NONE', note: 'the redo decision is written by its own act, not a gate lock' }];
     case 'needsGraded':
       return [registerSource('needsTechnologyTraceability')];
     case 'claimsPreliminaryGraded':
