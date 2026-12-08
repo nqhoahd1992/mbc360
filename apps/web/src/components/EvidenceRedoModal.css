@@ -1,0 +1,42 @@
+/* The "Evidence to redo for this formula version" decision (2026-12-07). Two buckets: what stays valid, what is redone. Tokens come from
+   .concept-tokens (given as the Modal's rootClassName), like the other overlays. */
+.er-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 12px; color: var(--c-text-2); font-size: 13px; }
+.er-head b { color: var(--c-text); font-weight: 500; }
+.er-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.er-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px; border: 1px solid var(--c-border-2); border-radius: 8px; background: var(--c-surface-2); }
+.er-col-redo { border-color: var(--c-primary); }
+.er-col-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; }
+.er-col-redo .er-col-title { color: var(--c-primary); }
+.er-col-title .c-tag { margin-left: auto; }
+.er-hint { color: var(--c-text-3); font-size: 12px; }
+.er-list { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; padding-right: 2px; }
+.er-item {
+  display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 8px 12px; text-align: left; cursor: pointer;
+  background: var(--c-surface); border: 1px solid var(--c-border-2); border-radius: 8px; font: inherit; color: inherit;
+}
+.er-item:hover { background: var(--c-surface-2); }
+.er-item:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+.er-col-redo .er-item { background: var(--c-primary-light); border-color: var(--c-primary); }
+.er-item-body { flex: 1; min-width: 0; }
+.er-item-name { font-weight: 500; overflow-wrap: anywhere; }
+.er-item-meta { margin-top: 2px; color: var(--c-text-3); font-size: 12px; }
+.er-item-arrow { flex: none; margin-top: 3px; color: var(--c-text-3); }
+.er-reason { display: flex; flex-direction: column; gap: 6px; margin-left: 12px; padding: 10px 12px; background: var(--c-warn-bg); border: 1px solid var(--c-warn-line); border-radius: 8px; }
+.er-reason label { font-size: 13px; font-weight: 500; }
+.er-empty { padding: 12px; color: var(--c-text-3); font-size: 13px; }
+.er-foot { display: flex; align-items: center; gap: 8px; }
+.er-foot-text { flex: 1; min-width: 0; color: var(--c-text-3); font-size: 13px; }
+@media (max-width: 640px) {
+  .er-cols { grid-template-columns: minmax(0, 1fr); }
+  /* The side being decided comes first on a narrow screen: the long "reuse" list would otherwise push it out of sight. */
+  .er-col-redo { order: -1; }
+  .er-list { max-height: none; }
+}
+
+/* The block inside the change drawer's Assessment tab. */
+.er-block-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.er-block-head .rt-sec-title { margin: 0; }
+.er-summary { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.er-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border: 1px solid var(--c-border-2); border-radius: 8px; background: var(--c-surface); }
+.er-row-name { flex: 1; min-width: 140px; font-weight: 500; overflow-wrap: anywhere; }
+.er-row-meta { color: var(--c-text-3); font-size: 12px; }

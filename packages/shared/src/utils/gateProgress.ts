@@ -89,6 +89,7 @@ import { ARTWORK_REGISTER, RELEASED_LABEL_REGISTER, marketsWithoutApprovedArtwor
 import { releasedLabelChangeGaps } from './artworkChangeLinks';
 import { ARTWORK_CHECKLIST_REGISTER, artworkChecklistGaps } from './artworkChecklist';
 import { decisionSubstitutes, noClaimsVerified, registerApplicable } from './registerApplicability';
+import { evidenceRedoGateState } from './evidenceRedo';
 import {
   CLAIMS_LEDGER,
   NEEDS_REGISTER,
@@ -1560,6 +1561,11 @@ export function evaluateReadinessCheck(
     }
     case 'registerApplicable':
       return { evaluable: true, satisfied: registerApplicable(project, check.register) };
+    // 2026-12-07: a Major version's earlier evidence is decided (redo / reuse) by Quality and every "Redo" item this gate reads is redone.
+    case 'evidenceRedone': {
+      const state = evidenceRedoGateState(project, gateId);
+      return { evaluable: true, satisfied: state.decided && state.open.length === 0 };
+    }
     // Round 5 question 34: the evidence standard. The failures are listed by the same functions the server and the screen use.
     case 'needsGraded':
       return { evaluable: true, satisfied: needGradeGaps(project).length === 0 };
@@ -2151,6 +2157,8 @@ function resolveCheckLink(gateId: string, check: ReadinessCheck): GateBlockerLin
     case 'registerRowsComplete':
     case 'registerApplicable':
       return { href: `/registers/reg/${check.register}` };
+    case 'evidenceRedone':
+      return { href: '/change-control' };
     case 'vulnerableGroupsCovered':
       return { href: '/registers/reg/vulnerableUserAssessment' };
     case 'generalCautionScreened':
@@ -2336,6 +2344,8 @@ function describeReadinessCheck(check: ReadinessCheck): string | undefined {
       return check.stage === 'coverage'
         ? 'Link every scientific need and claim to a complete, dated search record (every standard source Searched, or Not applicable with a reason)'
         : 'Update or re-confirm the search record of each claim whose revision has moved on';
+    case 'evidenceRedone':
+      return 'Open the change that created this formula version and record which evidence no longer holds (Quality / change-control), then redo what it marked "Redo"';
     case 'registerApplicable':
       return `Add entries to "${registerTitle(check.register)}", or record a reviewed decision on that page: the approved record being reused, or why it does not apply`;
     case 'registerColumnFilled': {

@@ -91,6 +91,7 @@ import {
 import { SAFETY_FINDINGS_REGISTER, droppedSupersessionRecords } from '@mbc360/shared/utils/safetyFindings';
 import { bulletList, listMessage, reasonsMessage } from '@mbc360/shared/utils/messageList';
 import { SCALE_UP_WAIVER_ROLES, isNewFormula, scaleUpAssessmentProblems } from '@mbc360/shared/utils/scaleUpAssessments';
+import { EVIDENCE_REDO_FUNCTION_KEYS, evidenceRedoDecisionOpen, evidenceRedoMissingForApproval, evidenceRedoProblems, evidenceRedoType } from '@mbc360/shared/utils/evidenceRedo';
 import {
   AFFECTED_MARKET_LANE_GATES,
   MARKET_ADDITION_FUNCTION_KEYS,
@@ -285,7 +286,7 @@ import {
   RISK_LEVELS,
   NEXT_ACTION_TERMINAL_STATUSES,
 } from '@mbc360/shared/types';
-import type { PifRevisionStatus, PreWorkEntry, GateSignedContent, GateSignOffRole, PhaseSignedContent, GateSigningPreview, NextActionStatus, PhaseSignPreview, RegisterClosePreview, RegisterRowSignPreview } from '@mbc360/shared/types';
+import type { EvidenceRedoItem, PifRevisionStatus, PreWorkEntry, GateSignedContent, GateSignOffRole, PhaseSignedContent, GateSigningPreview, NextActionStatus, PhaseSignPreview, RegisterClosePreview, RegisterRowSignPreview } from '@mbc360/shared/types';
 import type {
   AngleRow,
   ChangeControlAssessment,
@@ -379,7 +380,7 @@ const GAP_ASSESSMENT_FIELDS = [
 ] as const satisfies readonly (keyof GateRecord)[];
 
 // Round 5 question 10: the triage fields are written by the triage act alone, so a save that omits or alters them is not an edit of them.
-const TRIAGE_SERVER_FIELDS: string[] = ['impactTriage', 'triageReason', 'triageBy', 'triageDate', 'confirmedGates', 'confirmedMarkets', 'areaAssessments', 'aliasIds', 'retrospectiveReview'];
+const TRIAGE_SERVER_FIELDS: string[] = ['impactTriage', 'triageReason', 'triageBy', 'triageDate', 'confirmedGates', 'confirmedMarkets', 'areaAssessments', 'evidenceRedo', 'aliasIds', 'retrospectiveReview'];
 
 // A value the engine compares exactly must be one of its list's values (SME rule
 // audit B13, 2026-10-04). A dropdown is only a dropdown in the browser: a direct
@@ -7419,6 +7420,11 @@ export class ProjectsService {
             `${c.changeId}: its impact has not been assessed yet, so it cannot be "${c.status}" — Quality's change-control reviewer records the impact triage first`,
           );
         }
+        // 2026-12-07: a formulation change is also not approved before the evidence decision is on record (utils/evidenceRedo.ts). [ASSUMPTION: R6-Q58]
+        if (CHANGE_STATUSES_NEEDING_TRIAGE.includes(c.status) && !CHANGE_STATUSES_NEEDING_TRIAGE.includes(old?.status ?? '') ) {
+          const missing = evidenceRedoMissingForApproval(old);
+          if (missing) throw new BadRequestException(`${missing} (before it can be "${c.status}")`);
+        }
       }
 
       // Round 5 question 32: a retrospective change (it happened before it was recorded) keeps its real implementation date and approval gap exactly as
@@ -7505,6 +7511,8 @@ export class ProjectsService {
             confirmedGates: before.get(c.changeId)?.confirmedGates ?? [],
             confirmedMarkets: before.get(c.changeId)?.confirmedMarkets ?? [],
             areaAssessments: (before.get(c.changeId)?.areaAssessments ?? []) as unknown as Prisma.InputJsonValue,
+            // 2026-12-07: the evidence-redo decision is written by recordEvidenceRedo alone; a save keeps what is stored.
+            evidenceRedo: (before.get(c.changeId)?.evidenceRedo ?? Prisma.DbNull) as unknown as Prisma.InputJsonValue,
             aliasIds: before.get(c.changeId)?.aliasIds ?? [],
             // The base data every change-control view reads (Round 5 question 11).
             requestedBy: c.requestedBy || null,
@@ -7667,6 +7675,78 @@ export class ProjectsService {
         outcome: body.outcome,
         earlier: current.find((a) => a.area === body.area) ?? null,
       } as unknown as Prisma.InputJsonValue;
+    });
+  }
+
+  // 2026-12-07: the decision of which evidence no longer holds for the formula version a Major change creates. Quality / change-control records it,
+  // as themselves, against the master change — before or after the version exists, until the change is closed. Every kind of evidence is decided
+  // (Redo / Reuse); keeping a suggested one as Reuse needs a reason. A revision keeps what was already confirmed as redone for items still marked
+  // Redo, and the earlier decision stays in the audit event. [ASSUMPTION: R6-Q58]
+  async recordEvidenceRedo(
+    user: SessionUser,
+    id: string,
+    changeId: string,
+    body: { items: EvidenceRedoItem[] },
+    expectedVersion: number,
+  ): Promise<ProjectEnvelope> {
+    return this.mutate(user, id, expectedVersion, 'change.evidence_redo_decided', async (tx, _row, project) => {
+      const c = project.changes.find((x) => x.changeId === changeId);
+      if (!c) throw new BadRequestException(`${changeId} is not a change of this project`);
+      if (!evidenceRedoDecisionOpen(project, c)) throw new BadRequestException(`${changeId} is closed (${c.status}) and is not the change behind the current formula version — its evidence decision can no longer be changed`);
+      const submitted = (Array.isArray(body.items) ? body.items : []).map((i) => ({
+        key: String(i?.key ?? ''),
+        decision: i?.decision as EvidenceRedoItem['decision'],
+        reason: (typeof i?.reason === 'string' ? i.reason : '').trim(),
+      }));
+      const problems = evidenceRedoProblems(project, submitted);
+      if (problems.length > 0) throw new BadRequestException(listMessage('The decision still needs:', problems));
+      await this.assertHoldsFunction(tx, id, user, EVIDENCE_REDO_FUNCTION_KEYS, `decide which evidence of ${changeId} must be redone`);
+      const earlier = c.evidenceRedo;
+      const items: EvidenceRedoItem[] = submitted.map((i) => {
+        const kept = earlier?.items.find((e) => e.key === i.key);
+        return {
+          key: i.key,
+          decision: i.decision,
+          ...(i.decision === 'Reuse' && i.reason ? { reason: i.reason } : {}),
+          // Who confirmed a register without a version column was redone survives only while the item is still Redo.
+          ...(i.decision === 'Redo' && kept?.decision === 'Redo' && kept.redoneBy ? { redoneBy: kept.redoneBy, redoneAt: kept.redoneAt } : {}),
+        };
+      });
+      const record = { items, decidedBy: user.displayName, decidedAt: new Date().toISOString() };
+      await tx.changeRecord.update({ where: { changeId }, data: { evidenceRedo: record as unknown as Prisma.InputJsonValue } });
+      return {
+        changeId,
+        redo: items.filter((i) => i.decision === 'Redo').map((i) => i.key),
+        reused: items.filter((i) => i.decision === 'Reuse').map((i) => ({ key: i.key, reason: i.reason ?? null })),
+        earlier: earlier ?? null,
+      } as unknown as Prisma.InputJsonValue;
+    });
+  }
+
+  // 2026-12-07: a register with no formula-version column cannot show on its own that it was redone, so the holder of the function says so. Only for an
+  // item the decision marked Redo, and only while the change is open. [ASSUMPTION: R6-Q58]
+  async confirmEvidenceRedone(
+    user: SessionUser,
+    id: string,
+    changeId: string,
+    key: string,
+    expectedVersion: number,
+  ): Promise<ProjectEnvelope> {
+    return this.mutate(user, id, expectedVersion, 'change.evidence_redone', async (tx, _row, project) => {
+      const c = project.changes.find((x) => x.changeId === changeId);
+      if (!c) throw new BadRequestException(`${changeId} is not a change of this project`);
+      if (!evidenceRedoDecisionOpen(project, c)) throw new BadRequestException(`${changeId} is closed (${c.status}) and is not the change behind the current formula version`);
+      const type = evidenceRedoType(key);
+      const item = c.evidenceRedo?.items.find((i) => i.key === key);
+      if (!type || !item || item.decision !== 'Redo') throw new BadRequestException(`${key} is not marked Redo on ${changeId}`);
+      if (type.hasVersionColumn) {
+        throw new BadRequestException(`${type.title} records the formula version on each row — it counts as redone once a row is recorded for the new version`);
+      }
+      await this.assertHoldsFunction(tx, id, user, EVIDENCE_REDO_FUNCTION_KEYS, `confirm ${type.title} was redone`);
+      const items = (c.evidenceRedo?.items ?? []).map((i) => (i.key === key ? { ...i, redoneBy: user.displayName, redoneAt: new Date().toISOString() } : i));
+      const record = { ...c.evidenceRedo!, items };
+      await tx.changeRecord.update({ where: { changeId }, data: { evidenceRedo: record as unknown as Prisma.InputJsonValue } });
+      return { changeId, key } as unknown as Prisma.InputJsonValue;
     });
   }
 

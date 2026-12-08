@@ -1417,6 +1417,8 @@ model ChangeRecord {
   confirmedGates        String[]  @default([])
   confirmedMarkets      String[]  @default([])
   areaAssessments       Json      @default("[]")
+  // 2026-12-07: which evidence no longer holds for the formula version this change creates (utils/evidenceRedo.ts). Written by its own act only.
+  evidenceRedo          Json?
   restoreConfirmation   String?
   // Round 5 question 11: other numbers the same change is known by (FC- ids), so an old reference still resolves to this master record.
   aliasIds              String[]  @default([])

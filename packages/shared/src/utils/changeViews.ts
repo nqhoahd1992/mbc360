@@ -72,7 +72,7 @@ export function applyChangeView(view: ChangeViewConfig, rows: RegisterRow[], pro
     if (!master) return row;
     const out: RegisterRow = { ...row, [view.masterColumn]: master.changeId };
     for (const [column, field] of Object.entries(view.base)) {
-      const value = master[field];
+      const value = master[field] as string | number | boolean | string[] | undefined;
       out[column] = Array.isArray(value) ? value.join(', ') : (value ?? '');
     }
     out[CLOSED_COLUMN] = isChangeOpen(master.status) ? 'No' : 'Yes';

@@ -76,7 +76,7 @@ body.append(slide('req-overview','Sáu yêu cầu cần có và cách phần m�
  ['Chỉ đọc cột trái, nói: “Đây là những gì MBC đòi hỏi ở một dự án. Các slide sau cho thấy phần mềm biến từng đòi hỏi thành ràng buộc thế nào.”',
   'Sáu dòng: đi qua 12 gate theo thứ tự; mỗi gate có việc bắt buộc; việc phải có bằng chứng; đúng người quyết định; không sửa lặng lẽ sau khi duyệt; mỗi thị trường một đường.']))
 
-body.append('<h2>Phần 2. Nền tảng: yêu cầu của MBC và cách phần mềm giải quyết (slide {r:req-gate:req-lock})</h2>')
+body.append('<h2>Phần 2. Nền tảng: yêu cầu của MBC và cách phần mềm giải quyết (slide {r:req-gate:req-change})</h2>')
 body.append(slide('req-gate','Một gate là một điểm dừng, với năm quyết định','1 phút',
  ['Mỗi gate có hai thứ: <b>trạng thái</b> (Not Started, In Progress, Complete, Gap, Hold, N/A) và <b>quyết định</b> (Proceed, Proceed with Conditions, Hold, Backtrack, N/A).',
   'Gate chỉ <b>qua</b> khi trạng thái là Complete và quyết định là Proceed hoặc Proceed with Conditions. Các tổ hợp khác thì chưa qua.',
@@ -148,12 +148,22 @@ body.append(slide('req-lock','Đã duyệt thì không sửa lặng lẽ','1 ph�
  ex=['Backtrack từ Gate 8 về Gate 3 mở lại các gate từ 3 đến 8, và chữ ký của mọi giai đoạn bị chạm tới (giai đoạn 1, 2, 3) bị xóa khỏi trạng thái hiện hành, nhưng vẫn lưu trong lịch sử Backtrack. Không phải sửa thầm một ô.',
      'Thêm một thị trường sau khi Gate 1 đã qua: được phép, nhưng mở một bản đánh giá bắt buộc do Regulatory ghi, và thị trường đó chưa duyệt launch được cho tới khi đánh giá xong. Bỏ thị trường đã có thì không được, phải đánh dấu Withdrawn.']))
 
+body.append(slide('req-change','Đổi công thức lớn: bằng chứng cũ không tự qua gate','1,5 phút',
+ ['Nối từ slide {n:req-lock}: dữ liệu đã duyệt thì khóa; đây là chuyện xảy ra khi công thức đã duyệt cần đổi thật.',
+  '<b>Change Control trước</b>: công thức đã duyệt chỉ đổi qua một change đã được đánh giá tác động và duyệt cho thực hiện, rồi mới tạo được phiên bản mới.',
+  '<b>Quality quyết định</b>: người giữ chức năng Quality / change-control chọn, cho từng loại bằng chứng (độ ổn định, hiệu quả chất bảo quản, an toàn, hồ sơ...), cái nào phải làm lại cho phiên bản mới, cái nào dùng lại được. Loại đã có dòng ghi phiên bản cũ được xếp sẵn vào “làm lại”; muốn dùng lại phải viết lý do. Change công thức chưa có quyết định này thì chưa duyệt cho thực hiện được.',
+  '<b>Gate đọc quyết định</b>: Gate 5, 7, 8, 9, 10, 11 không qua được cho đến khi mọi mục “làm lại” có bằng chứng ghi cho phiên bản mới.',
+  'Chỉ áp dụng cho thay đổi lớn (Major). Thay đổi nhỏ (Minor) không mở lại gate nên không đụng đến bằng chứng.',
+  'Nói thẳng nếu bị hỏi: danh sách loại bằng chứng, dấu hiệu “xếp sẵn làm lại” và người quyết định là cách đọc của đội phát triển, đã ghi thành câu hỏi để đội chuyên gia xác nhận ở vòng tới (chưa gửi).'],
+ ex=['Đổi chất bảo quản của một serum, F1.0 thành F2.0. Trước đây F2.0 có thể qua Gate 9 chỉ bằng dữ liệu độ ổn định của F1.0 cộng ba chữ ký mới. Nay Quality ghi “làm lại” cho độ ổn định và hiệu quả chất bảo quản, nên Gate 9 chặn cho đến khi có dòng dữ liệu ghi F2.0.',
+     'Cùng thay đổi đó, bao bì và lượng đóng không đổi: Quality chọn “dùng lại” và ghi “bao bì và lượng đóng không đổi, chỉ đổi hệ chất bảo quản”. Lý do được lưu cùng change.']))
+
 body.append('<h2>Phụ lục A. Câu hỏi có thể được đặt, và trả lời</h2>')
 body.append('''<table><tr><th style="width:34%">Câu hỏi</th><th>Trả lời trung thực</th></tr>
 <tr><td>Nếu người ký không đồng ý với kết quả thì sao?</td><td>Họ chọn Hold (dừng) và ghi lý do bắt buộc. Gate ghi đúng quyết định đó và không qua. Khi xử lý xong, họ rút chữ ký (có lý do) rồi ký lại.</td></tr>
 <tr><td>Ai cũng ký thay nhau được không?</td><td>Không. Mỗi chữ ký cần mã xác thực từ ứng dụng authenticator của chính người đó, và chỉ người được chỉ định mới ký. Ở gate thường người chuẩn bị phải khác hai người còn lại; ở gate quan trọng cần ba người khác nhau và một người đại diện chức năng độc lập.</td></tr>
 <tr><td>Lead hoặc admin có ký thay được không?</td><td>Lead và admin chỉ định người ký, nhưng không ký thay. Với mục cần xác nhận của một chức năng mà chức năng đó chưa có người, hệ thống hiện “Unassigned” và chặn, Lead hay admin không thay thế được.</td></tr>
-<tr><td>Sửa dữ liệu sau khi duyệt thì thế nào?</td><td>Dữ liệu gắn với gate đã qua chỉ còn đọc. Muốn sửa phải Backtrack kèm lý do; bản ghi cũ và chữ ký cũ được giữ. Thay đổi lớn (ví dụ công thức đã duyệt) đi qua Change Control.</td></tr>
+<tr><td>Sửa dữ liệu sau khi duyệt thì thế nào?</td><td>Dữ liệu gắn với gate đã qua chỉ còn đọc. Muốn sửa phải Backtrack kèm lý do; bản ghi cũ và chữ ký cũ được giữ. Thay đổi lớn (ví dụ công thức đã duyệt) đi qua Change Control, và bằng chứng của phiên bản cũ phải được Quality quyết định làm lại hay dùng lại (slide {n:req-change}).</td></tr>
 <tr><td>Một thị trường thêm sau Gate 1 thì sao?</td><td>Được thêm, nhưng mở một bản đánh giá bắt buộc do Regulatory ghi. Thị trường đó chưa duyệt launch được cho tới khi đánh giá xong. Bỏ thị trường đã có thì không được: đánh dấu Withdrawn.</td></tr>
 <tr><td>Hệ thống có thay thế quyết định của chuyên gia không?</td><td>Không. Hệ thống chỉ đảm bảo quy trình được theo, bằng chứng có đủ và đúng người ký. Quy tắc nghiệp vụ do đội chuyên gia chốt qua các vòng câu hỏi; chưa chốt thì ghi rõ là suy luận và đưa vào câu hỏi vòng sau.</td></tr>
 <tr><td>Mất mạng hoặc Cosmetri ngừng thì sao?</td><td>Ứng dụng đọc dữ liệu Cosmetri mỗi lần và không lưu bản tạm, nên khi Cosmetri không phản hồi thì nhập BOM từ Cosmetri không chạy. Phần còn lại của ứng dụng vẫn dùng được. Dữ liệu công thức đã nhập vào dự án là bản sao tại thời điểm nhập.</td></tr>

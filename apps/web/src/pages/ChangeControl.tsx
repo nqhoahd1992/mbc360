@@ -4,6 +4,7 @@ import UserSelect from '../components/UserSelect';
 import ChangeDispositionBlock from '../components/ChangeDispositionBlock';
 import ChangeTriageBlock, { triageSummary } from '../components/ChangeTriageBlock';
 import ChangeAreaAssessmentsBlock from '../components/ChangeAreaAssessmentsBlock';
+import ChangeEvidenceRedoBlock from '../components/ChangeEvidenceRedoBlock';
 import Notice from '../components/Notice';
 import { isChangeDispositionRecorded, missingDispositionFields } from '@mbc360/shared/utils/changeImpact';
 import { AutoComplete, Button, DatePicker, Form, Input, Modal, Select, Switch, message, Tooltip } from 'antd';
@@ -458,6 +459,7 @@ export default function ChangeControl() {
                         <>
                           <ChangeTriageBlock change={c} />
                           <ChangeAreaAssessmentsBlock change={c} />
+                          <ChangeEvidenceRedoBlock change={c} />
                         </>
                       ),
                     },

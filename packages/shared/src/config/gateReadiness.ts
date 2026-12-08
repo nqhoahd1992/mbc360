@@ -36,6 +36,7 @@ import { UNEVALUATED_C1_CONDITIONS } from './claimReview';
 import { NO_VULNERABLE_GROUP } from './vulnerableGroups';
 import { GATE4_DISPOSITION_PROHIBITED, REGISTER_CONFIGS } from './registers';
 import { applicabilityItemRegisters } from './registerApplicability';
+import { evidenceRedoCatalog } from '../utils/evidenceRedo';
 
 export type ReadinessTrigger =
   | 'skincareForTwo'
@@ -417,6 +418,9 @@ export type ReadinessCheck =
   // Round 5 question 30: every market with pack requirements on its Regulatory profile has them identified and assigned in the project's checklist (Gate 6).
   // Round 5 question 31: the register has entries, or a reviewed applicability decision (reuse of an approved record / not applicable) stands in for them.
   | { kind: 'registerApplicable'; register: string }
+  // 2026-12-07: a Major formula version created from a master change — Quality / change-control has decided which evidence no longer holds, and every
+  // "Redo" kind of evidence this gate reads has been redone for the new version. Satisfied when no such version applies. [ASSUMPTION: R6-Q58]
+  | { kind: 'evidenceRedone' }
   // Round 5 question 34: every scientific need is graded (A to E) or marked as not an efficacy / scientific assertion.
   | { kind: 'needsGraded' }
   // ...every claim in scope has its preliminary grade (Gate 3).
@@ -3557,6 +3561,21 @@ for (const { register, gate } of applicabilityItemRegisters()) {
     source: 'dev-decision',
     assumption: 'R6-Q39',
     check: { kind: 'registerApplicable', register },
+  });
+}
+// 2026-12-07: one Mandatory item at every gate that reads evidence a Major formula version can invalidate, so a new Major version cannot pass on the earlier
+// version's stability, preservative-efficacy or safety data. Generated from the registers those gates read (utils/evidenceRedo.ts). It is satisfied for a
+// project with no Major version made from a master change. [ASSUMPTION: R6-Q58]
+for (const gate of new Set(evidenceRedoCatalog().flatMap((t) => t.gates))) {
+  GATE_READINESS[gate].push({
+    id: `${gate.toLowerCase()}-redo-evidence`,
+    label: 'Evidence that no longer holds for this formula version is redone',
+    tier: 'Mandatory',
+    source: 'dev-decision',
+    assumption: 'R6-Q58',
+    nonVacuousBecause:
+      'A project with no Major formula version made from a master change has no earlier version whose evidence could be stale, so the item is correctly satisfied; for one that has, it blocks until Quality / change-control records the decision and every "Redo" item this gate reads is redone.',
+    check: { kind: 'evidenceRedone' },
   });
 }
 // Round 5 question 34: the evidence standard of Sheet 6 — a need or claim does not progress to formula or label without (a) an evidence grade, (b) a passed

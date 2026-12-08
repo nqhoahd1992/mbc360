@@ -464,6 +464,7 @@ export function toChangeRecords(p: ProjectWithAll) {
     confirmedGates: c.confirmedGates,
     confirmedMarkets: c.confirmedMarkets,
     areaAssessments: (Array.isArray(c.areaAssessments) ? c.areaAssessments : []) as unknown as NonNullable<import('@mbc360/shared/types').ChangeRecord['areaAssessments']>,
+    evidenceRedo: (c.evidenceRedo && typeof c.evidenceRedo === 'object' && !Array.isArray(c.evidenceRedo) ? c.evidenceRedo : undefined) as unknown as import('@mbc360/shared/types').ChangeRecord['evidenceRedo'],
     restoreConfirmation: opt(c.restoreConfirmation),
     aliasIds: c.aliasIds,
     requestedBy: opt(c.requestedBy),
