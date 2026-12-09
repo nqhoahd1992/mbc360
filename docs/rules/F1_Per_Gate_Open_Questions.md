@@ -3210,3 +3210,13 @@ Bản gửi đi: [`../rounds/DRAFT-our-questions-round6.md`](../rounds/DRAFT-our
 **Câu hỏi:** (a) loại nào trong danh sách là sai (không mô tả công thức); (b) loại nào còn thiếu; (c) loại nào luôn phải làm lại với mọi Major, hoặc không bao giờ.
 
 **Nếu trả lời khác:** `evidenceRedoCatalog`, `EVIDENCE_REDO_RECORDS`, `EVIDENCE_REDO_SEEDED_REGISTERS`, `VERSION_MATCHED_REGISTERS` (`utils/evidenceRedo.ts`) [ASSUMPTION: R6-Q58].
+
+#### R6-Q59 · Next Action đã mang qua gate: đến gate nào thì mọi việc phải được đóng hết? 🟡
+
+**Lộ ra 09/12/2026, khi chủ dự án xem slide "Đi tiếp có điều kiện" và hỏi: sang gate sau thì có phải hoàn thành next action outstanding không.** Câu trả lời của SME về B2 (`Business_Rules_Confirmation`): việc còn mở chỉ được tồn tại khi gate qua bằng Proceed with Conditions, còn lại mọi việc phải xong trước khi đóng. Không có câu nào nói **đến lúc nào** việc đã mang qua gate phải đóng. Hiện trạng trong code: `open-next-actions` / `critical-next-actions` của gate N chỉ đếm Next Action có `gateId` đúng gate N (`openNextActions`), và phase completion xét từng gate (`actionsClosed`: một gate qua bằng Proceed with Conditions thì cho phép còn việc thường mở). Kiểu check `nextActionsClosed` có trong `ReadinessCheck` nhưng không mục nào dùng, và nó gọi `openNextActions(project, '')` nên không khớp việc nào. Việc quá hạn chỉ bị đánh dấu (`isOverdue`); trường hợp duy nhất một việc đã mang qua chặn gate sau là điều kiện pháp lý "Before launch" của một thị trường (`sg11-reg-conditions`, Round 5 câu 20).
+
+**Cách đọc của ta:** chưa quyết gì. Chủ dự án nhận xét đúng rằng đến một gate nào đó mọi việc đang tồn đọng phải xong, nếu không việc sẽ bị quên ngay; gate nào là quyết định nghiệp vụ nên hỏi SME, không tự chọn.
+
+**Câu hỏi:** (a) mọi Next Action mang từ các gate trước có phải đóng trước một gate nhất định không, và gate nào (gate liền sau, Gate 10, Gate 11, Gate 12 / đóng dự án, khác); (b) nếu không có một gate duy nhất, có nên chặn gate kế tiếp ngay khi một việc quá hạn riêng không; (c) có loại việc nào được còn mở sau gate đó (ví dụ việc chạy sau ra mắt) không.
+
+**Nếu trả lời khác:** `gateReadinessChecklist` (mục `open-next-actions` / `critical-next-actions`) và `phaseCompletionChecklist` (`actionsClosed`) trong `utils/gateProgress.ts`; kiểu check `nextActionsClosed` (`config/gateReadiness.ts`) nếu chọn một gate cố định [ASSUMPTION: R6-Q59].

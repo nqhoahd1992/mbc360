@@ -2,12 +2,12 @@
 
 **For:** the subject-matter team (NPD / Quality / Regulatory / Safety)
 
-This round has fifty-eight questions. They follow from your answers in Round 5, and from details we found while building them. In short:
+This round has fifty-nine questions. They follow from your answers in Round 5, and from details we found while building them. In short:
 
 - **Questions 1 to 17** are the details your Round 5 answers 1 to 11 and 37 leave open: how to read the reviewer names (1); a page listing every role and what it decides (2); who may be named to hold a function (3); what voids an acknowledgement (4); how foreseeable contact and the unstructured surveillance conditions are recorded (5); how a change to a company list reaches the projects relying on it (6); how the fields of a post-market finding are filled (7); which readiness items belong to one market (8); how a superseded safety finding is confirmed (9); what counts as a change of basis on the watch-lists (10); a version's supersession market by market (11); "critical" and Change Control for a Claims Library change (12); the scale-up assessment area by area (13); who may accept a watch-list finding (14); a gap carried by a tracked Next Action (15); a Change Control that names a passed gate (16); and one master change record (17).
 - **Questions 18 to 24** are details of other Round 5 answers: a market added after Gate 1 (18); closing a register (19); "not applicable" on a requirement row (20); deferring a Should or Could requirement (21); the general restricted-and-caution assessment (22); and two places where a field is now filled from company reference data (23 and 24).
 - **Questions 25 to 45** ask "have we read your answer correctly?": publication channels and the claim-use decision (25); the claim review at Gate 3 (26); Gates 10 to 12 per market and withdrawn markets (27); the regulatory dossier by component (28); costing at Gate 5 (29); performance feedback and early post-launch review (30); one person holding two roles (31); an open Critical action (32); updating the PIF of a market on sale (33); deviation records (34); pre-work (35); the evidence basis across the gates and release authorisation (36); approved artwork and release history (37); market pack requirements (38); register applicability (39); the approved change before the new formula version (40); watch-list screening at Gate 4 (41); the evidence standard (42); accepted conditions and problems found after a gate passed (43); which function each Owner word stands for (44); several changes behind one label (45).
-- **Questions 46 to 58** are later findings: Batch Formula Trace (46); proprietary-ingredient names and the label checklist (47); the evidence disposition of a raw material (48); several panel samples (49); pre-work on a register used at several gates (50); who records the claim review (51); classifying a raw material for the first time (52); artwork for each market (53); where the authority's notification is recorded (54); a publication channel first needed after Gate 10 (55); who completes the Regulatory checks on the artwork checklist (56); how a review that found nothing is recorded (57); and which records describe the formula when a Major version is made (58).
+- **Questions 46 to 59** are later findings: Batch Formula Trace (46); proprietary-ingredient names and the label checklist (47); the evidence disposition of a raw material (48); several panel samples (49); pre-work on a register used at several gates (50); who records the claim review (51); classifying a raw material for the first time (52); artwork for each market (53); where the authority's notification is recorded (54); a publication channel first needed after Gate 10 (55); who completes the Regulatory checks on the artwork checklist (56); how a review that found nothing is recorded (57); which records describe the formula when a Major version is made (58); and by which gate every Next Action carried past a gate must be closed (59).
 
 Where we say "the software development team" we mean the team building this application — not the owner of any product development project.
 
@@ -1252,3 +1252,24 @@ Left out on purpose: the two ingredient watch-lists (they reopen on their own wh
 **(b)** Is any kind missing, because a new Major version would make it untrue?
 
 **(c)** Should any kind always be redone for every Major version, or never?
+
+---
+
+## Question 59 — Next Actions carried past a gate: by which gate must every one of them be closed?
+
+*Where in the application:* The **Next Actions** list on a gate's tab of a **Phase** page, and the gate decision **Proceed with Conditions**.
+
+Your answer on Next Actions (item B2) says that open actions may exist only when the gate is passed with **Proceed with Conditions**, and that otherwise all actions should normally be completed before the gate closes. It does not say **by when** an action that was carried past a gate has to be closed.
+
+Today each gate counts only its own Next Actions. So an action carried from Gate 5 does not stop Gate 6, Gate 7 or any later gate, however long it stays open. Only two things happen: an action past its due date is marked as overdue, and one specific case holds a later gate (a regulatory condition marked "before launch" must be closed before Gate 11 lets a market launch). We do not want an action to be forgotten simply because the project has moved on, but choosing the gate is a business decision, so we ask you.
+
+**(a)** Must every Next Action carried from earlier gates be closed before a particular gate can pass? If yes, which one:
+  (i) the gate right after the one that carried it;
+  (ii) Gate 10, before the regulatory dossier is closed;
+  (iii) Gate 11, before any market is released;
+  (iv) Gate 12, or when the project is closed;
+  (v) another gate — please say which.
+
+**(b)** If there is no single gate, should an action instead block the next gate as soon as it is past its own due date?
+
+**(c)** May any kind of action stay open beyond that gate, for example one that is meant to run after launch? If so, which kinds?

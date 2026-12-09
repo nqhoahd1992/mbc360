@@ -3009,6 +3009,8 @@ export function gateReadinessChecklist(
 
   const record = project.gates.find((g) => g.gateId === gateId);
   const decision = decisionOverride !== undefined ? decisionOverride : record?.decision;
+  // [ASSUMPTION: R6-Q59] Only this gate's own actions count: an action carried past an earlier gate never blocks a later one, and no gate
+  // requires every carried action to be closed. Which gate should is the SME's decision (the SME's B2 answer names none).
   const otherOpen = openNextActions(actionsView, gateId).filter((a) => a.priority !== 'Critical');
   items.push({
     id: 'open-next-actions',

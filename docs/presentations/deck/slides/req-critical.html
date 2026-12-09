@@ -2,17 +2,17 @@
 <p class="eyebrow">Nền tảng · Conditional quan trọng</p>
 <h2 class="h2">Conditional quan trọng: "không áp dụng" phải được xác nhận</h2>
 <div class="chain" style="margin-top:8px">
-<div class="chain-i"><p class="chain-n">1</p><h3 class="card-t">Phải đánh giá</h3><p class="card-b">Chưa đánh giá thì gate bị chặn. Không có mặc định "qua".</p></div>
+<div class="chain-i"><p class="chain-n">1</p><h3 class="card-t">Có kết luận Không áp dụng</h3><p class="card-b">Từ Assessment, dữ liệu hoặc N/A do người dùng chọn kèm lý do (slide trước).</p></div>
 <p class="chain-x">→</p>
-<div class="chain-i"><p class="chain-n">2</p><h3 class="card-t">Có lý do không áp dụng</h3><p class="card-b">Hệ thống tự ghi từ dữ liệu dự án, hoặc người dùng chọn N/A kèm lý do ở bảng yêu cầu.</p></div>
+<div class="chain-i"><p class="chain-n">2</p><h3 class="card-t">Mục thuộc nhóm quan trọng</h3><p class="card-b">Theo bảng của đội chuyên gia: an toàn, pháp lý, claim, phát hành. Mục khác không cần xác nhận.</p></div>
 <p class="chain-x">→</p>
-<div class="chain-i"><p class="chain-n">3</p><h3 class="card-t">Người đúng chức năng xác nhận</h3><p class="card-b">Safety, Regulatory, Quality... tùy mục. Chưa xác nhận thì vẫn chặn.</p></div>
+<div class="chain-i"><p class="chain-n">3</p><h3 class="card-t">Người giữ chức năng xác nhận</h3><p class="card-b">Safety, Regulatory, Quality... tùy mục. Chưa xác nhận thì gate vẫn bị chặn.</p></div>
 </div>
 <ul class="bul" style="margin-top:12px">
 <li>Proceed with Conditions không gỡ được chặn này.</li>
-<li>Chức năng chưa có ai đảm nhiệm hiển thị "Unassigned" và chặn; Lead hay quản trị viên không thay thế được.</li>
-<li>Nếu dữ liệu đổi làm lý do không còn đúng, xác nhận cũ mất hiệu lực.</li>
+<li>Chỉ người giữ chức năng (khai báo khi tạo dự án) xác nhận; Lead và quản trị viên không thay được.</li>
+<li>Người không đồng ý thì không xác nhận, gate vẫn bị chặn cho tới khi dữ liệu được sửa cho đúng.</li>
+<li>Dữ liệu đổi làm kết luận không còn đúng thì xác nhận cũ mất hiệu lực và phải xác nhận lại.</li>
 </ul>
-<p class="cap">Chỉ áp dụng cho mục Conditional mà đội chuyên gia xếp vào loại quan trọng.</p>
-<aside>Khoảng 1,5 phút. Đây là phần dễ bị hiểu sai nhất, và chỉ nói về các mục Conditional: với mục Conditional thuộc nhóm an toàn, pháp lý, claim, phát hành, hệ thống không để "không áp dụng" lặng lẽ qua. Ba lớp: một, chưa đánh giá thì chặn; hai, nếu không áp dụng thì lý do hoặc do hệ thống tự ghi từ dữ liệu, hoặc do người dùng chọn N/A kèm lý do ở bảng yêu cầu Phase 2 đến 4 (trẻ sơ sinh, thai kỳ, nghiên cứu trên người, độ ổn định, hồ sơ quy định, đóng Change Control); một số dòng không bao giờ được chọn N/A, như ba dòng về độ ổn định; ba, người giữ chức năng liên quan (do đội chuyên gia chỉ định theo từng mục) phải xác nhận lý do đó trước khi gate đóng. Không có nút từ chối: nếu họ không đồng ý, họ sửa dữ kiện đứng sau lý do. Chức năng không có người giữ thì chặn, không ai thay được kể cả Lead và admin. Danh sách mục quan trọng và chức năng xác nhận là bảng của chính đội chuyên gia. Đây không phải 7 gate quan trọng ở slide sau: đó là cơ chế riêng về người ký độc lập.</aside>
+<aside>Khoảng 1,5 phút. Slide trước nói Assessment và Acknowledgement là gì; slide này nói khi nào Acknowledgement là bắt buộc và hậu quả của nó. Đây là phần dễ bị hiểu sai nhất, và chỉ nói về các mục Conditional thuộc nhóm an toàn, pháp lý, claim, phát hành mà đội chuyên gia xếp vào loại quan trọng. Ba điều kiện cùng đúng: một, có kết luận Không áp dụng (từ câu trả lời Assessment, từ dữ liệu, hoặc do người dùng chọn N/A kèm lý do ở bảng yêu cầu Phase 2 đến 4: trẻ sơ sinh, thai kỳ, nghiên cứu trên người, độ ổn định, hồ sơ quy định, đóng Change Control; một số dòng như ba dòng về độ ổn định không bao giờ được chọn N/A); hai, mục thuộc nhóm quan trọng, theo bảng của chính đội chuyên gia; ba, người giữ chức năng độc lập (do đội chuyên gia chỉ định theo từng mục) xác nhận trước khi gate đóng. Người giữ chức năng đã được khai báo khi tạo dự án (bắt buộc cho mọi chức năng) và chỉ người đó xác nhận được, Lead và admin không xác nhận thay. Không có nút từ chối: người không đồng ý thì không xác nhận, gate vẫn chặn cho tới khi ai đó sửa dữ kiện đứng sau lý do (ví dụ tick nhóm mẹ bầu). Xác nhận chỉ có giá trị khi lý do còn khớp với dữ liệu hiện tại; dữ liệu đổi thì xác nhận cũ mất hiệu lực. Dự án tạo trước khi bắt buộc khai báo có thể còn chức năng “Unassigned”; khi đó mục bị chặn. Đây không phải 7 gate quan trọng ở slide sau: đó là cơ chế riêng về người ký độc lập.</aside>
 </section>
