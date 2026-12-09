@@ -65,28 +65,31 @@ body.append(slide('problem','Vấn đề','1 phút',
   'Nhấn mạnh: đây là <b>khoảng trống của quy trình</b>, không phải kể một sự cố cụ thể.'],
  ex=['<i>(minh họa)</i> Hôm nay muốn biết một sản phẩm đang kẹt ở đâu, người quản lý phải mở sheet tiến độ, sheet claim, sheet nguyên liệu, rồi hỏi ba người xem việc nào đã xong. Mỗi người có một phiên bản file.',
      'Trong Excel, một ô đã được duyệt vẫn sửa được mà không để lại dấu vết. Trong MBc360, việc sửa dữ liệu đã duyệt phải mở lại gate kèm lý do (slide {n:req-lock}).']))
-body.append(slide('xl-book','File Excel hiện tại gồm những gì','1,5 phút',
- ['“Đây là file Excel mà mọi người đang quen.” Bốn nhóm, tổng cộng 64 sheet: 4 Phase page (mỗi giai đoạn một sheet); 45 sổ bằng chứng (mỗi sổ một chủ đề); 9 sheet NPD front-end (bốn bước nghiên cứu trước khi khóa công thức); 6 sheet hệ thống và tham chiếu (giới thiệu, hướng dẫn, yêu cầu, chỉ mục mẫu, bản đồ gate, góp ý).',
-  'Mọi sheet có chung một khuôn đầu trang: dòng REVIEW OWNER (người phụ trách và người đồng ký), tên sheet, một câu nói sheet dùng để làm gì.',
-  'Trong Excel, người phụ trách chỉ được ghi vào tên sheet và dòng đầu. Không có chỗ nào để bắt buộc ai phải làm gì.'],
- ex=['Muốn làm trọn một dự án, một người phải đi qua cả bốn Phase page và nhiều chục sổ, rồi tự nhớ sổ nào thuộc gate nào. Hai slide sau mở lần lượt Phase page và sổ.']))
-body.append(slide('xl-phase','Phase page: một bố cục chung cho bốn giai đoạn','2 phút',
- ['Bên trái là bảy khối có mặt ở cả bốn Phase page, theo đúng thứ tự trên sheet: đầu trang; Project Identification; Phase Gate Flow; các bảng chọn; Key Gate Checks; 8 Angles Coverage; Sign-off.',
-  'Bên phải là phần riêng của từng giai đoạn, tức các bảng chọn: Phase 1 có 6 bảng, Phase 2 có 6, Phase 3 có 8 (kể cả bốn ngăn an toàn thai kỳ, cho con bú, em bé và bơi), Phase 4 có 5. Số bảng đếm trên chính sheet Excel.',
-  'Mỗi bảng chọn là một câu hỏi, mỗi dòng là một đáp án có thể chọn, và mỗi dòng có cùng các cột: gate, đáp án, chọn hay không, người phụ trách, trạng thái Y/N/NA, đường dẫn bằng chứng, ghi chú.',
+body.append(slide('xl-book','File Excel hiện tại có 64 sheet, chia thành bốn nhóm','1,5 phút',
+ ['Cho giám đốc thấy “đây là file Excel bạn đang quen”. Bốn nhóm: <b>4 Phase page</b> (mỗi giai đoạn một sheet); <b>45 sổ bằng chứng</b>, mỗi sổ một chủ đề; <b>9 sheet NPD front-end</b>, là bốn bước nghiên cứu trước khi khóa công thức; <b>6 sheet hệ thống</b> (giới thiệu, hướng dẫn, danh sách yêu cầu, chỉ mục mẫu, bản đồ gate, góp ý). Cộng lại 64.',
+  'Nhấn mạnh hai điều: mọi sheet có chung một khuôn đầu trang (dòng REVIEW OWNER, tên sheet, một câu nói sheet dùng để làm gì); và trong Excel người phụ trách chỉ được ghi vào tên sheet và dòng đầu, không có chỗ nào để bắt buộc ai phải làm gì.',
+  'Hai slide tiếp theo mở từng loại: Phase page và sổ bằng chứng.'],
+ ex=['Tên 45 sổ còn mang tên người phụ trách ở phía trước. Khi chuyển sang MBc360, tên người không còn nằm trong tên sổ mà được chọn cho từng dự án (slide {n:xl-map}).']))
+body.append(slide('xl-phase','Bốn Phase page dùng chung một bố cục','2 phút',
+ ['Bên trái là bảy khối có mặt ở cả bốn Phase page, theo đúng thứ tự trên sheet: đầu trang (người phụ trách và bốn đường dẫn tắt), Project Identification, Phase Gate Flow, bảng chọn, Key Gate Checks, 8 Angles Coverage, Sign-off.',
+  'Bên phải là phần riêng của từng giai đoạn: các bảng chọn. Mỗi bảng chọn là một câu hỏi (ví dụ “Target users”), mỗi dòng là một đáp án có thể chọn, và mỗi dòng có cùng các cột: gate, đáp án, chọn hay không, người phụ trách, trạng thái, đường dẫn bằng chứng, ghi chú.',
+  'Số bảng đếm trên chính sheet Excel: Phase 1 có 6 bảng, Phase 2 có 6, Phase 3 có 8, Phase 4 có 5.',
   'Nói rõ: Excel ghi được tất cả những thứ này, nhưng không có gì bắt buộc phải điền, và ô chữ ký chỉ là chỗ gõ tên.'],
- ex=['Phase 1, bảng “Target users”: các dòng General adult, Pregnancy, Breastfeeding, Infant 0+… Người dùng đánh dấu dòng nào áp dụng cho sản phẩm. Trong MBc360, chọn Pregnancy hay Infant kích hoạt thêm các kiểm tra an toàn ở Gate 7.']))
-body.append(slide('xl-register','Sổ bằng chứng','2 phút',
- ['Bên trái là cách một sổ được dựng: dòng REVIEW OWNER, tên sổ và mục đích, rồi bảng dữ liệu (mỗi cột một thông tin, mỗi dòng một bản ghi) với các cột bằng chứng là đường dẫn tới tài liệu gốc.',
-  'Hai kiểu sổ: <b>sổ có sẵn danh sách</b> (công ty đã điền sẵn các dòng, người dùng ghi thêm trạng thái và bằng chứng) và <b>sổ ghi dần</b> (dòng trống, thêm một dòng mỗi khi có bản ghi mới).',
-  'Dải dưới cùng: 45 sổ theo nhóm trách nhiệm (nhóm theo tiền tố trong tên sheet): bằng chứng, an toàn và claim 13; pháp lý và hồ sơ PIF 9; marketing và truyền thông 6; công thức và sản xuất 5; bao bì và artwork 4; nguyên liệu và họ sản phẩm 3; GMP, vi sinh và ổn định 3; chi phí và hậu mãi 2. Tổng 45.',
-  'Chốt: dữ liệu rất giàu, nhưng mỗi sổ là một sheet riêng, không có gì nối sổ với gate đang chờ nó.'],
- ex=['Sổ Prohibited Ingredients có sẵn 12 nhóm thành phần (paraben, phthalate…). Sổ Supplier &amp; Raw Material thì mỗi nguyên liệu mới thêm một dòng, kèm nhà cung cấp, SDS, CoA. Hai sổ này cùng phục vụ Gate 4 nhưng trong Excel không sheet nào nói Gate 4 đang chờ gì.']))
-body.append(slide('xl-map','Từ Excel sang MBc360','1,5 phút',
+ ex=['Phase 3 có 8 bảng, trong đó có Skincare for Two và bốn ngăn an toàn: thai kỳ, cho con bú, em bé, bơi.',
+     'Phase 1 có 6 bảng chọn: vùng cơ thể, loại sản phẩm, người dùng, thị trường, claim, đường chứng minh ban đầu.']))
+body.append(slide('xl-register','Mỗi sổ ghi bằng chứng của một chủ đề','2 phút',
+ ['Bên trái là cách một sổ được dựng: dòng REVIEW OWNER, tên sổ và mục đích, bảng dữ liệu (mỗi cột một thông tin, mỗi dòng một bản ghi), rồi cột bằng chứng là đường dẫn tới tài liệu gốc (SDS, CoA, báo cáo thử nghiệm).',
+  'Bên phải là hai kiểu sổ: <b>sổ có sẵn danh sách</b> (công ty đã điền sẵn các dòng, người dùng chỉ ghi trạng thái và bằng chứng) và <b>sổ ghi dần</b> (dòng trống, thêm một dòng mỗi khi có một bản ghi mới).',
+  'Dải dưới cùng cho biết 45 sổ chia theo chủ đề: bằng chứng, an toàn và claim 13; pháp lý và hồ sơ PIF 9; marketing và truyền thông 6; công thức và sản xuất 5; bao bì và artwork 4; nguyên liệu và họ sản phẩm 3; GMP, vi sinh và ổn định 3; chi phí và hậu mãi 2. Tổng bằng 45.',
+  'Chốt: dữ liệu rất giàu, nhưng mỗi sổ là một file con riêng, không có gì nối sổ với gate nào đang chờ nó.'],
+ ex=['Sổ có sẵn danh sách: Prohibited Ingredients, 12 nhóm thành phần như paraben, phthalate; người dùng ghi tình trạng của sản phẩm với từng nhóm.',
+     'Sổ ghi dần: Supplier &amp; Raw Material, mỗi nguyên liệu một dòng với nhà cung cấp, SDS, CoA.']))
+body.append(slide('xl-map','Mỗi thành phần của Excel có chỗ tương ứng trong MBc360','1,5 phút',
  ['Cầu nối sang phần giải pháp: không bỏ gì của file Excel, mỗi thành phần có một chỗ tương ứng.',
-  'Phase page thành trang Phase 1 đến 4; Phase Gate Flow thành bảng quyết định 12 gate; bảng chọn và Key Gate Checks giữ nguyên cột nhưng việc bắt buộc chưa xong sẽ chặn gate; sổ giữ chủ đề nhưng gắn với gate cần nó; ô gõ tên ở Sign-off thành ba chữ ký xác thực; tên người trong tên sheet thành người phụ trách được chọn cho từng dự án.',
-  'Lý do cuối cùng: mỗi dự án có một nhóm người khác nhau, nên tên người không thể nằm cố định trong tên sheet.'],
- ex=['Gate 4 trong Excel chỉ là một dòng ở Phase 2. Trong MBc360, Gate 4 liệt kê những việc còn thiếu và bấm vào mỗi việc là tới đúng sổ cần điền (slide {n:req-blockers}).']))
+  'Phase page thành trang Phase 1 đến 4, dữ liệu lưu riêng cho từng dự án. Phase Gate Flow thành bảng quyết định 12 gate, gate mở theo thứ tự.',
+  'Bảng chọn và Key Gate Checks giữ nguyên cột, nhưng mục bắt buộc chưa xong chặn gate. Sổ bằng chứng gom theo nhóm trách nhiệm và dùng danh sách chung của công ty.',
+  'Ô Sign-off để gõ tên thành ba chữ ký xác thực, mỗi người ký bằng tài khoản của mình. Tên người trong tên sheet thành người phụ trách được chọn cho từng dự án khi tạo dự án, vì mỗi dự án có một nhóm người khác nhau.',
+  'Từ đây vào slide {n:what} (4 giai đoạn, 12 cổng).']))
 body.append(slide('what','Giải pháp: 4 giai đoạn, 12 cổng','1,5 phút',
  ['Chỉ vào sơ đồ từ trái sang phải. Bốn giai đoạn: User &amp; Product Definition (Gate 1–3), Ingredient &amp; Formula Qualification (Gate 4–6), Validation &amp; Quality Control (Gate 7–9), Evidence, Release &amp; Improvement (Gate 10–12).',
   'Mỗi gate là một <b>điểm dừng</b>: đủ yêu cầu bắt buộc và đủ chữ ký mới đi tiếp.',
@@ -126,7 +129,8 @@ body.append(slide('req-assess','Assessment và Acknowledgement: khác nhau thế
      'Assessment “thay đổi chỉ mang tính hành chính?” (Gate 3) không có Acknowledgement nào vì mục của nó không nằm trong danh sách quan trọng.',
      'Trong 32 mục Conditional có điều kiện kích hoạt, 27 mục có Acknowledgement. Phần lớn điều kiện của chúng lấy từ dữ liệu khác chứ không từ một Assessment: nguyên liệu bị đánh dấu rủi ro, nhóm sản phẩm dễ nhiễm vi sinh, thị trường ASEAN, claim cần Regulatory xem.']))
 body.append(slide('req-critical','Conditional quan trọng: “không áp dụng” phải được xác nhận','1 phút',
- ['Ba bước: (1) <b>phải đánh giá</b>, chưa đánh giá thì gate bị chặn, không có mặc định “qua”; (2) nếu kết quả là không áp dụng, <b>hệ thống ghi lý do</b> từ chính dữ liệu dự án, không ai gõ tay; (3) <b>người đúng chức năng xác nhận</b>, chưa xác nhận thì vẫn chặn.',
+ ['Ba bước: (1) <b>phải đánh giá</b>, chưa đánh giá thì gate bị chặn, không có mặc định “qua”; (2) nếu kết quả là không áp dụng thì phải <b>có lý do</b>: hoặc hệ thống tự ghi từ dữ liệu dự án, hoặc người dùng chọn N/A kèm lý do ở bảng yêu cầu Phase 2 đến 4 (trẻ sơ sinh, thai kỳ, nghiên cứu trên người, độ ổn định, hồ sơ quy định, đóng Change Control); (3) <b>người đúng chức năng xác nhận</b>, chưa xác nhận thì vẫn chặn.',
+  'Một số dòng của các bảng đó không bao giờ được chọn N/A, ví dụ ba dòng về độ ổn định và hai dòng về hồ sơ quy định.',
   'Proceed with Conditions không gỡ được chặn này.',
   'Chức năng chưa có ai đảm nhiệm hiện “Unassigned” và chặn. Lead hay quản trị viên không thay thế được.',
   'Nếu dữ liệu đổi làm lý do không còn đúng, xác nhận cũ mất hiệu lực. Không có nút từ chối: người không đồng ý thì sửa dữ kiện đứng sau lý do.'],
@@ -134,7 +138,7 @@ body.append(slide('req-critical','Conditional quan trọng: “không áp dụng
      '<i>(minh họa)</i> Sản phẩm kem tay chỉ dành cho người lớn, không tick nhóm mẹ bầu hay trẻ sơ sinh. Hệ thống ghi lý do “không có nhóm người dùng đặc biệt nên không áp dụng”. Người giữ chức năng liên quan (ví dụ Safety) xác nhận lý do đó. Nếu sau đó ai đó muốn tick “Pregnancy”, hệ thống từ chối cho tới khi xác nhận kia được rút, để không có xác nhận nào đứng trên một lý do đã sai.']))
 body.append(slide('req-hard','Đi tiếp có điều kiện, nhưng không phải điều gì cũng gỡ được','1 phút',
  ['Thực tế không phải việc nào cũng xong trước gate. Proceed with Conditions cho phép đi tiếp, <b>chỉ với việc mức thường</b>, và việc đó phải thành một Next Action có người phụ trách, hạn, tiêu chí hoàn thành, điều kiện báo cấp trên.',
-  'Không gỡ được bằng Proceed with Conditions: việc mức Critical còn mở; bằng chứng bắt buộc chưa đủ; kiểm tra an toàn cho nhóm người dùng đặc biệt (mẹ bầu, cho con bú).',
+  'Không gỡ được bằng Proceed with Conditions: việc mức Critical còn mở; bằng chứng bắt buộc chưa đủ, hoặc lý do không áp dụng của mục quan trọng chưa được người giữ chức năng xác nhận; kiểm tra an toàn cho nhóm người dùng đặc biệt (mẹ bầu, cho con bú).',
   'Sau khi gate qua, điều kiện vẫn bị theo dõi; nới lỏng một điều kiện phải qua một bước xem xét có ghi lại.'],
  ex=['<i>(minh họa)</i> Gate 5 còn một việc thường: “chốt báo giá bao bì”. Ghi thành Next Action (người phụ trách: Procurement, hạn: trước Gate 6, tiêu chí: có báo giá bằng văn bản). Gate đi tiếp bằng Proceed with Conditions.',
      '<i>(minh họa)</i> Gate 7 còn một việc mức Critical về an toàn: dù ghi đầy đủ, Proceed with Conditions vẫn bị từ chối cho tới khi việc đó đóng.']))
