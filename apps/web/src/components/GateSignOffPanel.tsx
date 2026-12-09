@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { UserOptionRow } from './UserRoleTag';
 import { Alert, Button, Input, Modal, Segmented, Select, Tooltip } from 'antd';
 import { CheckCircleOutlined, CheckOutlined, ClockCircleOutlined, ExclamationCircleOutlined, HistoryOutlined, LockOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -495,11 +496,12 @@ export default function GateSignOffPanel({
                           allowClear
                           showSearch
                           optionFilterProp="label"
-                          placeholder="Nominate a signer"
+                          placeholder="Nominate a signer" optionRender={(opt) => <UserOptionRow label={opt.data.label} roleName={(opt.data as { roleName?: string }).roleName} />}
                           value={r.assignedToUserId}
                           options={users.map((u) => ({
                             value: u.id,
-                            label: u.roleName ? `${u.displayName} — ${u.roleName}` : u.displayName,
+                            label: u.displayName,
+ roleName: u.roleName ?? undefined,
                             disabled:
                               blockedPeople.has(u.id) ||
                               (r.role === 'Prepared by' && u.id === gateRepresentative(project, gateId, market)?.assignedToUserId),

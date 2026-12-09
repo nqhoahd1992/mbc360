@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { UserOptionRow } from './UserRoleTag';
 import { Button, Segmented, Select } from 'antd';
 import type { GateSignOffRole, ProjectData } from '@mbc360/shared/types';
 import {
@@ -82,7 +83,8 @@ export default function GateRepresentativeBlock({
               optionFilterProp="label"
               placeholder={`Select a person who represents ${label}`}
               value={userId}
-              options={candidates.map((u) => ({ value: u.id, label: u.roleName ? `${u.displayName} — ${u.roleName}` : u.displayName }))}
+              options={candidates.map((u) => ({ value: u.id, label: u.displayName, roleName: u.roleName ?? undefined }))}
+              optionRender={(opt) => <UserOptionRow label={opt.data.label} roleName={(opt.data as { roleName?: string }).roleName} />}
               onChange={(v?: string) => {
                 setUserId(v);
                 setFn(undefined);

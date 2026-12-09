@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { UserOptionRow } from './UserRoleTag';
 import { blockedPeopleFor, type SignerSlot, type SignerSlots } from '@mbc360/shared/utils/signerIndependence';
 import { useAllowSameSigner } from '../hooks/useAllowSameSigner';
 import { Alert, Button, Input, Modal, Select, Spin, Tooltip } from 'antd';
@@ -312,13 +313,14 @@ export default function SignOffBlock({
                       allowClear
                       showSearch
                       optionFilterProp="label"
-                      placeholder="Nominate a signer"
+                      placeholder="Nominate a signer" optionRender={(opt) => <UserOptionRow label={opt.data.label} roleName={(opt.data as { roleName?: string }).roleName} />}
                       value={r.assignedToUserId}
                       options={userOptions.map((o) => {
                         const blockedBy = allowSameSigner ? undefined : blockedPeopleFor(r.role as SignerSlot, heldBy, false).get(o.value);
                         return {
                           value: o.value,
-                          label: o.roleName && o.roleName !== '—' ? `${o.label} — ${o.roleName}` : o.label,
+                          label: o.label,
+ roleName: o.roleName && o.roleName !== '—' ? o.roleName : undefined,
                           disabled: !!blockedBy,
                           title: blockedBy ? `Already on "${blockedBy}" — the preparer must differ from the reviewer and the approver` : undefined,
                         };

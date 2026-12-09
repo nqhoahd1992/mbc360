@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { UserOptionRow } from './UserRoleTag';
 import { DatePicker, Form, Input, Select, Tag } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import type { ProjectData } from '@mbc360/shared/types';
@@ -119,10 +120,7 @@ export default function EditProjectDrawer({ project, open, onClose }: { project:
             notFoundContent={users.length === 0 ? 'No users found' : 'No match'}
             options={userOptions}
             optionRender={(opt) => (
-              <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                <span>{opt.data.label}</span>
-                <Tag style={{ marginInlineEnd: 0 }}>{(opt.data as { roleName?: string }).roleName}</Tag>
-              </span>
+              <UserOptionRow label={opt.data.label} roleName={(opt.data as { roleName?: string }).roleName} />
             )}
           />
         </Form.Item>
@@ -172,10 +170,7 @@ export default function EditProjectDrawer({ project, open, onClose }: { project:
               disabled={!canAssign}
               options={users.map((u) => ({ value: u.id, label: u.displayName, roleName: u.roleName ?? '—' }))}
               optionRender={(opt) => (
-                <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                  <span>{opt.data.label}</span>
-                  <Tag style={{ marginInlineEnd: 0 }}>{(opt.data as { roleName?: string }).roleName}</Tag>
-                </span>
+                <UserOptionRow label={opt.data.label} roleName={(opt.data as { roleName?: string }).roleName} />
               )}
             />
           </Form.Item>

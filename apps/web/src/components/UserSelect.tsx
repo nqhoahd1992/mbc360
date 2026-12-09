@@ -1,4 +1,5 @@
-import { Select, Tag } from 'antd';
+import { Select } from 'antd';
+import { UserOptionRow } from './UserRoleTag';
 import { useUserOptions } from '../hooks/useUserOptions';
 import ReferenceSource from './ReferenceSource';
 
@@ -49,12 +50,7 @@ export default function UserSelect({
       options={options}
       optionFilterProp="value"
       onChange={(v?: string) => onChange(v)}
-      optionRender={(option) => (
-        <span>
-          {option.data.value}
-          <Tag style={{ marginLeft: 6 }}>{option.data.roleName}</Tag>
-        </span>
-      )}
+      optionRender={(option) => <UserOptionRow label={option.data.value} roleName={option.data.roleName} />}
     />
   );
   return (

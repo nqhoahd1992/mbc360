@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { UserOptionRow } from '../components/UserRoleTag';
 import { Button, Checkbox, DatePicker, Empty, Form, Input, Pagination, Popconfirm, Popover, Select, Tag, Tooltip, message } from 'antd';
 import { ArrowRightOutlined, PlusOutlined, DeleteOutlined, InboxOutlined, UndoOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
@@ -490,10 +491,7 @@ export default function ProjectList() {
                 notFoundContent={users.length === 0 ? 'No users found' : 'No match'}
                 options={userOptions}
                 optionRender={(opt) => (
-                  <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                    <span>{opt.data.label}</span>
-                    <Tag style={{ marginInlineEnd: 0 }}>{(opt.data as { roleName?: string }).roleName}</Tag>
-                  </span>
+                  <UserOptionRow label={opt.data.label} roleName={(opt.data as { roleName?: string }).roleName} />
                 )}
               />
             </Form.Item>
@@ -548,10 +546,7 @@ export default function ProjectList() {
                   notFoundContent={users.length === 0 ? 'No users found' : 'No match'}
                   options={userOptions}
                   optionRender={(opt) => (
-                    <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                      <span>{opt.data.label}</span>
-                      <Tag style={{ marginInlineEnd: 0 }}>{(opt.data as { roleName?: string }).roleName}</Tag>
-                    </span>
+                    <UserOptionRow label={opt.data.label} roleName={(opt.data as { roleName?: string }).roleName} />
                   )}
                 />
               </Form.Item>
@@ -582,10 +577,7 @@ export default function ProjectList() {
                   notFoundContent={users.length === 0 ? 'No users found' : 'No match'}
                   options={userOptions}
                   optionRender={(opt) => (
-                    <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                      <span>{opt.data.label}</span>
-                      <Tag style={{ marginInlineEnd: 0 }}>{(opt.data as { roleName?: string }).roleName}</Tag>
-                    </span>
+                    <UserOptionRow label={opt.data.label} roleName={(opt.data as { roleName?: string }).roleName} />
                   )}
                 />
               </Form.Item>

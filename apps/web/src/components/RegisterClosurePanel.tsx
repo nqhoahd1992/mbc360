@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { UserOptionRow } from './UserRoleTag';
 import { createPortal } from 'react-dom';
 import { Alert, Button, Card, Input, Modal, Select, Tag, Tooltip, Typography } from 'antd';
 import { DownOutlined, LockOutlined, RightOutlined, UnlockOutlined } from '@ant-design/icons';
@@ -181,7 +182,8 @@ function GateClosureCard({
     .filter((u) => !(ownerNominates && pmName !== '' && u.displayName.trim() === pmName))
     .map((u) => ({
       value: u.id,
-      label: u.roleName && u.roleName !== '—' ? `${u.displayName} — ${u.roleName}` : u.displayName,
+      label: u.displayName,
+      roleName: u.roleName && u.roleName !== '—' ? u.roleName : undefined,
     }));
   const unassigned = signOffs.filter((r) => byNomination(r.role) && !r.assignedToUserId).map((r) => r.role);
   // One person nominated for several roles reads as several signatures but is one: a visible warning, not a block (the precedent the
@@ -355,6 +357,7 @@ function GateClosureCard({
                     style={{ width: '100%' }}
                     value={first.assignedToUserId}
                     options={userOptions}
+                    optionRender={(opt) => <UserOptionRow label={opt.data.label} roleName={(opt.data as { roleName?: string }).roleName} />}
                     onChange={(v?: string) => assign(first.role, v)}
                   />
                 ) : (
