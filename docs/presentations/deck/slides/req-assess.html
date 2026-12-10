@@ -1,26 +1,25 @@
 <section id="req-assess" class="s">
-<p class="eyebrow">Nền tảng · Yêu cầu Conditional (tiếp)</p>
-<h2 class="h2">Ba trạng thái từ đâu ra: Assessment và Acknowledgement</h2>
+<p class="eyebrow">2.3 · Yêu cầu của gate</p>
+<h2 class="h2">Assessment và Acknowledgement: xác định và xác nhận yêu cầu Conditional có áp dụng cho dự án không</h2>
 <div class="row" style="align-items:stretch; margin-top:8px">
 <div class="card card-top fl1">
 <h3 class="card-t">Assessment (đánh giá)</h3>
-<ul class="bul" style="font-size:28px; padding-left:32px">
+<ul class="bul" style="font-size:24px; padding-left:32px">
 <li><b>Ai:</b> người làm việc trên gate, ghi bằng tên mình.</li>
-<li><b>Làm gì:</b> trả lời một câu hỏi về sản phẩm: Yes, No hoặc Pending. Ví dụ "Có nghiên cứu trên người không?".</li>
+<li><b>Làm gì:</b> trả lời một câu hỏi về sản phẩm: Yes, No hoặc Pending.</li>
 <li><b>Hệ quả:</b> cùng dữ liệu của dự án và của công ty, quyết định yêu cầu Conditional ở trạng thái Áp dụng hay Không áp dụng (Pending thì vẫn là Chưa đánh giá).</li>
-<li><b>Ở đâu:</b> tab của gate cần câu trả lời đó.</li>
 </ul>
 </div>
 <div class="card card-top fl1">
 <h3 class="card-t">Acknowledgement (xác nhận)</h3>
-<ul class="bul" style="font-size:28px; padding-left:32px">
+<ul class="bul" style="font-size:24px; padding-left:32px">
 <li><b>Ai:</b> người giữ chức năng độc lập (Safety, Regulatory, Quality...).</li>
-<li><b>Làm gì:</b> kiểm tra và xác nhận kết luận Không áp dụng là đúng, dù nó đến từ câu trả lời Assessment, từ ô đã tick và bản ghi của dự án, hay từ dữ liệu chung của công ty.</li>
-<li><b>Ở đâu:</b> ngay tại khối dữ liệu của mục đó. Khi nào bắt buộc: slide kế tiếp.</li>
+<li><b>Làm gì:</b> kiểm tra và xác nhận kết luận Không áp dụng là đúng, bất kể kết luận đó đến từ đâu.</li>
+<li><b>Khi nào bắt buộc:</b> chỉ với mục thuộc nhóm quan trọng (an toàn, pháp lý, claim, phát hành).</li>
+<li><b>Ở đâu:</b> tại bảng dữ liệu của mục có kết luận Không áp dụng.</li>
+<li><b>Hậu quả:</b> chưa xác nhận thì gate vẫn bị chặn, Proceed with Conditions không gỡ được. Dữ liệu đổi thì phải xác nhận lại.</li>
 </ul>
 </div>
 </div>
-<p class="lead" style="margin-top:12px">Người làm việc đưa ra câu trả lời. Người giữ chức năng độc lập kiểm tra kết luận Không áp dụng.</p>
-<p class="cap">Không đi theo cặp 1-1: một Assessment có thể kéo theo nhiều Acknowledgement, hoặc không có cái nào.</p>
-<aside>Khoảng 2 phút. Nối từ ba trạng thái ở slide trước (Áp dụng, Không áp dụng, Chưa đánh giá): trạng thái do đâu mà có, và ai kiểm tra nó. Hai thứ này dễ nhầm. Assessment là một câu trả lời do người làm việc nhập, ghi bằng tên họ: ví dụ có nghiên cứu trên người không, rủi ro scale-up có không, sản phẩm gia đình gồm nhóm tuổi nào. Câu trả lời Pending nghĩa là chưa ai đánh giá và vẫn chặn gate. Dựa vào câu trả lời và dữ liệu khác, hệ thống tính yêu cầu Conditional có áp dụng không. Nếu kết quả là không áp dụng, và mục đó thuộc nhóm quan trọng, hệ thống ghi lại lý do và cần Acknowledgement: người giữ chức năng độc lập xác nhận kết luận Không áp dụng đúng. Kết luận đó có thể đến từ câu trả lời Assessment (do người làm nhập) hoặc từ ô đã tick và bản ghi của dự án, hay từ dữ liệu chung của công ty; hệ thống chỉ ghi lại lý do, không phải nó tự quyết. Ví dụ dữ liệu dự án: ô đã tick nhóm người dùng (mẹ bầu, trẻ sơ sinh), danh sách claim, thị trường của dự án. Ví dụ dữ liệu chung: phân loại rủi ro của nguyên liệu, hồ sơ quy định của thị trường. Nếu kết quả là áp dụng thì yêu cầu bật lên và không cần Acknowledgement. Tóm lại: Assessment là đầu vào do người làm nhập, Acknowledgement là kiểm tra của người độc lập lên kết quả. Không phải mọi mục không áp dụng đều từ một Assessment; một số lấy từ dữ liệu khác như ô đã tick. Hai thứ không đi theo cặp 1-1: Assessment về trẻ sơ sinh (family use) kéo theo 8 mục ở nhiều gate, mỗi mục cần Acknowledgement riêng; Assessment về mẹ bầu và cho con bú kéo theo 4 mục; Assessment 'thay đổi chỉ mang tính hành chính' không có Acknowledgement nào. Trong 32 mục Conditional có điều kiện kích hoạt thì 27 mục có Acknowledgement, và phần lớn điều kiện của chúng lấy từ dữ liệu khác chứ không phải từ một Assessment.</aside>
+<aside>Khoảng 3 phút. Nối từ ba trạng thái ở slide trước (Áp dụng, Không áp dụng, Chưa đánh giá): trạng thái do đâu mà có, và ai kiểm tra nó. Hai thứ này dễ nhầm. Assessment là một câu trả lời do người làm việc nhập, ghi bằng tên họ: ví dụ có nghiên cứu trên người không, rủi ro scale-up có không, sản phẩm gia đình gồm nhóm tuổi nào. Pending nghĩa là chưa ai đánh giá và vẫn chặn gate. Dựa vào câu trả lời và dữ liệu khác, hệ thống tính yêu cầu Conditional có áp dụng không. Kết luận Không áp dụng có thể đến từ câu trả lời Assessment, từ ô đã tick và bản ghi của dự án (nhóm người dùng, danh sách claim, thị trường), từ dữ liệu chung của công ty (phân loại rủi ro nguyên liệu, hồ sơ quy định của thị trường), hoặc từ N/A do người dùng chọn kèm lý do ở bảng yêu cầu Phase 2 đến 4; hệ thống chỉ ghi lại lý do, không tự quyết. Acknowledgement: người giữ chức năng độc lập kiểm tra kết luận đó. Chỉ bắt buộc với mục thuộc nhóm quan trọng, theo bảng của chính đội chuyên gia. Việc xác nhận làm ngay tại bảng dữ liệu của mục. Chưa xác nhận thì gate vẫn chặn và Proceed with Conditions không gỡ được. Chỉ người giữ chức năng xác nhận được (khai báo khi tạo dự án); Lead và quản trị viên không thay. Dự án cũ còn chức năng Unassigned thì mục bị chặn. Không có nút từ chối: người không đồng ý thì không xác nhận, gate chặn cho tới khi dữ kiện được sửa. Xác nhận chỉ có giá trị khi lý do còn khớp dữ liệu; dữ liệu đổi thì phải xác nhận lại. Một số dòng không bao giờ được chọn N/A, ví dụ ba dòng về độ ổn định. Hai thứ không đi theo cặp 1-1: Assessment về trẻ sơ sinh kéo theo 8 mục ở nhiều gate, mỗi mục một Acknowledgement; mẹ bầu và cho con bú kéo theo 4 mục; Assessment 'thay đổi chỉ mang tính hành chính' không có Acknowledgement nào. Trong 32 mục Conditional có điều kiện kích hoạt thì 27 mục có Acknowledgement, phần lớn điều kiện lấy từ dữ liệu khác chứ không từ một Assessment. Đây không phải 7 gate quan trọng ở slide sau: đó là cơ chế riêng về người ký độc lập.</aside>
 </section>

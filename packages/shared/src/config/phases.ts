@@ -49,6 +49,9 @@ export interface RequirementSectionConfig {
   statusOptions?: readonly string[];
   // Shows the compartment tables' own Y/N/NA column.
   showYnna?: boolean;
+  // [ASSUMPTION: R6-Q60] The Phases 2-4 default includes `priority`, but no readiness check reads it on those tables (the
+  // priority rules are declared for `projectRequirements` only), so a Priority chosen there changes nothing. Whether the
+  // Must / Should / Could rule applies to them is a business question, asked as R6-Q60.
   // Which columns this section shows. Omitted = the Phases 2-4 default. Added
   // 2026-08-09 so Phase 1's B6 table can drop the three columns that have no
   // meaning at the opportunity stage and add `priority`, without forking

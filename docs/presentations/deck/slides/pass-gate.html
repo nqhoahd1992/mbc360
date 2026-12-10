@@ -1,0 +1,12 @@
+<section id="pass-gate" class="s" style="gap:24px">
+<p class="eyebrow">0.3 · Khung: phase và gate</p>
+<h2 class="h2">Việc cần làm để đóng một cổng kiểm soát</h2>
+<div style="display:flex; flex-direction:column; gap:12px; margin-top:8px">
+<div class="blk" style="padding:20px 28px"><p class="blk-n">1</p><p class="blk-t" style="font-size:30px"><b>Làm các việc trong bảng chọn, bảng yêu cầu và Key Gate Checks:</b> mỗi dòng là một việc cụ thể.</p></div>
+<div class="blk" style="padding:20px 28px"><p class="blk-n">2</p><p class="blk-t" style="font-size:30px"><b>Xử lý xong các yêu cầu đang chặn gate (blocker):</b> mỗi yêu cầu có thể gồm nhiều việc, lấy dữ liệu từ bảng, sổ bằng chứng, hồ sơ NPD.</p></div>
+<div class="blk" style="padding:20px 28px"><p class="blk-n">3</p><p class="blk-t" style="font-size:30px"><b>Xử lý Next Action còn mở:</b> Next Action Critical phải đóng; Next Action thường chỉ được để mở khi chọn Proceed with Conditions.</p></div>
+<div class="blk" style="padding:20px 28px"><p class="blk-n">4</p><p class="blk-t" style="font-size:30px"><b>Đặt trạng thái Gate thành Complete</b> khi hệ thống không còn blocker.</p></div>
+<div class="blk" style="padding:20px 28px"><p class="blk-n">5</p><p class="blk-t" style="font-size:30px"><b>Ba người ký và ghi quyết định:</b> Prepared, Reviewed, Approved; người duyệt ghi Proceed hoặc Proceed with Conditions.</p></div>
+</div>
+<aside>Khoảng 1,5 phút. Slide này là mục lục cho mấy slide kế tiếp: cần làm những việc gì để một gate qua, theo thứ tự làm. Một: làm các việc trong bảng chọn, bảng yêu cầu và Key Gate Checks của Phase page. Mỗi dòng của bảng là một việc cụ thể, thường ngắn. Hai: xử lý xong các yêu cầu đang chặn gate, tức là các blocker. Một yêu cầu của gate là một điều kiện mà gate đòi; nó có thể gồm nhiều việc và đọc dữ liệu từ bảng, từ sổ bằng chứng (nơi giữ dữ liệu nhiều hơn một dòng trạng thái) hoặc từ hồ sơ NPD front-end. Không phải dòng nào của bảng cũng chặn gate, chỉ những dòng mà một yêu cầu của gate đọc. Yêu cầu Conditional chỉ chặn khi điều kiện áp dụng cho dự án; điều đó được quyết định bằng các Assessment. Ba: xử lý Next Action còn mở; Next Action Critical phải đóng, Next Action thường chỉ được để mở khi chọn Proceed with Conditions. Bốn: đặt trạng thái Complete khi hệ thống không còn blocker. Năm: ba người ký Prepared, Reviewed, Approved, và người duyệt ghi quyết định Proceed hoặc Proceed with Conditions. Chốt: việc nào chưa làm thì hiện thành blocker ngay tại gate. Slide này chưa nói chi tiết; các slide sau lần lượt mở từng việc.</aside>
+</section>

@@ -2,12 +2,12 @@
 
 **For:** the subject-matter team (NPD / Quality / Regulatory / Safety)
 
-This round has fifty-nine questions. They follow from your answers in Round 5, and from details we found while building them. In short:
+This round has sixty questions. They follow from your answers in Round 5, and from details we found while building them. In short:
 
 - **Questions 1 to 17** are the details your Round 5 answers 1 to 11 and 37 leave open: how to read the reviewer names (1); a page listing every role and what it decides (2); who may be named to hold a function (3); what voids an acknowledgement (4); how foreseeable contact and the unstructured surveillance conditions are recorded (5); how a change to a company list reaches the projects relying on it (6); how the fields of a post-market finding are filled (7); which readiness items belong to one market (8); how a superseded safety finding is confirmed (9); what counts as a change of basis on the watch-lists (10); a version's supersession market by market (11); "critical" and Change Control for a Claims Library change (12); the scale-up assessment area by area (13); who may accept a watch-list finding (14); a gap carried by a tracked Next Action (15); a Change Control that names a passed gate (16); and one master change record (17).
 - **Questions 18 to 24** are details of other Round 5 answers: a market added after Gate 1 (18); closing a register (19); "not applicable" on a requirement row (20); deferring a Should or Could requirement (21); the general restricted-and-caution assessment (22); and two places where a field is now filled from company reference data (23 and 24).
 - **Questions 25 to 45** ask "have we read your answer correctly?": publication channels and the claim-use decision (25); the claim review at Gate 3 (26); Gates 10 to 12 per market and withdrawn markets (27); the regulatory dossier by component (28); costing at Gate 5 (29); performance feedback and early post-launch review (30); one person holding two roles (31); an open Critical action (32); updating the PIF of a market on sale (33); deviation records (34); pre-work (35); the evidence basis across the gates and release authorisation (36); approved artwork and release history (37); market pack requirements (38); register applicability (39); the approved change before the new formula version (40); watch-list screening at Gate 4 (41); the evidence standard (42); accepted conditions and problems found after a gate passed (43); which function each Owner word stands for (44); several changes behind one label (45).
-- **Questions 46 to 59** are later findings: Batch Formula Trace (46); proprietary-ingredient names and the label checklist (47); the evidence disposition of a raw material (48); several panel samples (49); pre-work on a register used at several gates (50); who records the claim review (51); classifying a raw material for the first time (52); artwork for each market (53); where the authority's notification is recorded (54); a publication channel first needed after Gate 10 (55); who completes the Regulatory checks on the artwork checklist (56); how a review that found nothing is recorded (57); which records describe the formula when a Major version is made (58); and by which gate every Next Action carried past a gate must be closed (59).
+- **Questions 46 to 60** are later findings: Batch Formula Trace (46); proprietary-ingredient names and the label checklist (47); the evidence disposition of a raw material (48); several panel samples (49); pre-work on a register used at several gates (50); who records the claim review (51); classifying a raw material for the first time (52); artwork for each market (53); where the authority's notification is recorded (54); a publication channel first needed after Gate 10 (55); who completes the Regulatory checks on the artwork checklist (56); how a review that found nothing is recorded (57); which records describe the formula when a Major version is made (58); by which gate every Next Action carried past a gate must be closed (59); and whether the Must / Should / Could priority applies to the requirement tables of Phases 2 to 4 (60).
 
 Where we say "the software development team" we mean the team building this application — not the owner of any product development project.
 
@@ -1273,3 +1273,22 @@ Today each gate counts only its own Next Actions. So an action carried from Gate
 **(b)** If there is no single gate, should an action instead block the next gate as soon as it is past its own due date?
 
 **(c)** May any kind of action stay open beyond that gate, for example one that is meant to run after launch? If so, which kinds?
+
+
+---
+
+## Question 60 — The Must / Should / Could priority on the requirement tables of Phases 2 to 4: should it apply there too?
+
+*Where in the application:* The **requirement tables** on the **Phase 2, 3 and 4** pages, for example **Infant & Baby Safety - Gate 10 PIF and claims**. Each row has a **Priority** list with Must, Should and Could.
+
+Your answer 21 gave the Must / Should / Could priority to the Phase 1 table **Project Requirements & Exclusions**. There, every applicable row needs a priority, every Must has to be complete before Gate 2, and a Should or a Could that is not finished may be carried past the gate with **Proceed with Conditions** if a Next Action follows it.
+
+The requirement tables of Phases 2 to 4 show the same Priority list, but nothing reads it. At those gates every row has to be Completed, or marked not applicable with a reason, whatever its priority, and a row with no priority is not held back. Your answers do not say whether the priority was meant to apply to these tables too, so today the list is only a label. We do not want to decide this ourselves, because it changes what may pass a gate.
+
+**(a)** Should the Must / Should / Could rule apply to the requirement tables of Phases 2 to 4? If yes, to all of them, or only to some (please name them)?
+
+**(b)** If yes, should a row with no priority hold the gate, as it does at Gate 2?
+
+**(c)** If yes, may a Should or Could row that is not finished be carried past the gate with Proceed with Conditions and a Next Action, as at Gate 2? Or should these tables be treated differently, for example because some of their rows must never be left open?
+
+**(d)** If no, may we remove the Priority list from these tables, so that it does not suggest a rule that is not there?

@@ -2,12 +2,12 @@
 
 **Gửi:** đội chuyên môn (NPD / Quality / Regulatory / Safety)
 
-Vòng này có năm mươi chín câu. Chúng nảy ra từ các đáp án của các bạn ở Vòng 5, và từ những chi tiết chúng tôi phát hiện khi xây chúng. Tóm lại:
+Vòng này có sáu mươi câu. Chúng nảy ra từ các đáp án của các bạn ở Vòng 5, và từ những chi tiết chúng tôi phát hiện khi xây chúng. Tóm lại:
 
 - **Câu 1 đến 17** là các chi tiết mà đáp án 1 đến 11 và 37 của Vòng 5 để ngỏ: cách đọc tên người xác nhận (1); một trang liệt kê mọi vai và điều mỗi vai quyết định (2); ai được nêu tên để giữ một chức năng (3); điều gì làm mất hiệu lực một xác nhận (4); tiếp xúc có thể lường trước và các điều kiện giám sát chưa có cấu trúc được ghi thế nào (5); một thay đổi ở danh sách công ty đến được các dự án đang dựa vào nó thế nào (6); các trường của một phát hiện hậu mãi được điền thế nào (7); mục readiness nào thuộc riêng một thị trường (8); một safety finding bị superseded được xác nhận thế nào (9); thế nào là thay đổi cơ sở trên watch-list (10); supersession một phiên bản theo từng thị trường (11); "critical" và Change Control cho một thay đổi Claims Library (12); đánh giá scale-up theo từng vùng (13); ai được chấp nhận một watch-list finding (14); một gap được mang bởi Next Action có theo dõi (15); một Change Control nêu một gate đã passed (16); và một bản ghi thay đổi chủ (17).
 - **Câu 18 đến 24** là các chi tiết của những đáp án Vòng 5 khác: thị trường thêm sau Gate 1 (18); đóng một sổ (19); "not applicable" trên một dòng yêu cầu (20); hoãn một yêu cầu Should hoặc Could (21); đánh giá hạn chế và thận trọng chung (22); và hai chỗ một trường nay được điền từ dữ liệu tham chiếu của công ty (23 và 24).
 - **Câu 25 đến 45** hỏi "chúng tôi đã đọc đúng đáp án của các bạn chưa?": kênh xuất bản và quyết định dùng claim (25); rà soát claim ở Gate 3 (26); Gate 10 đến 12 theo từng thị trường và thị trường rút lui (27); hồ sơ quy định theo thành phần (28); costing ở Gate 5 (29); phản hồi hiệu năng và review sớm sau lưu hành (30); một người giữ hai vai (31); một action Critical còn mở (32); cập nhật PIF của thị trường đang bán (33); bản ghi deviation (34); pre-work (35); cơ sở bằng chứng qua các gate và ủy quyền phát hành (36); artwork đã duyệt và lịch sử phát hành (37); yêu cầu pack của thị trường (38); khả năng áp dụng của từng sổ (39); thay đổi đã duyệt đi trước phiên bản công thức mới (40); sàng lọc watch-list ở Gate 4 (41); chuẩn bằng chứng (42); điều kiện đã chấp nhận và vấn đề phát hiện sau khi gate passed (43); mỗi từ Owner đại diện cho chức năng nào (44); nhiều thay đổi đứng sau một nhãn (45).
-- **Câu 46 đến 59** là các phát hiện về sau: Batch Formula Trace (46); tên thành phần độc quyền và checklist nhãn (47); trạng thái bằng chứng của một nguyên liệu (48); nhiều mẫu panel (49); pre-work trên một sổ dùng ở nhiều gate (50); ai ghi rà soát claim (51); phân loại một nguyên liệu lần đầu (52); artwork cho từng thị trường (53); nơi ghi thông báo của cơ quan quản lý (54); một kênh xuất bản lần đầu cần sau Gate 10 (55); ai hoàn thành các check Regulatory trên checklist artwork (56); một review không thấy gì được ghi thế nào (57); những bản ghi nào mô tả chính công thức khi tạo phiên bản Major (58); và đến gate nào mọi Next Action đã mang qua gate phải được đóng hết (59).
+- **Câu 46 đến 60** là các phát hiện về sau: Batch Formula Trace (46); tên thành phần độc quyền và checklist nhãn (47); trạng thái bằng chứng của một nguyên liệu (48); nhiều mẫu panel (49); pre-work trên một sổ dùng ở nhiều gate (50); ai ghi rà soát claim (51); phân loại một nguyên liệu lần đầu (52); artwork cho từng thị trường (53); nơi ghi thông báo của cơ quan quản lý (54); một kênh xuất bản lần đầu cần sau Gate 10 (55); ai hoàn thành các check Regulatory trên checklist artwork (56); một review không thấy gì được ghi thế nào (57); những bản ghi nào mô tả chính công thức khi tạo phiên bản Major (58); đến gate nào mọi Next Action đã mang qua gate phải được đóng hết (59); và mức ưu tiên Must / Should / Could có áp dụng cho các bảng yêu cầu của Phase 2 đến 4 không (60).
 
 Chỗ nào ghi "nhóm phát triển phần mềm" là nhóm đang xây ứng dụng, không phải chủ của một dự án phát triển sản phẩm.
 
@@ -1272,3 +1272,22 @@ Hiện nay mỗi gate chỉ đếm Next Action của chính nó. Vì vậy một
 **(b)** Nếu không có một gate duy nhất, thì một việc có nên chặn gate kế tiếp ngay khi quá hạn riêng của nó không?
 
 **(c)** Có loại việc nào được phép còn mở sau gate đó, ví dụ việc được định chạy sau khi ra mắt không? Nếu có, loại nào?
+
+
+---
+
+## Câu 60 — Mức ưu tiên Must / Should / Could trên các bảng yêu cầu của Phase 2 đến 4: có nên áp dụng ở đó không?
+
+*Ở đâu trong ứng dụng:* Các **bảng yêu cầu** trên trang **Phase 2, 3 và 4**, ví dụ **Infant & Baby Safety - Gate 10 PIF and claims**. Mỗi dòng có một danh sách **Priority** gồm Must, Should và Could.
+
+Đáp án 21 của các bạn đã đặt mức ưu tiên Must / Should / Could cho bảng Phase 1 **Project Requirements & Exclusions**. Ở đó mỗi dòng áp dụng đều cần có mức ưu tiên, mọi Must phải xong trước Gate 2, và một Should hoặc Could chưa xong được phép mang qua gate bằng **Proceed with Conditions** nếu có một Next Action theo dõi nó.
+
+Các bảng yêu cầu của Phase 2 đến 4 hiện cùng danh sách Priority, nhưng không có gì đọc nó. Ở các gate đó mỗi dòng phải được Completed, hoặc đánh dấu không áp dụng kèm lý do, bất kể mức ưu tiên, và dòng không có mức ưu tiên cũng không bị giữ lại. Đáp án của các bạn không nói mức ưu tiên có được hiểu là áp dụng cho các bảng này không, nên hiện nay danh sách chỉ là một nhãn. Chúng tôi không muốn tự quyết việc này vì nó làm đổi điều gì được phép qua gate.
+
+**(a)** Quy tắc Must / Should / Could có nên áp dụng cho các bảng yêu cầu của Phase 2 đến 4 không? Nếu có, cho tất cả hay chỉ cho một số bảng (xin nêu tên)?
+
+**(b)** Nếu có, một dòng chưa có mức ưu tiên có nên giữ gate lại như ở Gate 2 không?
+
+**(c)** Nếu có, một dòng Should hoặc Could chưa xong có được mang qua gate bằng Proceed with Conditions kèm Next Action như ở Gate 2 không? Hay các bảng này cần cách xử lý khác, ví dụ vì một số dòng không bao giờ được để mở?
+
+**(d)** Nếu không, chúng tôi có thể bỏ danh sách Priority khỏi các bảng này để nó không gợi ý một quy tắc không có không?

@@ -1,83 +1,87 @@
 {
- "v": 5,
- "createdOnFiles": {
-  "v": 1,
-  "at": "2026-12-05T18:21:33Z"
- },
- "lists": "css",
- "format": {
-  "v": 1,
-  "shared": [
-   "project/deck.css"
-  ]
- },
- "title": "MBc360 — hệ thống kiểm soát phát triển sản phẩm (trình bày cho giám đốc)",
- "cover": "cover",
- "order": [
-  "cover",
-  "problem",
-  "xl-book",
-  "xl-phase",
-  "what",
-  "req-gate",
-  "xl-register",
-  "xl-npd",
-  "xl-map",
-  "req-overview",
-  "req-blockers",
-  "req-trigger",
-  "req-assess",
-  "req-critical",
-  "req-hard",
-  "req-actions",
-  "req-flow",
-  "req-sign",
-  "req-phase",
-  "critical",
-  "req-lock",
-  "req-change",
-  "walk",
-  "g1-create",
-  "g1-overview",
-  "g1-blockers",
-  "g1-work",
-  "g1-flow",
-  "g1-sign",
-  "g1-passed",
-  "status",
-  "faq"
- ],
- "sections": {
-  "s1": {
-   "description": "Vấn đề hôm nay, file Excel gồm những gì và giải pháp MBc360.",
-   "start": "cover"
+  "v": 5,
+  "attachments": {},
+  "cover": "cover",
+  "createdOnFiles": {
+    "at": "2026-12-05T18:21:33Z",
+    "v": 1
   },
-  "s2": {
-   "description": "Nền tảng: sáu yêu cầu của MBC và cách phần mềm đáp ứng.",
-   "start": "req-overview"
+  "designSystems": [],
+  "faces": {
+    "be-vietnam-pro": {
+      "family": "Be Vietnam Pro",
+      "href": "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&display=swap"
+    },
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+    }
   },
-  "s3": {
-   "description": "Đi qua Gate 1 bằng bảy bước, mỗi bước một ảnh chụp từ ứng dụng.",
-   "start": "walk"
+  "format": {
+    "shared": [
+      "project/deck.css"
+    ],
+    "v": 1
   },
-  "s4": {
-   "description": "Hiện trạng.",
-   "start": "status"
+  "lists": "css",
+  "order": [
+    "cover",
+    "problem",
+    "xl-book",
+    "xl-map",
+    "what",
+    "xl-phase",
+    "pass-gate",
+    "req-tables",
+    "req-keychecks",
+    "xl-register",
+    "xl-npd",
+    "req-blockers",
+    "req-trigger",
+    "req-assess",
+    "req-hard",
+    "req-actions",
+    "req-gate",
+    "req-flow",
+    "req-sign",
+    "critical",
+    "req-phase",
+    "req-lock",
+    "req-change",
+    "walk",
+    "g1-create",
+    "g1-overview",
+    "g1-blockers",
+    "g1-work",
+    "g1-flow",
+    "g1-sign",
+    "g1-passed",
+    "status",
+    "faq",
+    "faq2"
+  ],
+  "sections": {
+    "s1": {
+      "description": "Vấn đề hôm nay, file Excel gồm những gì, khung phase và gate, và nơi giữ dữ liệu.",
+      "start": "cover"
+    },
+    "s2": {
+      "before": null,
+      "description": "Nền tảng: yêu cầu của gate, Next Action, trạng thái, chữ ký và sau khi ký.",
+      "start": "req-blockers"
+    },
+    "s3": {
+      "description": "Đi qua Gate 1 bằng bảy bước, mỗi bước một ảnh chụp từ ứng dụng.",
+      "start": "walk"
+    },
+    "s4": {
+      "description": "Hiện trạng.",
+      "start": "status"
+    },
+    "s5": {
+      "description": "Phụ lục hỏi đáp.",
+      "start": "faq"
+    }
   },
-  "s5": {
-   "description": "Phụ lục hỏi đáp.",
-   "start": "faq"
-  }
- },
- "faces": {
-  "be-vietnam-pro": {
-   "family": "Be Vietnam Pro",
-   "href": "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&display=swap"
-  },
-  "inter": {
-   "family": "Inter",
-   "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
-  }
- },
- "designSystems": []
+  "title": "MBc360 — hệ thống kiểm soát phát triển sản phẩm (trình bày cho giám đốc)"
 }

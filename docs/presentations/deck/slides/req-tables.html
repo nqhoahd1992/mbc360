@@ -1,0 +1,17 @@
+<section id="req-tables" class="s" style="gap:24px">
+<p class="eyebrow">1.1 · Bảng và dữ liệu</p>
+<h2 class="h2">Bảng chọn và bảng yêu cầu khác nhau thế nào</h2>
+<div class="row" style="align-items:stretch; gap:32px; margin-top:8px">
+<div class="card card-top fl1" style="gap:14px; padding:32px 36px">
+<p class="tag">18 bảng</p>
+<h3 class="card-t">Bảng chọn: mỗi dòng một lựa chọn</h3>
+<ul class="bul-s"><li><b>Một dòng có:</b> tên lựa chọn, ô chọn, người phụ trách, trạng thái Y / N / NA, đường dẫn bằng chứng, ghi chú.</li><li><b>Dùng để:</b> ghi dự án chọn gì, ví dụ người dùng mục tiêu, thị trường, loại sản phẩm, claim, bao bì.</li><li><b>Gate đọc:</b> một số bảng đòi chọn ít nhất một dòng. Ô chọn còn quyết định yêu cầu Conditional nào áp dụng, ví dụ chọn người dùng có thai kỳ thì bật nhóm kiểm tra an toàn thai kỳ.</li></ul>
+</div>
+<div class="card card-top fl1" style="gap:14px; padding:32px 36px">
+<p class="tag">18 bảng</p>
+<h3 class="card-t">Bảng yêu cầu: mỗi dòng một yêu cầu</h3>
+<ul class="bul-s"><li><b>Một dòng có:</b> tên yêu cầu, mức ưu tiên Must / Should / Could, mức tối thiểu, lý do kiểm soát, người phụ trách, trạng thái, đường dẫn bằng chứng.</li><li><b>Dùng để:</b> ghi việc phải làm xong. Một dòng xong, hoặc N/A kèm lý do; vài dòng không bao giờ được N/A.</li><li><b>Gate đọc:</b> một số dòng cụ thể, hoặc cả bảng. Mức ưu tiên: Must phải xong, Should / Could hoãn được, nhưng phải tham chiếu tới Next Action cụ thể.</li></ul>
+</div>
+</div>
+<aside>Khoảng 1,5 phút. Phase page có hai loại bảng, tổng 36 bảng: 18 bảng chọn và 18 bảng yêu cầu. Bảng chọn: mỗi dòng là một lựa chọn; một dòng có tên lựa chọn, ô chọn, người phụ trách, trạng thái Y, N hoặc NA, đường dẫn bằng chứng và ghi chú. Dùng để ghi dự án chọn gì: người dùng mục tiêu, thị trường, loại sản phẩm, claim, bao bì. Gate đọc bảng chọn theo hai cách: một số bảng đòi có ít nhất một dòng được chọn, và ô chọn quyết định yêu cầu Conditional nào áp dụng, ví dụ chọn người dùng có thai kỳ thì bật nhóm kiểm tra an toàn thai kỳ. Số bảng chọn theo Phase 1 đến 4 là 8, 4, 1 và 5. Bảng yêu cầu: mỗi dòng là một yêu cầu phải làm xong; một dòng có tên yêu cầu, mức ưu tiên Must, Should hoặc Could, mức tối thiểu, lý do kiểm soát, người phụ trách, trạng thái và đường dẫn bằng chứng. Một dòng xong, hoặc N/A kèm lý do; vài dòng không bao giờ được N/A, ví dụ Must-have product requirements ở Phase 1 và Infant-use safety conclusion ở Gate 10. Gate đọc một số dòng cụ thể hoặc cả bảng. Mọi bảng yêu cầu đều có cột mức ưu tiên Must, Should, Could, nhưng hiện chỉ ở Gate 2 (bảng Phase 1) mức ưu tiên làm thay đổi điều gate đòi: Must phải xong, Should và Could hoãn được bằng Proceed with Conditions kèm Next Action. Ở các gate khác cột này chưa có luật; việc có mở rộng sang các gate đó hay không đang chờ chuyên gia (Round 6, câu 60). Số bảng yêu cầu theo Phase 1 đến 4 là 2, 5, 8 và 3. Chốt: không phải dòng nào cũng chặn gate, chỉ những dòng mà một yêu cầu của gate đọc; chi tiết nằm ở các slide về yêu cầu của gate.</aside>
+</section>

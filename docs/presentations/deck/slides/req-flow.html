@@ -1,15 +1,14 @@
-<section id="req-flow" class="s">
-<p class="eyebrow">Nền tảng · Đường đi của một gate</p>
-<h2 class="h2">Từ blocker đến gate mở: bốn bước, không bỏ bước</h2>
-<div class="chain" style="margin-top:8px">
-<div class="chain-i"><p class="chain-n">1</p><h3 class="card-t">Làm các yêu cầu</h3><p class="card-b">Làm từng yêu cầu bắt buộc, nhập bằng chứng.</p></div>
-<p class="chain-x">→</p>
-<div class="chain-i"><p class="chain-n">2</p><h3 class="card-t">Phase Gate Flow</h3><p class="card-b">Trạng thái Complete, Owner, hạn, bằng chứng. Cũng là một blocker.</p></div>
-<p class="chain-x">→</p>
-<div class="chain-i"><p class="chain-n">3</p><h3 class="card-t">Ký ba lần</h3><p class="card-b">Prepared, Reviewed, Approved, mỗi người bằng mã xác thực. Người ký chọn quyết định; ký đi tiếp chỉ được khi gate đã Complete.</p></div>
-<p class="chain-x">→</p>
-<div class="chain-i"><p class="chain-n">4</p><h3 class="card-t">Gate qua</h3><p class="card-b">Gate sau mở. Dữ liệu đã ký bị khóa.</p></div>
+<section id="req-flow" class="s" style="gap:20px">
+<p class="eyebrow">4.2 · Trạng thái của gate</p>
+<h2 class="h2">Từ blocker đến gate mở: trạng thái đổi theo từng việc</h2>
+<div class="map">
+<div class="map-h"><p class="map-hl" style="flex:1.7">việc làm</p><p class="map-hl" style="width:40px"></p><p class="map-hl" style="flex:1">trạng thái của gate</p></div>
+<div class="map-r"><p class="map-q" style="flex:1.7; font-size:26px">1. Làm các việc trong bảng chọn, bảng yêu cầu và Key Gate Checks</p><p class="map-x">→</p><p class="map-a" style="flex:1; font-size:26px">In Progress</p></div>
+<div class="map-r"><p class="map-q" style="flex:1.7; font-size:26px">2. Xử lý xong các yêu cầu đang chặn gate (blocker)</p><p class="map-x">→</p><p class="map-a" style="flex:1; font-size:26px">In Progress, blocker giảm dần</p></div>
+<div class="map-r"><p class="map-q" style="flex:1.7; font-size:26px">3. Xử lý Next Action còn mở</p><p class="map-x">→</p><p class="map-a" style="flex:1; font-size:26px">In Progress; Critical phải đóng</p></div>
+<div class="map-r"><p class="map-q" style="flex:1.7; font-size:26px">4. Điền Phase Gate Flow (Owner, hạn, bằng chứng) và đặt trạng thái Complete</p><p class="map-x">→</p><p class="map-a" style="flex:1; font-size:26px"><span><b>Complete</b>; Phase Gate Flow cũng là một blocker</span></p></div>
+<div class="map-r"><p class="map-q" style="flex:1.7; font-size:26px">5. Ba người ký; người Approved chọn quyết định</p><p class="map-x">→</p><p class="map-a" style="flex:1; font-size:26px"><span><b>Complete</b> + <b>Proceed</b> hoặc <b>Proceed with Conditions</b>: gate qua</span></p></div>
 </div>
-<p class="lead" style="margin-top:12px">Hết blocker (gồm cả Phase Gate Flow) thì tới chữ ký. Chữ ký là dòng cuối cùng, chỉ thỏa được bằng cách ký, và <b>chữ ký của người Approved là quyết định cuối cùng của gate</b>.</p>
-<aside>Khoảng 2 phút. Đây là sợi chỉ xuyên suốt phần demo và khớp với danh sách readiness trên màn hình: các yêu cầu của gate, rồi Phase Gate Flow (Owner xác nhận trạng thái Complete, hạn, bằng chứng; đây cũng được đếm là blocker), rồi chữ ký. Chữ ký là dòng duy nhất chỉ thỏa được bằng cách ký, nên màn hình đếm blocker "trước khi ký" mà không tính nó. Quyết định không có sẵn từ trước mà do người ký chọn khi ký: ký Proceed hoặc Proceed with Conditions bị từ chối nếu gate chưa Complete hoặc Phase Gate Flow chưa điền đủ, còn ký Hold hoặc N/A thì được ở mọi trạng thái (Backtrack không nằm trong cửa sổ ký). Chi tiết các lựa chọn khi ký ở slide ngay sau. Khi người Approved ký thì quyết định đi tiếp được ghi nhận; hệ thống từ chối nếu lúc đó còn blocker. Khi xem demo Gate 1, hãy theo dõi bốn bước này.</aside>
+<ul class="bul-s" style="font-size:28px; margin-top:8px"><li>Gate sau mở, dữ liệu đã ký bị khóa.</li><li>Gặp khoảng trống thì trạng thái rẽ sang Gap; tạm dừng thì Hold; không áp dụng thì N/A, và gate chưa qua.</li></ul>
+<aside>Khoảng 2 phút. Slide này nối slide trước, về trạng thái của gate, với slide về lúc ký, và dùng đúng năm việc đã nêu ở slide mục lục. Một: làm các việc trong bảng chọn, bảng yêu cầu và Key Gate Checks; gate ở trạng thái In Progress. Hai: xử lý xong các yêu cầu đang chặn gate, tức là các blocker; danh sách blocker giảm dần. Ba: xử lý Next Action còn mở; Next Action Critical phải đóng. Bốn: điền Phase Gate Flow, gồm Owner, hạn và bằng chứng, rồi đặt trạng thái Complete; Phase Gate Flow cũng được đếm là một blocker. Năm: ba người ký Prepared, Reviewed, Approved, mỗi người bằng mã xác thực; quyết định không có sẵn mà do người ký chọn khi ký, và lựa chọn của người Approved là quyết định của gate. Ký Proceed hoặc Proceed with Conditions bị từ chối nếu gate chưa Complete hoặc Phase Gate Flow chưa điền đủ; ký Hold hoặc N/A thì được ở mọi trạng thái (Backtrack không nằm trong cửa sổ ký). Chữ ký là dòng duy nhất chỉ thỏa được bằng cách ký, nên màn hình đếm blocker "trước khi ký" mà không tính nó. Khi người Approved ký thì quyết định đi tiếp được ghi nhận; hệ thống từ chối nếu lúc đó còn blocker. Gate qua thì gate sau mở và dữ liệu đã ký bị khóa. Nếu gặp khoảng trống thì trạng thái rẽ sang Gap, tạm dừng thì Hold, không áp dụng thì N/A, và gate chưa qua. Chi tiết các lựa chọn khi ký ở slide ngay sau. Khi xem demo Gate 1, hãy theo dõi năm việc này.</aside>
 </section>
